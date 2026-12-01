@@ -24,7 +24,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build application JAR
-        run: ./gradlew bootJar --no-daemon
+        run: |
+          chmod +x gradlew
+          ./gradlew bootJar --no-daemon
 
   deploy:
     name: Deploy to Ubuntu Server

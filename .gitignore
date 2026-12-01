@@ -3,8 +3,9 @@
 build/
 !gradle/wrapper/gradle-wrapper.jar
 
-# Runtime uploads & logs
+# Runtime uploads, backups & logs
 uploads/
+backups/
 *.log
 
 # Environment secrets
