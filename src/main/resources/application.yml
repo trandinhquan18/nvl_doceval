@@ -1,0 +1,152 @@
+server:
+  port: ${SERVER_PORT:8080}
+  forward-headers-strategy: framework
+  servlet:
+    context-path: /portal
+    session:
+      timeout: 30m
+  error:
+    whitelabel:
+      enabled: false
+
+spring:
+  application:
+    name: nvl-doceval
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/nq52_db}
+    username: ${DB_USERNAME:nq52_user}
+    password: ${DB_PASSWORD:StrongPassword!123}
+    driver-class-name: org.postgresql.Driver
+
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        format_sql: true
+        type:
+          preferred_instant_jdbc_type: TIMESTAMP
+    open-in-view: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: false
+
+  mail:
+    host: ${SMTP_HOST:smtp-relay.brevo.com}
+    port: ${SMTP_PORT:587}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+            required: true
+          connectiontimeout: 10000
+          timeout: 10000
+          writetimeout: 10000
+        transport:
+          protocol: smtp
+    default-encoding: UTF-8
+
+  thymeleaf:
+    cache: false
+    encoding: UTF-8
+    mode: HTML
+    prefix: classpath:/templates/
+    suffix: .html
+
+  mvc:
+    log-resolved-exception: false
+
+  servlet:
+    multipart:
+      max-file-size: ${APP_UPLOAD_MAX_MB:25}MB
+      max-request-size: ${APP_UPLOAD_MAX_MB:25}MB
+
+  messages:
+    basename: messages
+    encoding: UTF-8
+
+app:
+  base-url: ${APP_BASE_URL:http://localhost:8080/portal}
+  storage:
+    root: ${APP_STORAGE_ROOT:./uploads}
+    temp-dir: ${APP_STORAGE_TEMP:./uploads/temp}
+  upload:
+    max-mb: ${APP_UPLOAD_MAX_MB:25}
+    allowed-extensions: pdf,doc,docx,xlsx,png
+    allowed-content-types: application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/png
+    max-concurrent: ${APP_UPLOAD_MAX_CONCURRENT:3}
+    min-disk-mb: ${APP_UPLOAD_MIN_DISK_MB:500}
+  keep-versions: ${APP_KEEP_VERSIONS:3}
+  version-delete-days: ${APP_VERSION_DELETE_DAYS:30}
+  jwt:
+    secret: ${JWT_SECRET:DEFAULT_DEV_SECRET_MUST_BE_AT_LEAST_256_BITS_LONG_CHANGE_IN_PRODUCTION_PLEASE}
+    access-token-expiry-minutes: 15
+    refresh-token-expiry-days: 7
+  mail:
+    from: ${MAIL_FROM:no-reply@school.edu.vn}
+    sender-name: ${MAIL_SENDER_NAME:THCS Nguyễn Văn Linh - NVL DocEval}
+    dev-mode: ${MAIL_DEV_MODE:true}
+  otp:
+    expiry-minutes: 10
+    max-attempts: 5
+    resend-cooldown-seconds: 60
+    max-resend-per-hour: 5
+  rate-limit:
+    login:
+      capacity: 10
+      refill-minutes: 15
+    register:
+      capacity: 20
+      refill-minutes: 15
+    otp:
+      capacity: 15
+      refill-minutes: 15
+    upload:
+      capacity: 5
+      refill-seconds: 10
+  security:
+    max-failed-login: 5
+    lock-duration-minutes: 30
+  initial-admin:
+    email: ${INITIAL_ADMIN_EMAIL:admin@school.edu.vn}
+    password: ${INITIAL_ADMIN_PASSWORD:Admin@123456}
+  signature:
+    mode: ${SIGNATURE_MODE:REAL}
+    vnpt-smartca:
+      enabled: true
+      base-url: ${VNPT_SMARTCA_URL:https://gwsca.vnpt.vn/sca/sp769}
+      client-id: ${VNPT_CLIENT_ID:}
+      client-secret: ${VNPT_CLIENT_SECRET:}
+      timeout-seconds: 15
+    viettel-cloud-ca:
+      enabled: true
+      base-url: ${VIETTEL_CA_URL:https://remotesigning.viettel.vn}
+      client-id: ${VIETTEL_CLIENT_ID:}
+      client-secret: ${VIETTEL_CLIENT_SECRET:}
+      timeout-seconds: 15
+    vneid:
+      enabled: true
+      base-url: ${VNEID_CA_URL:https://dvc.dancuquocgia.gov.vn}
+      client-id: ${VNEID_CLIENT_ID:}
+      client-secret: ${VNEID_CLIENT_SECRET:}
+      timeout-seconds: 15
+
+logging:
+  level:
+    root: INFO
+    com.school.doceval: DEBUG
+    org.springframework.security: INFO
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout/layout-base :: layout('Tổng quan', ~{::contentBlock})}">
+
+<body>
+    <div th:fragment="contentBlock">
+
+        <div class="dash" id="dashRoot">
+
+            <!-- Tiêu đề -->
+            <div class="page-head reveal" style="--i:0">
+                <div>
+                    <h2>Tổng quan</h2>
+                    <div class="sub" id="dashDate">Theo dõi hoạt động đánh giá viên chức Nghị quyết 52</div>
+                </div>
+                <span class="role-chip"><i></i><span th:text="${isAdmin} ? 'Ban giám hiệu' : 'Giáo viên'">Giáo
+                        viên</span></span>
+            </div>
+
+            <!-- Hero -->
+            <section class="hero reveal" style="--i:1">
+                <div>
+                    <div class="hero-label"
+                        th:text="${isAdmin} ? 'Tổng phiếu đánh giá NQ52 toàn trường' : 'Tổng số phiếu đánh giá NQ52 của tôi'">Tổng phiếu NQ52</div>
+                    <div class="hero-value"><span data-count th:attr="data-value=${totalEvaluations}" th:text="${totalEvaluations}">0</span><small>phiếu</small></div>
+                    <div class="hero-foot">
+                        <span class="delta" id="heroDelta">—</span>
+                        <span class="hero-note" id="heroNote">so với tháng trước</span>
+                    </div>
+                </div>
+                <div class="hero-spark">
+                    <span class="spark-title" id="sparkTitle">Xu hướng gần đây</span>
+                    <canvas id="heroSpark"></canvas>
+                </div>
+            </section>
+
+            <!-- KPI: Giáo viên -->
+            <div class="kpis" th:if="${!isAdmin}">
+                <div class="kpi reveal" style="--i:2">
+                    <div class="kpi-ico">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Nộp trong tháng này</div>
+                        <div class="kpi-val"><span data-count id="kpiThisMonth" data-value="0">0</span></div>
+                    </div>
+                </div>
+                <div class="kpi reveal" style="--i:3">
+                    <div class="kpi-ico teal">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <polyline points="12 6 12 12 14 14" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Số tháng theo dõi</div>
+                        <div class="kpi-val"><span data-count id="kpiMonths"
+                                data-value="12">12</span><small>tháng</small></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI: Admin -->
+            <div class="kpis kpis-admin" th:if="${isAdmin}">
+                <div class="kpi reveal" style="--i:2">
+                    <div class="kpi-ico">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Nộp trong tháng này</div>
+                        <div class="kpi-val"><span data-count id="kpiThisMonth" data-value="0">0</span></div>
+                    </div>
+                </div>
+                <div class="kpi reveal" style="--i:3">
+                    <div class="kpi-ico ink">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <ellipse cx="12" cy="5" rx="9" ry="3" />
+                            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
+                            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Tổng chữ ký số</div>
+                        <div class="kpi-val"><span data-count th:attr="data-value=${totalSignatures}" th:text="${totalSignatures}">0</span><small>chữ ký</small></div>
+                    </div>
+                </div>
+                <div class="kpi reveal" style="--i:4">
+                    <div class="kpi-ico amber">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6" />
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Phiếu chờ Tổ trưởng / BGH duyệt</div>
+                        <div class="kpi-val"><span data-count th:attr="data-value=${submittedCount + reviewedCount}" th:text="${submittedCount + reviewedCount}">0</span></div>
+                    </div>
+                </div>
+                <div class="kpi reveal" style="--i:5">
+                    <div class="kpi-ico teal">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="kpi-label">Tổ chuyên môn tham gia</div>
+                        <div class="kpi-val"><span data-count id="kpiDepts" data-value="0">0</span></div>
+                    </div>
+                </div>
+                <div class="kpi reveal" style="--i:6; cursor: pointer;" id="kpiActiveUsersCard" title="Bấm để xem danh sách chi tiết giáo viên và BGH đang trực tuyến">
+                    <div class="kpi-ico green">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                    </div>
+                    <div style="flex: 1;">
+                        <div class="kpi-label" style="display: flex; align-items: center; justify-content: space-between;">
+                            <span>Đang trực tuyến</span>
+                            <span class="live-dot" title="Thời gian thực"></span>
+                        </div>
+                        <div class="kpi-val">
+                            <span id="kpiOnlineCount" th:text="${activeUsersCount != null ? activeUsersCount : 1}">1</span>
+                            <small>người</small>
+                        </div>
+                        <div style="margin-top: 4px; font-size: 0.76rem; color: var(--blue, #2563eb); font-weight: 500;">
+                            Xem chi tiết ›
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Biểu đồ -->
+            <div class="panels" th:classappend="${!isAdmin} ? 'single'">
+                <section class="panel reveal" style="--i:6">
+                    <div class="panel-head">
+                        <div>
+                            <h3 class="panel-title"
+                                th:text="${isAdmin} ? 'Phiếu NQ52 theo tháng' : 'Phiếu NQ52 của bạn theo tháng'">Giáo án
+                                theo tháng</h3>
+                            <div class="panel-sub" th:text="${isAdmin} ? 'Toàn trường' : 'Của riêng bạn'">Phạm vi</div>
+                        </div>
+                        <div class="seg" role="group" aria-label="Kiểu biểu đồ">
+                            <button type="button" data-type="bar" class="on">Cột</button>
+                            <button type="button" data-type="line">Đường</button>
+                        </div>
+                    </div>
+                    <div class="chart-box loading">
+                        <canvas id="mainChart"></canvas>
+                        <div class="chart-empty">
+                            <strong>Chưa có dữ liệu</strong>
+                            <span>Biểu đồ sẽ hiển thị khi có phiếu NQ52 được tạo.</span>
+                        </div>
+                    </div>
+                    <div class="stat-strip">
+                        <div>
+                            <div class="k">Trung bình mỗi tháng</div>
+                            <div class="v" id="stAvg">—</div>
+                        </div>
+                        <div>
+                            <div class="k">Tháng cao nhất</div>
+                            <div class="v" id="stPeak">—</div>
+                        </div>
+                        <div>
+                            <div class="k">Tổng trong kỳ</div>
+                            <div class="v" id="stSum">—</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel reveal" style="--i:7" th:if="${isAdmin}">
+                    <div class="panel-head">
+                        <div>
+                            <h3 class="panel-title">Phân bố theo Tổ chuyên môn</h3>
+                            <div class="panel-sub">Tỷ trọng số phiếu NQ52</div>
+                        </div>
+                    </div>
+                    <div class="chart-box sm loading">
+                        <canvas id="deptChart"></canvas>
+                        <div class="chart-empty">
+                            <strong>Chưa có dữ liệu</strong>
+                            <span>Chưa có phiếu nào theo Tổ chuyên môn.</span>
+                        </div>
+                    </div>
+                    <ul class="dept-list" id="deptList"></ul>
+                </section>
+            </div>
+
+            <!-- Modal Giám sát người dùng trực tuyến thực tế (Ban Giám Hiệu) -->
+            <div id="activeUsersModal" class="modal-overlay" th:if="${isAdmin}" role="dialog" aria-modal="true" aria-labelledby="activeUsersTitle">
+                <div class="modal-box" style="max-width: 620px; max-height: 85vh; display: flex; flex-direction: column; padding: 0; overflow: hidden; border-radius: 16px;">
+                    <!-- Modal Header -->
+                    <div style="padding: 18px 22px; border-bottom: 1px solid var(--line, #e2e8f0); display: flex; justify-content: space-between; align-items: center; background: #fafafa;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <div class="kpi-ico green" style="width: 32px; height: 32px; flex: 0 0 32px;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                                    <circle cx="9" cy="7" r="4" />
+                                    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 id="activeUsersTitle" style="font-size: 1.05rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 6px;">
+                                    Đang trực tuyến (<span id="activeUsersModalCount" th:text="${activeUsersCount != null ? activeUsersCount : 1}">1</span>)
+                                </h3>
+                                <div style="font-size: 0.78rem; color: var(--text-muted, #64748b); margin-top: 1px;">
+                                    Giám sát người dùng đang truy cập hệ thống theo thời gian thực
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <button type="button" id="btnRefreshActiveUsers" class="ad-btn ghost" style="padding: 6px 10px; font-size: 0.8rem;" title="Làm mới dữ liệu">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="23 4 23 10 17 10"></polyline>
+                                    <polyline points="1 20 1 14 7 14"></polyline>
+                                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                                </svg>
+                                <span>Làm mới</span>
+                            </button>
+                            <button type="button" class="alert-close" data-modal-close aria-label="Đóng modal" style="position: static; font-size: 1.2rem; cursor: pointer; background: transparent; border: none; padding: 4px;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Modal Body: Danh sách người dùng -->
+                    <div id="activeUsersList" style="padding: 16px 20px; overflow-y: auto; max-height: 55vh; min-height: 120px;">
+                        <div style="text-align: center; padding: 24px; color: var(--text-muted);">
+                            <span class="live-dot"></span> Đang tải danh sách người dùng trực tuyến...
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div style="padding: 12px 20px; border-top: 1px solid var(--line, #e2e8f0); background: #fafafa; display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: var(--text-muted);">
+                        <span>Tự động cập nhật mỗi 15 giây • Cửa sổ hoạt động: 5 phút gần nhất</span>
+                        <button type="button" class="btn btn-secondary" data-modal-close style="padding: 6px 14px; font-size: 0.82rem;">Đóng</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart.js (local) -->
+        <script th:src="@{/vendor/chartjs/chart.umd.js}"></script>
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            document.addEventListener('DOMContentLoaded', function () {
+                if (window.NVL && window.NVL.initDashboard) {
+                    window.NVL.initDashboard({
+                        isAdmin: /*[[${isAdmin}]]*/ false,
+                        monthlyLabels: /*[[${monthlyLabels}]]*/ [],
+                        monthlyData: /*[[${monthlyData}]]*/ [],
+                        deptLabels: /*[[${deptLabels}]]*/ [],
+                        deptData: /*[[${deptData}]]*/ []
+                    });
+                }
+            });
+            /*]]>*/
+        </script>
+    </div>
+</body>
+
+</html>

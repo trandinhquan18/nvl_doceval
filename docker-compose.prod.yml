@@ -1,0 +1,62 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nvl-doceval-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-nq52_db}
+      POSTGRES_USER: ${DB_USERNAME:-nq52_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-StrongPassword!123}
+    volumes:
+      - ${DATA_ROOT:-/srv/nvl-doceval}/pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-nq52_user} -d ${DB_NAME:-nq52_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nvl-doceval-app
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-nq52_db}
+      DB_USERNAME: ${DB_USERNAME:-nq52_user}
+      DB_PASSWORD: ${DB_PASSWORD:-StrongPassword!123}
+      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080/portal}
+      APP_STORAGE_ROOT: /app/uploads
+      APP_STORAGE_TEMP: /app/uploads/temp
+      JWT_SECRET: ${JWT_SECRET:-DEFAULT_DEV_SECRET_MUST_BE_AT_LEAST_256_BITS_LONG_CHANGE_IN_PRODUCTION_PLEASE}
+      INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-admin@school.edu.vn}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-Admin@123456}
+      SIGNATURE_MODE: ${SIGNATURE_MODE:-REAL}
+    volumes:
+      - ${DATA_ROOT:-/srv/nvl-doceval}/uploads:/app/uploads
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: nvl-doceval-caddy
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN_NAME: ${DOMAIN_NAME:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
