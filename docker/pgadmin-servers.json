@@ -1,0 +1,14 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "NVL DocEval (nq52_db)",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "nq52_db",
+      "Username": "nq52_user",
+      "SSLMode": "prefer"
+    }
+  }
+}
+
