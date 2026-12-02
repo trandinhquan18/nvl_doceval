@@ -1,6 +1,8 @@
 package com.school.doceval.nq52;
 
+import com.school.doceval.audit.AuditService;
 import com.school.doceval.campus.CampusRepository;
+import jakarta.servlet.http.HttpServletRequest;
 import com.school.doceval.department.DepartmentRepository;
 import com.school.doceval.nq52.dto.Nq52WorkResultForm;
 import com.school.doceval.security.CurrentUser;
@@ -30,17 +32,20 @@ public class Nq52WorkResultController {
     private final DepartmentRepository departmentRepository;
     private final CampusRepository campusRepository;
     private final com.school.doceval.nq52.signature.Nq52SignatureService signatureService;
+    private final AuditService auditService;
 
     public Nq52WorkResultController(Nq52WorkResultService workResultService,
                                     UserRepository userRepository,
                                     DepartmentRepository departmentRepository,
                                     CampusRepository campusRepository,
-                                    com.school.doceval.nq52.signature.Nq52SignatureService signatureService) {
+                                    com.school.doceval.nq52.signature.Nq52SignatureService signatureService,
+                                    AuditService auditService) {
         this.workResultService = workResultService;
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
         this.campusRepository = campusRepository;
         this.signatureService = signatureService;
+        this.auditService = auditService;
     }
 
     /**
@@ -196,9 +201,13 @@ public class Nq52WorkResultController {
     @GetMapping("/{id}")
     public String viewOrEdit(@PathVariable("id") Long id,
                              @AuthenticationPrincipal CurrentUser currentUser,
+                             HttpServletRequest request,
                              Model model) {
         User user = getUser(currentUser);
         Nq52WorkResult wr = workResultService.getWorkResultForView(id, user);
+        auditService.log("NQ52_WR_ENTER", "NQ52_WORK_RESULT", id,
+                "Vào bảng tự đánh giá kết quả (Mẫu 01TKNV) Tháng " + wr.getEvaluationMonth() + "/" + wr.getEvaluationYear()
+                        + " — " + wr.getTeacherNameSnapshot(), request);
 
         boolean isOwner = wr.getUser().getId().equals(user.getId());
         boolean isAdmin = workResultService.isAdmin(user);
@@ -243,6 +252,7 @@ public class Nq52WorkResultController {
     public String saveWorkResult(@PathVariable("id") Long id,
                                  @ModelAttribute("form") Nq52WorkResultForm form,
                                  @AuthenticationPrincipal CurrentUser currentUser,
+                                 HttpServletRequest request,
                                  RedirectAttributes redirectAttributes) {
         User user = getUser(currentUser);
         boolean isSubmit = "SUBMIT".equalsIgnoreCase(form.getAction());
@@ -254,9 +264,13 @@ public class Nq52WorkResultController {
                 return "redirect:/nq52/work-results/" + id + "/export";
             }
             if (isSubmit) {
+                auditService.log("NQ52_WR_SUBMIT", "NQ52_WORK_RESULT", saved.getId(),
+                        "Nộp bảng tự đánh giá kết quả (Mẫu 01TKNV) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear(), request);
                 redirectAttributes.addFlashAttribute("successMessage",
                         "Đã nộp Bảng tự đánh giá kết quả Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " thành công!");
             } else {
+                auditService.log("NQ52_WR_SAVE_DRAFT", "NQ52_WORK_RESULT", saved.getId(),
+                        "Lưu nháp bảng tự đánh giá kết quả (Mẫu 01TKNV) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear(), request);
                 redirectAttributes.addFlashAttribute("successMessage",
                         "Đã lưu bản nháp Bảng tự đánh giá kết quả thành công!");
             }

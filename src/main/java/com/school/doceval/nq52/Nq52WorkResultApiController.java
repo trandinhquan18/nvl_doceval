@@ -1,6 +1,8 @@
 package com.school.doceval.nq52;
 
+import com.school.doceval.audit.AuditService;
 import com.school.doceval.nq52.dto.Nq52WorkResultForm;
+import jakarta.servlet.http.HttpServletRequest;
 import com.school.doceval.security.CurrentUser;
 import com.school.doceval.user.User;
 import com.school.doceval.user.UserRepository;
@@ -22,10 +24,14 @@ public class Nq52WorkResultApiController {
 
     private final Nq52WorkResultService workResultService;
     private final UserRepository userRepository;
+    private final AuditService auditService;
 
-    public Nq52WorkResultApiController(Nq52WorkResultService workResultService, UserRepository userRepository) {
+    public Nq52WorkResultApiController(Nq52WorkResultService workResultService,
+                                       UserRepository userRepository,
+                                       AuditService auditService) {
         this.workResultService = workResultService;
         this.userRepository = userRepository;
+        this.auditService = auditService;
     }
 
     private User getUser(CurrentUser currentUser) {
@@ -44,11 +50,14 @@ public class Nq52WorkResultApiController {
     public ResponseEntity<Map<String, Object>> saveDraft(
             @PathVariable("id") Long id,
             @RequestBody Nq52WorkResultForm form,
-            @AuthenticationPrincipal CurrentUser currentUser) {
+            @AuthenticationPrincipal CurrentUser currentUser,
+            HttpServletRequest request) {
         Map<String, Object> response = new HashMap<>();
         try {
             User user = getUser(currentUser);
             Nq52WorkResult saved = workResultService.saveWorkResult(id, form, user, false);
+            auditService.log("NQ52_WR_SAVE_DRAFT", "NQ52_WORK_RESULT", saved.getId(),
+                    "Lưu nháp bảng tự đánh giá kết quả (Mẫu 01TKNV) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear(), request);
             response.put("success", true);
             response.put("id", saved.getId());
             response.put("totalAssigned", saved.getTotalAssigned());

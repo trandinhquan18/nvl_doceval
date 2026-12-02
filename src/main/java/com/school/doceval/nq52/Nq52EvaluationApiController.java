@@ -1,6 +1,8 @@
 package com.school.doceval.nq52;
 
+import com.school.doceval.audit.AuditService;
 import com.school.doceval.nq52.dto.Nq52EvaluationForm;
+import jakarta.servlet.http.HttpServletRequest;
 import com.school.doceval.security.CurrentUser;
 import com.school.doceval.user.User;
 import com.school.doceval.user.UserRepository;
@@ -22,10 +24,14 @@ public class Nq52EvaluationApiController {
 
     private final Nq52EvaluationService evaluationService;
     private final UserRepository userRepository;
+    private final AuditService auditService;
 
-    public Nq52EvaluationApiController(Nq52EvaluationService evaluationService, UserRepository userRepository) {
+    public Nq52EvaluationApiController(Nq52EvaluationService evaluationService,
+                                       UserRepository userRepository,
+                                       AuditService auditService) {
         this.evaluationService = evaluationService;
         this.userRepository = userRepository;
+        this.auditService = auditService;
     }
 
     private User getUser(CurrentUser currentUser) {
@@ -43,11 +49,15 @@ public class Nq52EvaluationApiController {
     public ResponseEntity<Map<String, Object>> saveDraft(
             @PathVariable("id") Long id,
             @RequestBody Nq52EvaluationForm form,
-            @AuthenticationPrincipal CurrentUser currentUser) {
+            @AuthenticationPrincipal CurrentUser currentUser,
+            HttpServletRequest request) {
         Map<String, Object> response = new HashMap<>();
         try {
             User user = getUser(currentUser);
             Nq52Evaluation saved = evaluationService.saveTeacherEvaluation(id, form, user, false);
+            auditService.log("NQ52_EVAL_SAVE_DRAFT", "NQ52_EVALUATION", saved.getId(),
+                    "Lưu nháp phiếu đánh giá (Mẫu 03) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear()
+                            + " (Điểm tự chấm: " + saved.getSelfTotalScore() + ")", request);
             response.put("success", true);
             response.put("id", saved.getId());
             response.put("selfScoreA", saved.getSelfScoreA());

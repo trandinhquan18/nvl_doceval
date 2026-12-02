@@ -8,7 +8,7 @@
         <form th:action="@{/admin/audit-logs}" method="get" class="form-grid" style="align-items: end;">
             <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label" style="font-size: 12px;">Hành động (Action)</label>
-                <input type="text" name="action" th:value="${action}" class="form-control" placeholder="USER_LOGIN, PLAN_CREATE...">
+                <input type="text" name="action" th:value="${action}" class="form-control" placeholder="USER_LOGIN, NQ52_EVAL_ENTER, NQ52_EVAL_SAVE_DRAFT, NQ52_EVAL_SUBMIT...">
             </div>
 
             <div class="form-group" style="margin-bottom: 0;">
@@ -43,7 +43,7 @@
                     </td>
                 </tr>
                 <tr th:each="log : ${logPage.content}">
-                    <td style="white-space: nowrap; font-size: 13px;" th:text="${#temporals.format(log.createdAt, 'dd/MM/yyyy HH:mm:ss')}">01/01/2026 12:00:00</td>
+                    <td style="white-space: nowrap; font-size: 13px;" th:text="${log.createdAt != null ? #temporals.format(log.createdAt.atZone(T(java.time.ZoneId).of('Asia/Ho_Chi_Minh')), 'dd/MM/yyyy HH:mm:ss') : '-'}">01/01/2026 12:00:00</td>
                     <td>
                         <strong style="color: var(--dark);" th:text="${log.actorEmailSnapshot != null ? log.actorEmailSnapshot : 'Khách vãng lai'}">admin@school.edu.vn</strong>
                     </td>

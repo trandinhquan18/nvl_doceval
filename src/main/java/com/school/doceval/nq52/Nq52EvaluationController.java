@@ -1,6 +1,8 @@
 package com.school.doceval.nq52;
 
+import com.school.doceval.audit.AuditService;
 import com.school.doceval.campus.Campus;
+import jakarta.servlet.http.HttpServletRequest;
 import com.school.doceval.campus.CampusRepository;
 import com.school.doceval.department.Department;
 import com.school.doceval.department.DepartmentRepository;
@@ -34,19 +36,22 @@ public class Nq52EvaluationController {
     private final CampusRepository campusRepository;
     private final com.school.doceval.nq52.signature.Nq52SignatureService signatureService;
     private final Nq52ExcelExportService excelExportService;
+    private final AuditService auditService;
 
     public Nq52EvaluationController(Nq52EvaluationService evaluationService,
                                     UserRepository userRepository,
                                     DepartmentRepository departmentRepository,
                                     CampusRepository campusRepository,
                                     com.school.doceval.nq52.signature.Nq52SignatureService signatureService,
-                                    Nq52ExcelExportService excelExportService) {
+                                    Nq52ExcelExportService excelExportService,
+                                    AuditService auditService) {
         this.evaluationService = evaluationService;
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
         this.campusRepository = campusRepository;
         this.signatureService = signatureService;
         this.excelExportService = excelExportService;
+        this.auditService = auditService;
     }
 
     /**
@@ -106,9 +111,13 @@ public class Nq52EvaluationController {
     @GetMapping("/evaluations/{id}")
     public String viewOrEdit(@PathVariable("id") Long id,
                              @AuthenticationPrincipal CurrentUser currentUser,
+                             HttpServletRequest request,
                              Model model) {
         User user = getUser(currentUser);
         Nq52Evaluation eval = evaluationService.getEvaluationForView(id, user);
+        auditService.log("NQ52_EVAL_ENTER", "NQ52_EVALUATION", id,
+                "Vào phiếu đánh giá (Mẫu 03) Tháng " + eval.getEvaluationMonth() + "/" + eval.getEvaluationYear()
+                        + " — " + eval.getTeacherNameSnapshot(), request);
 
         boolean isOwner = eval.getUser().getId().equals(user.getId());
         boolean isAdmin = evaluationService.isAdmin(user);
@@ -155,6 +164,7 @@ public class Nq52EvaluationController {
     public String saveTeacherEvaluation(@PathVariable("id") Long id,
                                         @ModelAttribute("form") Nq52EvaluationForm form,
                                         @AuthenticationPrincipal CurrentUser currentUser,
+                                        HttpServletRequest request,
                                         RedirectAttributes redirectAttributes) {
         User user = getUser(currentUser);
         boolean isSubmit = "SUBMIT".equalsIgnoreCase(form.getAction());
@@ -166,9 +176,15 @@ public class Nq52EvaluationController {
                 return "redirect:/nq52/evaluations/" + id + "/export";
             }
             if (isSubmit) {
+                auditService.log("NQ52_EVAL_SUBMIT", "NQ52_EVALUATION", saved.getId(),
+                        "Nộp phiếu đánh giá (Mẫu 03) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear()
+                                + " (Điểm tự chấm: " + saved.getSelfTotalScore() + ")", request);
                 redirectAttributes.addFlashAttribute("successMessage",
                         "Đã nộp phiếu đánh giá Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " đến Tổ trưởng thành công!");
             } else {
+                auditService.log("NQ52_EVAL_SAVE_DRAFT", "NQ52_EVALUATION", saved.getId(),
+                        "Lưu nháp phiếu đánh giá (Mẫu 03) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear()
+                                + " (Điểm tự chấm: " + saved.getSelfTotalScore() + ")", request);
                 redirectAttributes.addFlashAttribute("successMessage", "Đã lưu bản nháp phiếu đánh giá thành công!");
             }
         } catch (IllegalStateException | AccessDeniedException e) {
