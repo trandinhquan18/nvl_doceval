@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Điều khoản sử dụng & Chính sách bảo mật — THCS Nguyễn Văn Linh</title>
-    <meta name="description" content="Điều khoản sử dụng và chính sách bảo mật dành cho giáo viên trên Hệ thống Quản lý Kế hoạch Bài dạy Trường THCS Nguyễn Văn Linh.">
+    <title>Điều khoản sử dụng & Chính sách bảo mật — Đánh giá Viên chức | THCS Nguyễn Văn Linh</title>
+    <meta name="description" content="Điều khoản sử dụng và chính sách bảo mật dành cho viên chức, người lao động trên Hệ thống Đánh giá, Xếp loại Trường THCS Nguyễn Văn Linh.">
     <link rel="icon" type="image/x-icon" th:href="@{/img/nvl_logo.png}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" th:href="@{/css/style.css}">
@@ -454,7 +454,7 @@
                 <img th:src="@{/img/nvl_logo.png}" alt="THCS Nguyễn Văn Linh">
                 <div class="terms-brand-text">
                     <h1>THCS Nguyễn Văn Linh</h1>
-                    <p>Kế hoạch Bài dạy Điện tử</p>
+                    <p>Đánh giá &amp; Xếp loại Viên chức</p>
                 </div>
             </a>
 
@@ -476,10 +476,6 @@
                     </svg>
                 </button>
 
-                <a th:href="@{/feedback}" class="btn-outline-tp" style="display: inline-flex; align-items: center; gap: 6px;">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                    <span>Góp ý</span>
-                </a>
                 <a th:href="@{/login}" class="btn-outline-tp">Đăng nhập</a>
                 <a th:href="@{/register}" class="btn-primary-tp">Đăng ký</a>
             </div>
@@ -495,12 +491,12 @@
                 Quy chế &amp; Chính sách Hệ thống
             </div>
             <h2>Điều khoản Sử dụng &amp; Chính sách Bảo mật</h2>
-            <p>Quy định dành cho cán bộ, giáo viên tham gia nộp, thẩm định và quản lý kế hoạch bài dạy điện tử tại Trường THCS Nguyễn Văn Linh.</p>
+            <p>Quy định dành cho viên chức, người lao động tham gia tự đánh giá, thẩm định, xếp loại chất lượng hàng tháng và ký số điện tử tại Trường THCS Nguyễn Văn Linh.</p>
         </section>
 
         <!-- Greeting Callout (Bám sát nội dung tóm tắt) -->
         <div class="greeting-callout">
-            <strong>Kính gửi Quý Thầy/Cô:</strong> Để hoàn tất đăng ký tài khoản giảng viên và sử dụng hệ thống hiệu quả, Quý Thầy/Cô vui lòng nắm rõ các quy định cốt lõi về bản quyền giáo án, thời hạn nộp bài và nghĩa vụ bảo mật tài khoản cá nhân dưới đây.
+            <strong>Kính gửi Quý Thầy/Cô và Cán bộ, Nhân viên:</strong> Để hoàn tất đăng ký tài khoản và sử dụng hệ thống đánh giá, xếp loại hiệu quả, Quý Thầy/Cô vui lòng nắm rõ các quy định cốt lõi về quy trình đánh giá (Mẫu 03 &amp; Mẫu 01TKNV), trách nhiệm ký số điện tử và nghĩa vụ bảo mật tài khoản cá nhân dưới đây.
         </div>
 
         <!-- Filter Tabs -->
@@ -509,74 +505,74 @@
                 <span>Tất cả nội dung</span>
             </button>
             <button type="button" class="tab-btn" th:classappend="${activeTab == 'terms' ? 'active' : ''}" data-target-tab="terms" role="tab">
-                <span>1 &amp; 2. Quy chế Giáo án</span>
+                <span>1 &amp; 2. Quy chế Đánh giá &amp; Ký số</span>
             </button>
             <button type="button" class="tab-btn" th:classappend="${activeTab == 'privacy' ? 'active' : ''}" data-target-tab="privacy" role="tab">
                 <span>3. Bảo mật &amp; Quyền riêng tư</span>
             </button>
         </div>
 
-        <!-- Section 1: Quy chế Quản lý & Tải lên Giáo án -->
+        <!-- Section 1: Quy chế Tự đánh giá, Xếp loại & Hồ sơ -->
         <article class="content-card" id="card-section-1" data-section="terms">
             <div class="card-header-line">
                 <div class="card-icon-wrap">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
                 </div>
-                <h3>1. Quy chế Quản lý &amp; Tải lên Giáo án</h3>
+                <h3>1. Quy chế Tự đánh giá, Xếp loại &amp; Nộp hồ sơ</h3>
             </div>
             <ul class="rule-list">
                 <li class="rule-item">
                     <span class="rule-bullet"></span>
                     <div class="rule-text">
-                        <strong>Định dạng chấp nhận:</strong> Tệp Microsoft Word (<code>.docx</code>) hoặc PDF (<code>.pdf</code>), dung lượng tải lên tối đa <strong>25MB</strong> cho mỗi tệp tin giáo án.
+                        <strong>Biểu mẫu &amp; Định dạng hồ sơ:</strong> Viên chức, người lao động thực hiện kê khai trực tuyến <strong>Mẫu 03</strong> (Phiếu đánh giá, xếp loại chất lượng) và <strong>Mẫu 01TKNV</strong> (Thống kê kết quả thực hiện nhiệm vụ); tài liệu/minh chứng đính kèm hỗ trợ các định dạng chuẩn (<code>.pdf</code>, <code>.docx</code>, <code>.xlsx</code>, <code>.png</code>), dung lượng tối đa <strong>25MB</strong>.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet"></span>
                     <div class="rule-text">
-                        <strong>Thời hạn nộp giáo án:</strong> Giáo viên tải lên hệ thống trước thời điểm lên lớp tối thiểu <strong>03 ngày làm việc</strong> để Tổ trưởng chuyên môn thẩm định và ký duyệt.
+                        <strong>Quy trình &amp; Thời hạn đánh giá:</strong> Hoàn thành tự chấm điểm và gửi phiếu đúng kỳ đánh giá hàng tháng để Tổ trưởng chuyên môn và Ban Giám hiệu (Hội đồng thi đua, khen thưởng) thẩm định, xếp loại theo tiến độ nhà trường.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet"></span>
                     <div class="rule-text">
-                        <strong>Tính chuẩn mực sư phạm:</strong> Kế hoạch bài dạy bám sát yêu cầu cần đạt của Chương trình GDPT 2018 và khung cấu trúc hướng dẫn theo Công văn 5512/BGDĐT.
+                        <strong>Tính trung thực &amp; Khách quan:</strong> Nội dung tự nhận xét, số liệu thống kê công việc và minh chứng kê khai phải phản ánh trung thực kết quả thực hiện nhiệm vụ theo các tiêu chí quy định tại Nghị quyết 52.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet"></span>
                     <div class="rule-text">
-                        <strong>Chỉnh sửa và cập nhật:</strong> Khi nhận được yêu cầu điều chỉnh từ Tổ trưởng chuyên môn, Thầy/Cô cập nhật phiên bản mới kịp thời để đảm bảo tiến độ giảng dạy.
+                        <strong>Điều chỉnh và bổ sung:</strong> Khi nhận được góp ý hoặc yêu cầu bổ sung từ Tổ trưởng chuyên môn / Ban Giám hiệu, viên chức và người lao động cập nhật kịp thời trước khi chốt kết quả xếp loại tháng.
                     </div>
                 </li>
             </ul>
         </article>
 
-        <!-- Section 2: Quyền Sở hữu & Trách nhiệm Sư phạm -->
+        <!-- Section 2: Trách nhiệm Nghiệp vụ & Giá trị Pháp lý Chữ ký số -->
         <article class="content-card" id="card-section-2" data-section="terms">
             <div class="card-header-line">
                 <div class="card-icon-wrap">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
                 </div>
-                <h3>2. Quyền Sở hữu &amp; Trách nhiệm Sư phạm</h3>
+                <h3>2. Trách nhiệm Nghiệp vụ &amp; Chữ ký số Điện tử</h3>
             </div>
             <ul class="rule-list">
                 <li class="rule-item">
                     <span class="rule-bullet"></span>
                     <div class="rule-text">
-                        <strong>Tác quyền giáo án:</strong> Giáo viên là tác giả giáo án và tự chịu trách nhiệm về bản quyền học liệu, hình ảnh, liên kết và nội dung trích dẫn trong bài giảng.
+                        <strong>Trách nhiệm đối với chữ ký số:</strong> Viên chức, người lao động sử dụng chứng thư số cá nhân (Remote Signing hoặc USB Token) để ký xác nhận phiếu đánh giá phải tự chịu trách nhiệm về tính xác thực và toàn vẹn của nội dung đã ký.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet"></span>
                     <div class="rule-text">
-                        <strong>Lưu trữ &amp; Khai thác nội bộ:</strong> Nhà trường được quyền lưu trữ, khai thác nội bộ kế hoạch bài dạy phục vụ công tác kiểm tra chuyên môn, dự giờ và trao đổi kinh nghiệm sư phạm trong tổ bộ môn.
+                        <strong>Lưu trữ &amp; Khai thác nội bộ:</strong> Nhà trường được quyền lưu trữ, tổng hợp và khai thác dữ liệu đánh giá, xếp loại phục vụ công tác thi đua khen thưởng, lưu hồ sơ viên chức và báo cáo cơ quan quản lý cấp trên theo quy định.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet"></span>
                     <div class="rule-text">
-                        <strong>Quy chuẩn đạo đức nghề nghiệp:</strong> Nghiêm cấm tải lên nội dung sai trái, vi phạm pháp luật, trái thuần phong mỹ tục hoặc chứa mã độc gây hại hệ thống.
+                        <strong>Quy chuẩn sử dụng hệ thống:</strong> Nghiêm cấm khai báo sai sự thật, mạo danh ký số, can thiệp trái phép vào dữ liệu đánh giá hoặc tải lên tệp tin chứa mã độc gây hại hệ thống.
                     </div>
                 </li>
             </ul>
@@ -594,25 +590,25 @@
                 <li class="rule-item">
                     <span class="rule-bullet" style="background: #059669;"></span>
                     <div class="rule-text">
-                        <strong>Mã hóa mật khẩu &amp; Xác thực OTP:</strong> Mật khẩu tài khoản được mã hóa an toàn một chiều bằng thuật toán BCrypt. Mỗi tài khoản bắt buộc xác thực danh tính qua mã OTP gửi về email cá nhân.
+                        <strong>Mã hóa mật khẩu &amp; Xác thực OTP:</strong> Mật khẩu tài khoản được mã hóa an toàn một chiều bằng thuật toán BCrypt; phiên đăng nhập bảo vệ bằng cookie HttpOnly. Mỗi tài khoản bắt buộc xác thực danh tính qua mã OTP gửi về email cá nhân.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet" style="background: #059669;"></span>
                     <div class="rule-text">
-                        <strong>Cam kết bảo mật dữ liệu:</strong> Thông tin cá nhân của giáo viên chỉ phục vụ phân công chuyên môn và kiểm tra của Ngành Giáo dục; nhà trường <strong>cam kết không chia sẻ cho bất kỳ bên thứ ba nào</strong> vì mục đích thương mại.
+                        <strong>Cam kết bảo mật dữ liệu:</strong> Thông tin cá nhân, kết quả đánh giá xếp loại và hồ sơ chữ ký số chỉ phục vụ công tác quản lý nhân sự, thi đua khen thưởng của nhà trường; <strong>cam kết không chia sẻ cho bất kỳ bên thứ ba nào</strong> vì mục đích thương mại.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet" style="background: #059669;"></span>
                     <div class="rule-text">
-                        <strong>Trách nhiệm bảo mật tài khoản:</strong> Giáo viên có trách nhiệm tự bảo quản mật khẩu và mã OTP, không cung cấp tài khoản cá nhân cho người khác sử dụng.
+                        <strong>Trách nhiệm bảo mật tài khoản &amp; Ký số:</strong> Viên chức, người lao động tự bảo quản mật khẩu, mã OTP và thông tin thiết bị/tài khoản ký số cá nhân, không cung cấp cho người khác sử dụng thay.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet" style="background: #059669;"></span>
                     <div class="rule-text">
-                        <strong>Quyền tra cứu &amp; Tải về:</strong> Thầy/Cô có toàn quyền xem, xuất và tải về các kế hoạch bài dạy do chính mình đăng tải bất kỳ lúc nào trên hệ thống.
+                        <strong>Quyền tra cứu &amp; Tải về:</strong> Cá nhân có toàn quyền theo dõi tiến độ thẩm định, xem lịch sử xếp loại và xuất tải hồ sơ đánh giá (Word/Excel/PDF) của chính mình bất kỳ lúc nào trên hệ thống.
                     </div>
                 </li>
             </ul>
@@ -622,15 +618,11 @@
         <div class="support-card">
             <div class="support-card-text">
                 <h4>Cần trợ giúp hoặc có thắc mắc kỹ thuật?</h4>
-                <p>Bộ phận Quản trị hệ thống luôn sẵn sàng hỗ trợ Quý Thầy/Cô trong quá trình sử dụng cổng giáo án.</p>
+                <p>Bộ phận Quản trị hệ thống luôn sẵn sàng hỗ trợ Quý Thầy/Cô và Cán bộ, Nhân viên trong quá trình đánh giá, xếp loại và ký số.</p>
             </div>
             <div class="support-card-actions">
-                <a th:href="@{/feedback}" class="btn-outline-tp" style="border-color: var(--tp-primary); color: var(--tp-primary);">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
-                    Gửi góp ý cho BGH
-                </a>
                 <a th:href="@{/login}" class="btn-outline-tp">Đăng nhập ngay</a>
-                <a th:href="@{/register}" class="btn-primary-tp">Tạo tài khoản giáo viên</a>
+                <a th:href="@{/register}" class="btn-primary-tp">Tạo tài khoản</a>
             </div>
         </div>
     </main>
@@ -638,7 +630,7 @@
     <!-- Footer -->
     <footer class="terms-footer">
         <div>
-            © Trường THCS Nguyễn Văn Linh — Hệ thống Quản lý Kế hoạch Bài dạy Điện tử
+            © Trường THCS Nguyễn Văn Linh — Hệ thống Đánh giá, Xếp loại Viên chức &amp; Người lao động
         </div>
     </footer>
 
