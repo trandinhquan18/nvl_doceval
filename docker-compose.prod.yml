@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: ${DB_NAME:-nq52_db}
       POSTGRES_USER: ${DB_USERNAME:-nq52_user}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-StrongPassword!123}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required in .env}
     volumes:
       - ${DATA_ROOT:-/srv/nvl-doceval}/pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -28,14 +28,35 @@ services:
       SERVER_PORT: 8080
       DB_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-nq52_db}
       DB_USERNAME: ${DB_USERNAME:-nq52_user}
-      DB_PASSWORD: ${DB_PASSWORD:-StrongPassword!123}
-      APP_BASE_URL: ${APP_BASE_URL:-http://localhost:8080/portal}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required in .env}
+      APP_BASE_URL: ${APP_BASE_URL:?APP_BASE_URL is required in .env}
       APP_STORAGE_ROOT: /app/uploads
       APP_STORAGE_TEMP: /app/uploads/temp
-      JWT_SECRET: ${JWT_SECRET:-DEFAULT_DEV_SECRET_MUST_BE_AT_LEAST_256_BITS_LONG_CHANGE_IN_PRODUCTION_PLEASE}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required in .env}
       INITIAL_ADMIN_EMAIL: ${INITIAL_ADMIN_EMAIL:-admin@school.edu.vn}
-      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:-Admin@123456}
+      INITIAL_ADMIN_PASSWORD: ${INITIAL_ADMIN_PASSWORD:?INITIAL_ADMIN_PASSWORD is required in .env}
+      LOG_LEVEL_APP: ${LOG_LEVEL_APP:-INFO}
+
+      # Email / SMTP
+      MAIL_DEV_MODE: ${MAIL_DEV_MODE:-false}
+      MAIL_FROM: ${MAIL_FROM:-no-reply@school.edu.vn}
+      MAIL_SENDER_NAME: ${MAIL_SENDER_NAME:-THCS Nguyễn Văn Linh - NVL DocEval}
+      SMTP_HOST: ${SMTP_HOST:-smtp-relay.brevo.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USERNAME: ${SMTP_USERNAME:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+
+      # Chữ ký số / CA
       SIGNATURE_MODE: ${SIGNATURE_MODE:-REAL}
+      VNPT_SMARTCA_URL: ${VNPT_SMARTCA_URL:-https://gwsca.vnpt.vn/sca/sp769}
+      VNPT_CLIENT_ID: ${VNPT_CLIENT_ID:-}
+      VNPT_CLIENT_SECRET: ${VNPT_CLIENT_SECRET:-}
+      VIETTEL_CA_URL: ${VIETTEL_CA_URL:-https://remotesigning.viettel.vn}
+      VIETTEL_CLIENT_ID: ${VIETTEL_CLIENT_ID:-}
+      VIETTEL_CLIENT_SECRET: ${VIETTEL_CLIENT_SECRET:-}
+      VNEID_CA_URL: ${VNEID_CA_URL:-https://dvc.dancuquocgia.gov.vn}
+      VNEID_CLIENT_ID: ${VNEID_CLIENT_ID:-}
+      VNEID_CLIENT_SECRET: ${VNEID_CLIENT_SECRET:-}
     volumes:
       - ${DATA_ROOT:-/srv/nvl-doceval}/uploads:/app/uploads
     expose:
@@ -51,7 +72,7 @@ services:
       - "80:80"
       - "443:443"
     environment:
-      DOMAIN_NAME: ${DOMAIN_NAME:-localhost}
+      DOMAIN_NAME: ${DOMAIN_NAME:?DOMAIN_NAME is required in .env}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
@@ -68,7 +89,7 @@ services:
       POSTGRES_HOST: postgres
       POSTGRES_DB: ${DB_NAME:-nq52_db}
       POSTGRES_USER: ${DB_USERNAME:-nq52_user}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-StrongPassword!123}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required in .env}
       SCHEDULE: "0 2 * * *"
       TZ: Asia/Ho_Chi_Minh
       BACKUP_KEEP_DAYS: 14

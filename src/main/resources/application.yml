@@ -146,7 +146,7 @@ app:
 logging:
   level:
     root: INFO
-    com.school.doceval: DEBUG
+    com.school.doceval: ${LOG_LEVEL_APP:INFO}
     org.springframework.security: INFO
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

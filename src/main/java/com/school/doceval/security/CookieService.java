@@ -18,6 +18,12 @@ public class CookieService {
     @Value("${server.servlet.context-path:}")
     private String contextPath;
 
+    @Value("${app.base-url:http://localhost:8080/portal}")
+    private String appBaseUrl;
+
+    @Value("${app.cookie-secure:}")
+    private String cookieSecureOverride;
+
     public String getRootPath() {
         return (contextPath != null && !contextPath.isBlank()) ? contextPath : "/";
     }
@@ -117,6 +123,11 @@ public class CookieService {
     }
 
     private boolean isSecure() {
-        return serverPort == 443 || serverPort == 8443;
+        if (cookieSecureOverride != null && !cookieSecureOverride.isBlank()) {
+            return Boolean.parseBoolean(cookieSecureOverride.trim());
+        }
+        return serverPort == 443
+                || serverPort == 8443
+                || (appBaseUrl != null && appBaseUrl.trim().toLowerCase().startsWith("https://"));
     }
 }
