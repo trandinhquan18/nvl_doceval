@@ -5,16 +5,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Điều khoản sử dụng & Chính sách bảo mật — Đánh giá Viên chức | THCS Nguyễn Văn Linh</title>
-    <meta name="description" content="Điều khoản sử dụng và chính sách bảo mật dành cho viên chức, người lao động trên Hệ thống Đánh giá, Xếp loại Trường THCS Nguyễn Văn Linh.">
+    <meta name="description"
+        content="Điều khoản sử dụng và chính sách bảo mật dành cho viên chức, người lao động trên Hệ thống Đánh giá, Xếp loại Trường THCS Nguyễn Văn Linh.">
     <link rel="icon" type="image/x-icon" th:href="@{/img/nvl_logo.png}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <script>
-        (function() {
+        (function () {
             try {
                 var theme = localStorage.getItem('nvl_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
                 document.documentElement.setAttribute('data-theme', theme);
-            } catch (e) {}
+            } catch (e) { }
         })();
     </script>
     <style>
@@ -459,8 +460,10 @@
             </a>
 
             <div class="terms-header-actions">
-                <button type="button" class="btn-theme-toggle" id="themeToggleBtn" aria-label="Đổi giao diện Sáng / Tối" title="Đổi giao diện Sáng / Tối">
-                    <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: none;">
+                <button type="button" class="btn-theme-toggle" id="themeToggleBtn" aria-label="Đổi giao diện Sáng / Tối"
+                    title="Đổi giao diện Sáng / Tối">
+                    <svg id="themeIconSun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2" style="display: none;">
                         <circle cx="12" cy="12" r="5"></circle>
                         <line x1="12" y1="1" x2="12" y2="3"></line>
                         <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -471,7 +474,8 @@
                         <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
                         <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
                     </svg>
-                    <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg id="themeIconMoon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2">
                         <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
                     </svg>
                 </button>
@@ -487,27 +491,36 @@
         <!-- Hero -->
         <section class="terms-hero">
             <div class="hero-badge">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
                 Quy chế &amp; Chính sách Hệ thống
             </div>
             <h2>Điều khoản Sử dụng &amp; Chính sách Bảo mật</h2>
-            <p>Quy định dành cho viên chức, người lao động tham gia tự đánh giá, thẩm định, xếp loại chất lượng hàng tháng và ký số điện tử tại Trường THCS Nguyễn Văn Linh.</p>
+            <p>Quy định dành cho viên chức, người lao động tham gia tự đánh giá, thẩm định, xếp loại chất lượng hàng
+                tháng và ký số điện tử tại Trường THCS Nguyễn Văn Linh.</p>
         </section>
 
         <!-- Greeting Callout (Bám sát nội dung tóm tắt) -->
         <div class="greeting-callout">
-            <strong>Kính gửi Quý Thầy/Cô và Cán bộ, Nhân viên:</strong> Để hoàn tất đăng ký tài khoản và sử dụng hệ thống đánh giá, xếp loại hiệu quả, Quý Thầy/Cô vui lòng nắm rõ các quy định cốt lõi về quy trình đánh giá (Mẫu 03 &amp; Mẫu 01TKNV), trách nhiệm ký số điện tử và nghĩa vụ bảo mật tài khoản cá nhân dưới đây.
+            <strong>Kính gửi Quý Thầy/Cô và Cán bộ, Nhân viên:</strong> Để hoàn tất đăng ký tài khoản và sử dụng hệ
+            thống đánh giá, xếp loại hiệu quả, Quý Thầy/Cô vui lòng nắm rõ các quy định cốt lõi về quy trình đánh giá
+            (Mẫu 03 &amp; Mẫu 01TKNV), trách nhiệm ký số điện tử và nghĩa vụ bảo mật tài khoản cá nhân dưới đây.
         </div>
 
         <!-- Filter Tabs -->
         <div class="terms-tabs" role="tablist">
-            <button type="button" class="tab-btn" th:classappend="${activeTab == null or activeTab == 'all' ? 'active' : ''}" data-target-tab="all" role="tab">
+            <button type="button" class="tab-btn"
+                th:classappend="${activeTab == null or activeTab == 'all' ? 'active' : ''}" data-target-tab="all"
+                role="tab">
                 <span>Tất cả nội dung</span>
             </button>
-            <button type="button" class="tab-btn" th:classappend="${activeTab == 'terms' ? 'active' : ''}" data-target-tab="terms" role="tab">
+            <button type="button" class="tab-btn" th:classappend="${activeTab == 'terms' ? 'active' : ''}"
+                data-target-tab="terms" role="tab">
                 <span>1 &amp; 2. Quy chế Đánh giá &amp; Ký số</span>
             </button>
-            <button type="button" class="tab-btn" th:classappend="${activeTab == 'privacy' ? 'active' : ''}" data-target-tab="privacy" role="tab">
+            <button type="button" class="tab-btn" th:classappend="${activeTab == 'privacy' ? 'active' : ''}"
+                data-target-tab="privacy" role="tab">
                 <span>3. Bảo mật &amp; Quyền riêng tư</span>
             </button>
         </div>
@@ -516,7 +529,13 @@
         <article class="content-card" id="card-section-1" data-section="terms">
             <div class="card-header-line">
                 <div class="card-icon-wrap">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
                 </div>
                 <h3>1. Quy chế Tự đánh giá, Xếp loại &amp; Nộp hồ sơ</h3>
             </div>
@@ -524,25 +543,35 @@
                 <li class="rule-item">
                     <span class="rule-bullet"></span>
                     <div class="rule-text">
-                        <strong>Biểu mẫu &amp; Định dạng hồ sơ:</strong> Viên chức, người lao động thực hiện kê khai trực tuyến <strong>Mẫu 03</strong> (Phiếu đánh giá, xếp loại chất lượng) và <strong>Mẫu 01TKNV</strong> (Thống kê kết quả thực hiện nhiệm vụ); tài liệu/minh chứng đính kèm hỗ trợ các định dạng chuẩn (<code>.pdf</code>, <code>.docx</code>, <code>.xlsx</code>, <code>.png</code>), dung lượng tối đa <strong>25MB</strong>.
+                        <strong>Biểu mẫu &amp; Định dạng hồ sơ:</strong> Viên chức, người lao động thực hiện kê khai
+                        trực tuyến <strong>Mẫu 03</strong> (Phiếu đánh giá, xếp loại chất lượng) và <strong>Mẫu
+                            01TKNV</strong> (Thống kê kết quả thực hiện nhiệm vụ); tài liệu/minh chứng đính kèm hỗ trợ
+                        các định dạng chuẩn (<code>.pdf</code>, <code>.docx</code>, <code>.xlsx</code>,
+                        <code>.png</code>), dung lượng tối đa <strong>25MB</strong>.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet"></span>
                     <div class="rule-text">
-                        <strong>Quy trình &amp; Thời hạn đánh giá:</strong> Hoàn thành tự chấm điểm và gửi phiếu đúng kỳ đánh giá hàng tháng để Tổ trưởng chuyên môn và Ban Giám hiệu (Hội đồng thi đua, khen thưởng) thẩm định, xếp loại theo tiến độ nhà trường.
+                        <strong>Quy trình &amp; Thời hạn đánh giá:</strong> Hoàn thành tự chấm điểm và gửi phiếu đúng kỳ
+                        đánh giá hàng tháng để Tổ trưởng chuyên môn và Ban Giám hiệu (Hội đồng thi đua, khen thưởng)
+                        thẩm định, xếp loại theo tiến độ nhà trường.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet"></span>
                     <div class="rule-text">
-                        <strong>Tính trung thực &amp; Khách quan:</strong> Nội dung tự nhận xét, số liệu thống kê công việc và minh chứng kê khai phải phản ánh trung thực kết quả thực hiện nhiệm vụ theo các tiêu chí quy định tại Nghị quyết 52.
+                        <strong>Tính trung thực &amp; Khách quan:</strong> Nội dung tự nhận xét, số liệu thống kê công
+                        việc và minh chứng kê khai phải phản ánh trung thực kết quả thực hiện nhiệm vụ theo các tiêu chí
+                        quy định tại Nghị quyết 52.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet"></span>
                     <div class="rule-text">
-                        <strong>Điều chỉnh và bổ sung:</strong> Khi nhận được góp ý hoặc yêu cầu bổ sung từ Tổ trưởng chuyên môn / Ban Giám hiệu, viên chức và người lao động cập nhật kịp thời trước khi chốt kết quả xếp loại tháng.
+                        <strong>Điều chỉnh và bổ sung:</strong> Khi nhận được góp ý hoặc yêu cầu bổ sung từ Tổ trưởng
+                        chuyên môn / Ban Giám hiệu, viên chức và người lao động cập nhật kịp thời trước khi chốt kết quả
+                        xếp loại tháng.
                     </div>
                 </li>
             </ul>
@@ -552,7 +581,11 @@
         <article class="content-card" id="card-section-2" data-section="terms">
             <div class="card-header-line">
                 <div class="card-icon-wrap">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z">
+                        </path>
+                    </svg>
                 </div>
                 <h3>2. Trách nhiệm Nghiệp vụ &amp; Chữ ký số Điện tử</h3>
             </div>
@@ -560,19 +593,24 @@
                 <li class="rule-item">
                     <span class="rule-bullet"></span>
                     <div class="rule-text">
-                        <strong>Trách nhiệm đối với chữ ký số:</strong> Viên chức, người lao động sử dụng chứng thư số cá nhân (Remote Signing hoặc USB Token) để ký xác nhận phiếu đánh giá phải tự chịu trách nhiệm về tính xác thực và toàn vẹn của nội dung đã ký.
+                        <strong>Trách nhiệm đối với chữ ký số:</strong> Viên chức, người lao động sử dụng chứng thư số
+                        cá nhân (Remote Signing hoặc USB Token) để ký xác nhận phiếu đánh giá phải tự chịu trách nhiệm
+                        về tính xác thực và toàn vẹn của nội dung đã ký.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet"></span>
                     <div class="rule-text">
-                        <strong>Lưu trữ &amp; Khai thác nội bộ:</strong> Nhà trường được quyền lưu trữ, tổng hợp và khai thác dữ liệu đánh giá, xếp loại phục vụ công tác thi đua khen thưởng, lưu hồ sơ viên chức và báo cáo cơ quan quản lý cấp trên theo quy định.
+                        <strong>Lưu trữ &amp; Khai thác nội bộ:</strong> Nhà trường được quyền lưu trữ, tổng hợp và khai
+                        thác dữ liệu đánh giá, xếp loại phục vụ công tác thi đua khen thưởng, lưu hồ sơ viên chức và báo
+                        cáo cơ quan quản lý cấp trên theo quy định.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet"></span>
                     <div class="rule-text">
-                        <strong>Quy chuẩn sử dụng hệ thống:</strong> Nghiêm cấm khai báo sai sự thật, mạo danh ký số, can thiệp trái phép vào dữ liệu đánh giá hoặc tải lên tệp tin chứa mã độc gây hại hệ thống.
+                        <strong>Quy chuẩn sử dụng hệ thống:</strong> Nghiêm cấm khai báo sai sự thật, mạo danh ký số,
+                        can thiệp trái phép vào dữ liệu đánh giá hoặc tải lên tệp tin chứa mã độc gây hại hệ thống.
                     </div>
                 </li>
             </ul>
@@ -582,7 +620,10 @@
         <article class="content-card" id="card-section-3" data-section="privacy">
             <div class="card-header-line">
                 <div class="card-icon-wrap" style="background: rgba(16, 185, 129, 0.15); color: #059669;">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
                 </div>
                 <h3>3. Bảo mật Thông tin &amp; Quyền Riêng tư</h3>
             </div>
@@ -590,25 +631,33 @@
                 <li class="rule-item">
                     <span class="rule-bullet" style="background: #059669;"></span>
                     <div class="rule-text">
-                        <strong>Mã hóa mật khẩu &amp; Xác thực OTP:</strong> Mật khẩu tài khoản được mã hóa an toàn một chiều bằng thuật toán BCrypt; phiên đăng nhập bảo vệ bằng cookie HttpOnly. Mỗi tài khoản bắt buộc xác thực danh tính qua mã OTP gửi về email cá nhân.
+                        <strong>Mã hóa mật khẩu &amp; Xác thực OTP:</strong> Mật khẩu tài khoản được mã hóa an toàn một
+                        chiều bằng thuật toán BCrypt; phiên đăng nhập bảo vệ bằng cookie HttpOnly. Mỗi tài khoản bắt
+                        buộc xác thực danh tính qua mã OTP gửi về email cá nhân.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet" style="background: #059669;"></span>
                     <div class="rule-text">
-                        <strong>Cam kết bảo mật dữ liệu:</strong> Thông tin cá nhân, kết quả đánh giá xếp loại và hồ sơ chữ ký số chỉ phục vụ công tác quản lý nhân sự, thi đua khen thưởng của nhà trường; <strong>cam kết không chia sẻ cho bất kỳ bên thứ ba nào</strong> vì mục đích thương mại.
+                        <strong>Cam kết bảo mật dữ liệu:</strong> Thông tin cá nhân, kết quả đánh giá xếp loại và hồ sơ
+                        chữ ký số chỉ phục vụ công tác quản lý nhân sự, thi đua khen thưởng của nhà trường; <strong>cam
+                            kết không chia sẻ cho bất kỳ bên thứ ba nào</strong> vì mục đích thương mại.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet" style="background: #059669;"></span>
                     <div class="rule-text">
-                        <strong>Trách nhiệm bảo mật tài khoản &amp; Ký số:</strong> Viên chức, người lao động tự bảo quản mật khẩu, mã OTP và thông tin thiết bị/tài khoản ký số cá nhân, không cung cấp cho người khác sử dụng thay.
+                        <strong>Trách nhiệm bảo mật tài khoản &amp; Ký số:</strong> Viên chức, người lao động tự bảo
+                        quản mật khẩu, mã OTP và thông tin thiết bị/tài khoản ký số cá nhân, không cung cấp cho người
+                        khác sử dụng thay.
                     </div>
                 </li>
                 <li class="rule-item">
                     <span class="rule-bullet" style="background: #059669;"></span>
                     <div class="rule-text">
-                        <strong>Quyền tra cứu &amp; Tải về:</strong> Cá nhân có toàn quyền theo dõi tiến độ thẩm định, xem lịch sử xếp loại và xuất tải hồ sơ đánh giá (Word/Excel/PDF) của chính mình bất kỳ lúc nào trên hệ thống.
+                        <strong>Quyền tra cứu &amp; Tải về:</strong> Cá nhân có toàn quyền theo dõi tiến độ thẩm định,
+                        xem lịch sử xếp loại và xuất tải hồ sơ đánh giá (Word/Excel/PDF) của chính mình bất kỳ lúc nào
+                        trên hệ thống.
                     </div>
                 </li>
             </ul>
@@ -618,7 +667,8 @@
         <div class="support-card">
             <div class="support-card-text">
                 <h4>Cần trợ giúp hoặc có thắc mắc kỹ thuật?</h4>
-                <p>Bộ phận Quản trị hệ thống luôn sẵn sàng hỗ trợ Quý Thầy/Cô và Cán bộ, Nhân viên trong quá trình đánh giá, xếp loại và ký số.</p>
+                <p>Bộ phận Quản trị hệ thống luôn sẵn sàng hỗ trợ Quý Thầy/Cô và Cán bộ, Nhân viên trong quá trình đánh
+                    giá, xếp loại và ký số.</p>
             </div>
             <div class="support-card-actions">
                 <a th:href="@{/login}" class="btn-outline-tp">Đăng nhập ngay</a>
@@ -636,7 +686,7 @@
 
     <!-- Interactive Script -->
     <script>
-        (function() {
+        (function () {
             'use strict';
 
             // Theme toggle
@@ -658,7 +708,7 @@
             updateIcons(currentTheme);
 
             if (toggleBtn) {
-                toggleBtn.addEventListener('click', function() {
+                toggleBtn.addEventListener('click', function () {
                     var newTheme = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
                     document.documentElement.setAttribute('data-theme', newTheme);
                     localStorage.setItem('nvl_theme', newTheme);
@@ -673,7 +723,7 @@
             var card3 = document.getElementById('card-section-3');
 
             function applyTab(tab) {
-                tabBtns.forEach(function(b) {
+                tabBtns.forEach(function (b) {
                     b.classList.toggle('active', b.dataset.targetTab === tab);
                 });
 
@@ -692,8 +742,8 @@
                 }
             }
 
-            tabBtns.forEach(function(btn) {
-                btn.addEventListener('click', function() {
+            tabBtns.forEach(function (btn) {
+                btn.addEventListener('click', function () {
                     var tab = btn.dataset.targetTab;
                     applyTab(tab);
                     var url = new URL(window.location);
