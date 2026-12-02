@@ -1028,7 +1028,7 @@
                     return;
                 }
 
-                fetch('/portal/api/nq52/signature-profile/remove-image', {
+                fetch('/api/nq52/signature-profile/remove-image', {
                     method: 'POST',
                     headers: getHeaders()
                 })
@@ -1098,7 +1098,7 @@
 
                 // Tự động lưu hình ảnh vào hệ thống ngay lập tức
                 if (dataUrl && dataUrl.startsWith('data:image/')) {
-                    fetch('/portal/api/nq52/signature-profile/upload-image', {
+                    fetch('/api/nq52/signature-profile/upload-image', {
                         method: 'POST',
                         headers: getHeaders(),
                         body: JSON.stringify({ signatureImageBase64: dataUrl })
@@ -1211,7 +1211,7 @@
                 errAlert.style.display = 'none';
                 succAlert.style.display = 'none';
 
-                fetch('/portal/api/nq52/signature-profile/link-ca', {
+                fetch('/api/nq52/signature-profile/link-ca', {
                     method: 'POST',
                     headers: getHeaders(),
                     body: JSON.stringify({
@@ -1330,7 +1330,7 @@
                 const sigImgInput = document.getElementById('signatureImageBase64');
                 if (sigImgInput) sigImgInput.value = '';
 
-                fetch('/portal/api/nq52/signature-profile/unlink', {
+                fetch('/api/nq52/signature-profile/unlink', {
                     method: 'POST',
                     headers: getHeaders()
                 })
@@ -1373,7 +1373,7 @@
                 btn.disabled = true;
                 spinner.style.display = 'inline';
 
-                fetch('/portal/api/nq52/signature-profile/save', {
+                fetch('/api/nq52/signature-profile/save', {
                     method: 'POST',
                     headers: getHeaders(),
                     body: JSON.stringify(form)

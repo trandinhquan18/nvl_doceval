@@ -18,7 +18,7 @@ public class CookieService {
     @Value("${server.servlet.context-path:}")
     private String contextPath;
 
-    @Value("${app.base-url:http://localhost:8080/portal}")
+    @Value("${app.base-url:http://localhost:8080}")
     private String appBaseUrl;
 
     @Value("${app.cookie-secure:}")

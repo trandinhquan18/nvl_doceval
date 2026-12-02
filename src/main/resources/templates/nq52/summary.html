@@ -768,13 +768,13 @@
 
         function exportSummaryExcel() {
             const query = getFilterParams();
-            const baseUrl = /*[[@{/nq52/summary/export-excel}]]*/ '/portal/nq52/summary/export-excel';
+            const baseUrl = /*[[@{/nq52/summary/export-excel}]]*/ '/nq52/summary/export-excel';
             window.location.href = baseUrl + (query ? '?' + query : '');
         }
 
         function printSummaryReport() {
             const query = getFilterParams();
-            const baseUrl = /*[[@{/nq52/summary/print}]]*/ '/portal/nq52/summary/print';
+            const baseUrl = /*[[@{/nq52/summary/print}]]*/ '/nq52/summary/print';
             window.open(baseUrl + (query ? '?' + query : ''), '_blank');
         }
     </script>

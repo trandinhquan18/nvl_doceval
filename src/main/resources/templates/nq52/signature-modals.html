@@ -49,7 +49,7 @@
                     </p>
                     <div style="display: flex; gap: 10px; justify-content: center;">
                         <button type="button" class="btn btn-outline" onclick="closeRemoteSignModal()" style="font-size: 13px; padding: 8px 18px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff;">Đóng</button>
-                        <a href="/portal/nq52/digital-signature" class="btn btn-primary" style="font-size: 13px; font-weight: 700; padding: 8px 20px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #dc2626; color: #fff; box-shadow: 0 2px 4px rgba(220,38,38,0.25);">
+                        <a href="/nq52/digital-signature" class="btn btn-primary" style="font-size: 13px; font-weight: 700; padding: 8px 20px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #dc2626; color: #fff; box-shadow: 0 2px 4px rgba(220,38,38,0.25);">
                             <span>Cấu hình chữ ký số ngay</span>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                         </a>
@@ -67,7 +67,7 @@
                     </p>
                     <div style="display: flex; gap: 10px; justify-content: center;">
                         <button type="button" class="btn btn-outline" onclick="closeRemoteSignModal()" style="font-size: 13px; padding: 8px 18px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff;">Đóng</button>
-                        <a href="/portal/nq52/digital-signature" class="btn btn-primary" style="font-size: 13px; font-weight: 700; padding: 8px 18px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #2563eb; color: #fff;">
+                        <a href="/nq52/digital-signature" class="btn btn-primary" style="font-size: 13px; font-weight: 700; padding: 8px 18px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #2563eb; color: #fff;">
                             <span>Đi đến Quản lý Chữ ký số</span>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                         </a>
@@ -314,7 +314,7 @@
                     </p>
                     <div style="display: flex; gap: 10px; justify-content: center;">
                         <button type="button" class="btn btn-outline" onclick="closeUsbTokenModal()" style="font-size: 13px; padding: 8px 18px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff;">Đóng</button>
-                        <a href="/portal/nq52/digital-signature" class="btn" style="font-size: 13px; font-weight: 700; padding: 8px 20px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #991b1b; color: #fff; box-shadow: 0 2px 4px rgba(153,27,27,0.25);">
+                        <a href="/nq52/digital-signature" class="btn" style="font-size: 13px; font-weight: 700; padding: 8px 20px; border-radius: 8px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; background: #991b1b; color: #fff; box-shadow: 0 2px 4px rgba(153,27,27,0.25);">
                             <span>Cấu hình con dấu ngay</span>
                             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
                         </a>
@@ -698,7 +698,7 @@
             if (modal) modal.style.display = 'flex';
 
             // Fetch thông tin chuẩn bị ký từ máy chủ
-            fetch('/portal/api/nq52/signatures/prepare?docType=' + encodeURIComponent(currentSignDocType) + '&docId=' + currentSignDocId)
+            fetch('/api/nq52/signatures/prepare?docType=' + encodeURIComponent(currentSignDocType) + '&docId=' + currentSignDocId)
                 .then(r => r.json())
                 .then(data => {
                     const docTitleEl = document.getElementById('rsDocTitle');
@@ -843,7 +843,7 @@
             if (spinner) spinner.style.display = 'inline';
             if (btnText) btnText.textContent = password ? 'Đang xác thực API & Ký số...' : 'Đang ký bằng cấu hình DB...';
 
-            fetch('/portal/api/nq52/signatures/direct-sign', {
+            fetch('/api/nq52/signatures/direct-sign', {
                 method: 'POST',
                 headers: getHeaders(),
                 body: JSON.stringify({
@@ -924,7 +924,7 @@
                 if (notesEl) reviewerNotes = notesEl.value;
             }
 
-            fetch('/portal/api/nq52/signatures/remote/initiate', {
+            fetch('/api/nq52/signatures/remote/initiate', {
                 method: 'POST',
                 headers: getHeaders(),
                 body: JSON.stringify({
@@ -1048,7 +1048,7 @@
             if (rsPollInterval) clearInterval(rsPollInterval);
             rsPollInterval = setInterval(() => {
                 if (!txId) return;
-                fetch('/portal/api/nq52/signatures/remote/status/' + encodeURIComponent(txId))
+                fetch('/api/nq52/signatures/remote/status/' + encodeURIComponent(txId))
                     .then(r => r.json())
                     .then(res => {
                         if (res.completed) {
@@ -1151,7 +1151,7 @@
             const notesEl = document.getElementById('reviewerNotesField') || document.querySelector('textarea[name="reviewerNotes"]');
             if (notesEl) reviewerNotes = notesEl.value;
 
-            fetch('/portal/api/nq52/signatures/remote/confirm', {
+            fetch('/api/nq52/signatures/remote/confirm', {
                 method: 'POST',
                 headers: getHeaders(),
                 body: JSON.stringify({
@@ -1325,7 +1325,7 @@
             const hashEl = document.getElementById('usbDocHashPreview');
             if (hashEl) hashEl.textContent = 'Đang tính toán...';
 
-            fetch('/portal/api/nq52/signatures/prepare?docType=' + encodeURIComponent(currentSignDocType) + '&docId=' + currentSignDocId)
+            fetch('/api/nq52/signatures/prepare?docType=' + encodeURIComponent(currentSignDocType) + '&docId=' + currentSignDocId)
                 .then(r => r.json())
                 .then(data => {
                     if (!data.hasSignatureImage) {
@@ -1427,7 +1427,7 @@
                 const bghNotesEl = document.getElementById('bghNotesField') || document.querySelector('textarea[name="bghNotes"]');
                 if (bghNotesEl) bghNotes = bghNotesEl.value;
 
-                fetch('/portal/api/nq52/signatures/usb-token/sign', {
+                fetch('/api/nq52/signatures/usb-token/sign', {
                     method: 'POST',
                     headers: getHeaders(),
                     body: JSON.stringify({
@@ -1535,7 +1535,7 @@
 
         // ==================== CERT INSPECTION MODAL ====================
         function inspectSignature(sigId) {
-            fetch('/portal/api/nq52/signatures/document/' + encodeURIComponent(currentSignDocType) + '/' + currentSignDocId)
+            fetch('/api/nq52/signatures/document/' + encodeURIComponent(currentSignDocType) + '/' + currentSignDocId)
                 .then(r => r.json())
                 .then(list => {
                     const item = list.find(s => s.id == sigId) || list[0];
@@ -1560,7 +1560,7 @@
         function verifyRealtimeSignature(sigId) {
             const docType = currentSignDocType;
             const docId = currentSignDocId;
-            let url = '/portal/api/nq52/signatures/verify-realtime?docType=' + encodeURIComponent(docType) + '&docId=' + docId;
+            let url = '/api/nq52/signatures/verify-realtime?docType=' + encodeURIComponent(docType) + '&docId=' + docId;
             if (sigId) url += '&sigId=' + sigId;
 
             fetch(url)

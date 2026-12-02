@@ -1190,11 +1190,11 @@
                     tasksJson: JSON.stringify(tasks)
                 };
 
-                let targetSaveApi = '/portal/api/nq52/work-results/' + docId + '/save-draft';
+                let targetSaveApi = '/api/nq52/work-results/' + docId + '/save-draft';
                 if (isPrincipal) {
-                    targetSaveApi = '/portal/api/nq52/work-results/' + docId + '/save-council-review';
+                    targetSaveApi = '/api/nq52/work-results/' + docId + '/save-council-review';
                 } else if (isDeptLeader) {
-                    targetSaveApi = '/portal/api/nq52/work-results/' + docId + '/save-review';
+                    targetSaveApi = '/api/nq52/work-results/' + docId + '/save-review';
                 }
 
                 // 1. Lưu dữ liệu công việc vào CSDL trước

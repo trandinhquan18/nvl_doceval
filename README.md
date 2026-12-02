@@ -14,7 +14,7 @@ Database `nq52_db` và user `nq52_user` sẽ được tạo tự động khi con
 ```powershell
 .\gradlew.bat bootRun
 ```
-Truy cập: `http://localhost:8080/portal`
+Truy cập: `http://localhost:8080`
 
 - Tài khoản Admin mặc định: `admin@school.edu.vn` / `Admin@123456`
 - Chế độ ký số dev không cần cổng CA thật: đặt biến môi trường `$env:SIGNATURE_MODE="MOCK"` trước khi chạy `bootRun`.

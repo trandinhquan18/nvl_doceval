@@ -1265,7 +1265,7 @@
             if (curCampus !== null) params.push('campusId=' + curCampus);
             if (curDept !== null) params.push('deptId=' + curDept);
 
-            var queryUrl = '/portal/api/nq52/evaluations/reviews/realtime-stats' + (params.length ? '?' + params.join('&') : '');
+            var queryUrl = '/api/nq52/evaluations/reviews/realtime-stats' + (params.length ? '?' + params.join('&') : '');
 
             fetch(queryUrl, { headers: { 'Accept': 'application/json' } })
                 .then(function(res) {

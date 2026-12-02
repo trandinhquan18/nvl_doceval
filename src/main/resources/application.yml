@@ -2,7 +2,7 @@ server:
   port: ${SERVER_PORT:8080}
   forward-headers-strategy: framework
   servlet:
-    context-path: /portal
+    context-path: ${SERVER_CONTEXT_PATH:}
     session:
       timeout: 30m
   error:
@@ -78,7 +78,7 @@ spring:
     encoding: UTF-8
 
 app:
-  base-url: ${APP_BASE_URL:http://localhost:8080/portal}
+  base-url: ${APP_BASE_URL:http://localhost:8080}
   storage:
     root: ${APP_STORAGE_ROOT:./uploads}
     temp-dir: ${APP_STORAGE_TEMP:./uploads/temp}

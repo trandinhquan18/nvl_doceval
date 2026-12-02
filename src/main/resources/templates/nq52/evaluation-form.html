@@ -2832,8 +2832,8 @@
                     reviewerNotes: revNotesEl ? revNotesEl.value : null
                 };
 
-                const targetApi = isDeptLeader ? '/portal/api/nq52/evaluations/' + docId + '/save-review'
-                    : '/portal/api/nq52/evaluations/' + docId + '/save-draft';
+                const targetApi = isDeptLeader ? '/api/nq52/evaluations/' + docId + '/save-review'
+                    : '/api/nq52/evaluations/' + docId + '/save-draft';
 
                 const csrfToken = document.querySelector('meta[name="_csrf"]')?.getAttribute('content')
                     || document.querySelector('input[name="_csrf"]')?.value;
@@ -2915,7 +2915,7 @@
                 if (confirm("Xác nhận lưu kết quả đánh giá và xếp loại của Tổ trưởng cho giáo viên này?")) {
                     const form = document.getElementById('evaluationForm');
                     const evalId = document.querySelector('input[name="id"]').value;
-                    form.setAttribute('action', '/portal/nq52/evaluations/' + evalId + '/review');
+                    form.setAttribute('action', '/nq52/evaluations/' + evalId + '/review');
                     submitForm('REVIEW');
                 }
             }
@@ -2953,7 +2953,7 @@
                 if (confirm("Xác nhận lưu kết luận đánh giá của cơ quan có thẩm quyền (Ban Giám Hiệu) cho giáo viên này?")) {
                     const form = document.getElementById('evaluationForm');
                     const evalId = document.querySelector('input[name="id"]').value;
-                    form.setAttribute('action', '/portal/nq52/evaluations/' + evalId + '/council-review');
+                    form.setAttribute('action', '/nq52/evaluations/' + evalId + '/council-review');
                     const actionField = document.getElementById('actionField');
                     if (actionField) actionField.value = 'COUNCIL_REVIEW';
                     form.submit();
@@ -2994,7 +2994,7 @@
                 const activeBtn = document.activeElement;
                 if (activeBtn && activeBtn.tagName === 'BUTTON') activeBtn.disabled = true;
 
-                fetch('/portal/api/nq52/evaluations/' + docId + '/save-council-review', {
+                fetch('/api/nq52/evaluations/' + docId + '/save-council-review', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
