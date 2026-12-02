@@ -89,6 +89,19 @@ public class EmailService {
     }
 
     /**
+     * Tiện ích: Gửi thông tin tài khoản và mật khẩu mặc định khi BGH tạo hàng loạt hoặc cấp lại mật khẩu
+     */
+    public void sendAccountWithDefaultPassword(String toEmail, String fullName, String defaultPassword, String loginUrl) {
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("name", fullName);
+        payload.put("email", toEmail);
+        payload.put("defaultPassword", defaultPassword);
+        payload.put("loginUrl", loginUrl);
+        queueEmail(toEmail, "Thông tin đăng nhập Hệ thống Đánh giá Viên chức — THCS Nguyễn Văn Linh",
+                "mail/mail-account-created", payload);
+    }
+
+    /**
      * Tiện ích: Thông báo giáo án được chia sẻ
      */
     public void sendPlanShared(String toEmail, String recipientName, String planTitle, String granterName, Long planId,

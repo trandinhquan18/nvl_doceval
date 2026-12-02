@@ -30,6 +30,21 @@ public class User {
     @Column(name = "position_title", length = 200)
     private String positionTitle;
 
+    @Column(name = "moet_id", length = 50)
+    private String moetId;
+
+    @Column(name = "account_type", nullable = false, length = 50)
+    private String accountType = "Tài khoản thường";
+
+    @Column(name = "password_changed_at")
+    private Instant passwordChangedAt;
+
+    @Column(name = "password_expires_at")
+    private Instant passwordExpiresAt;
+
+    @Column(name = "password_changed", nullable = false)
+    private boolean passwordChanged = false;
+
     @Column(nullable = false, unique = true, length = 320)
     private String email;
 
@@ -103,6 +118,21 @@ public class User {
 
     public String getPositionTitle() { return positionTitle; }
     public void setPositionTitle(String positionTitle) { this.positionTitle = positionTitle; }
+
+    public String getMoetId() { return moetId; }
+    public void setMoetId(String moetId) { this.moetId = moetId; }
+
+    public String getAccountType() { return accountType; }
+    public void setAccountType(String accountType) { this.accountType = accountType; }
+
+    public Instant getPasswordChangedAt() { return passwordChangedAt; }
+    public void setPasswordChangedAt(Instant passwordChangedAt) { this.passwordChangedAt = passwordChangedAt; }
+
+    public Instant getPasswordExpiresAt() { return passwordExpiresAt; }
+    public void setPasswordExpiresAt(Instant passwordExpiresAt) { this.passwordExpiresAt = passwordExpiresAt; }
+
+    public boolean isPasswordChanged() { return passwordChanged; }
+    public void setPasswordChanged(boolean passwordChanged) { this.passwordChanged = passwordChanged; }
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }

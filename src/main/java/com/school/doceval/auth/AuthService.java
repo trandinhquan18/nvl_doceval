@@ -655,7 +655,11 @@ public class AuthService {
         }
 
         // Đổi mật khẩu
+        Instant now = Instant.now();
         user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.setPasswordChanged(true);
+        user.setPasswordChangedAt(now);
+        user.setPasswordExpiresAt(now.plus(180, ChronoUnit.DAYS));
         user.incrementTokenVersion(); // Vô hiệu hoá tất cả token cũ
         userRepository.save(user);
 
@@ -689,7 +693,11 @@ public class AuthService {
             throw new BusinessException("Mật khẩu phải chứa cả chữ và số.");
         }
 
+        Instant now = Instant.now();
         user.setPasswordHash(passwordEncoder.encode(newPassword));
+        user.setPasswordChanged(true);
+        user.setPasswordChangedAt(now);
+        user.setPasswordExpiresAt(now.plus(180, ChronoUnit.DAYS));
         user.incrementTokenVersion();
         userRepository.save(user);
 
