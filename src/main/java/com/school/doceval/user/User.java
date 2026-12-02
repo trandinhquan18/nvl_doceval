@@ -6,6 +6,7 @@ import com.school.doceval.role.Role;
 import jakarta.persistence.*;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -22,6 +23,12 @@ public class User {
 
     @Column(name = "given_name", nullable = false, length = 200)
     private String givenName;
+
+    @Column(name = "date_of_birth")
+    private LocalDate dateOfBirth;
+
+    @Column(name = "position_title", length = 200)
+    private String positionTitle;
 
     @Column(nullable = false, unique = true, length = 320)
     private String email;
@@ -83,7 +90,19 @@ public class User {
     public String getGivenName() { return givenName; }
     public void setGivenName(String givenName) { this.givenName = givenName; }
 
-    public String getFullName() { return lastName + " " + givenName; }
+    public String getFullName() {
+        String l = lastName == null ? "" : lastName.trim();
+        String g = givenName == null ? "" : givenName.trim();
+        if (l.isEmpty()) return g;
+        if (g.isEmpty()) return l;
+        return l + " " + g;
+    }
+
+    public LocalDate getDateOfBirth() { return dateOfBirth; }
+    public void setDateOfBirth(LocalDate dateOfBirth) { this.dateOfBirth = dateOfBirth; }
+
+    public String getPositionTitle() { return positionTitle; }
+    public void setPositionTitle(String positionTitle) { this.positionTitle = positionTitle; }
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }

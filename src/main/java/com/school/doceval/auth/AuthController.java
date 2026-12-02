@@ -456,8 +456,9 @@ public class AuthController {
         if (!model.containsAttribute("profileEditForm")) {
             com.school.doceval.user.dto.ProfileEditForm editForm = new com.school.doceval.user.dto.ProfileEditForm();
             if (user != null) {
-                editForm.setLastName(user.getLastName());
-                editForm.setGivenName(user.getGivenName());
+                editForm.setFullName(user.getFullName());
+                editForm.setDateOfBirth(user.getDateOfBirth());
+                editForm.setPositionTitle(user.getPositionTitle());
                 if (user.getDepartment() != null) editForm.setDepartmentId(user.getDepartment().getId());
                 if (user.getCampus() != null) editForm.setCampusId(user.getCampus().getId());
             }

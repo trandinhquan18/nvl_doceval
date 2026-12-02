@@ -18,29 +18,34 @@
                     <div class="form-alert" role="alert" th:if="${#fields.hasGlobalErrors()}"
                         th:text="${#fields.globalErrors()[0]}"></div>
 
+                    <div class="form-group" th:classappend="${#fields.hasErrors('fullName')} ? 'has-error'">
+                        <label class="form-label" for="fullName">Họ và Tên <span class="req"
+                                aria-hidden="true">*</span></label>
+                        <input type="text" id="fullName" th:field="*{fullName}" class="form-control" maxlength="200"
+                            required autocomplete="name" data-pattern="^[\p{L}][\p{L} .'’-]*$"
+                            data-msg-required="Vui lòng nhập họ và tên."
+                            data-msg-pattern="Họ và tên chỉ gồm chữ cái và khoảng trắng."
+                            th:attr="aria-invalid=${#fields.hasErrors('fullName')},aria-describedby='fullName-error'">
+                        <p class="field-error" id="fullName-error" role="alert"
+                            th:if="${#fields.hasErrors('fullName')}" th:text="${#fields.errors('fullName')[0]}"></p>
+                    </div>
+
                     <div class="form-grid">
-                        <div class="form-group" th:classappend="${#fields.hasErrors('lastName')} ? 'has-error'">
-                            <label class="form-label" for="lastName">Họ <span class="req"
-                                    aria-hidden="true">*</span></label>
-                            <input type="text" id="lastName" th:field="*{lastName}" class="form-control" maxlength="50"
-                                required autocomplete="family-name" data-pattern="^[\p{L}][\p{L} .'’-]*$"
-                                data-msg-required="Vui lòng nhập họ."
-                                data-msg-pattern="Họ chỉ gồm chữ cái và khoảng trắng."
-                                th:attr="aria-invalid=${#fields.hasErrors('lastName')},aria-describedby='lastName-error'">
-                            <p class="field-error" id="lastName-error" role="alert"
-                                th:if="${#fields.hasErrors('lastName')}" th:text="${#fields.errors('lastName')[0]}"></p>
+                        <div class="form-group" th:classappend="${#fields.hasErrors('dateOfBirth')} ? 'has-error'">
+                            <label class="form-label" for="dateOfBirth">Ngày sinh</label>
+                            <input type="date" id="dateOfBirth" th:field="*{dateOfBirth}" class="form-control"
+                                autocomplete="bday"
+                                th:attr="aria-invalid=${#fields.hasErrors('dateOfBirth')},aria-describedby='dateOfBirth-error'">
+                            <p class="field-error" id="dateOfBirth-error" role="alert"
+                                th:if="${#fields.hasErrors('dateOfBirth')}" th:text="${#fields.errors('dateOfBirth')[0]}"></p>
                         </div>
-                        <div class="form-group" th:classappend="${#fields.hasErrors('givenName')} ? 'has-error'">
-                            <label class="form-label" for="givenName">Tên đệm & Tên <span class="req"
-                                    aria-hidden="true">*</span></label>
-                            <input type="text" id="givenName" th:field="*{givenName}" class="form-control"
-                                maxlength="80" required autocomplete="given-name" data-pattern="^[\p{L}][\p{L} .'’-]*$"
-                                data-msg-required="Vui lòng nhập tên đệm và tên."
-                                data-msg-pattern="Tên đệm và tên chỉ gồm chữ cái và khoảng trắng."
-                                th:attr="aria-invalid=${#fields.hasErrors('givenName')},aria-describedby='givenName-error'">
-                            <p class="field-error" id="givenName-error" role="alert"
-                                th:if="${#fields.hasErrors('givenName')}" th:text="${#fields.errors('givenName')[0]}">
-                            </p>
+                        <div class="form-group" th:classappend="${#fields.hasErrors('positionTitle')} ? 'has-error'">
+                            <label class="form-label" for="positionTitle">Chức vụ / Chức danh</label>
+                            <input type="text" id="positionTitle" th:field="*{positionTitle}" class="form-control"
+                                maxlength="200" placeholder="VD: Giáo viên, Tổ trưởng chuyên môn, Nhân viên..."
+                                th:attr="aria-invalid=${#fields.hasErrors('positionTitle')},aria-describedby='positionTitle-error'">
+                            <p class="field-error" id="positionTitle-error" role="alert"
+                                th:if="${#fields.hasErrors('positionTitle')}" th:text="${#fields.errors('positionTitle')[0]}"></p>
                         </div>
                     </div>
 

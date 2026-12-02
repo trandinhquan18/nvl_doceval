@@ -262,15 +262,25 @@ public class UserService {
     }
 
     @Transactional
-    public void updateProfile(Long userId, String lastName, String givenName, Long departmentId, Long campusId) {
+    public void updateProfile(Long userId, String fullName, java.time.LocalDate dateOfBirth,
+                              String positionTitle, Long departmentId, Long campusId) {
         User user = getById(userId);
         Department department = departmentRepository.findById(departmentId)
             .orElseThrow(() -> new BusinessException("Bộ môn không tồn tại."));
         Campus campus = campusRepository.findById(campusId)
             .orElseThrow(() -> new BusinessException("Phân hiệu không tồn tại."));
 
-        user.setLastName(lastName.trim());
-        user.setGivenName(givenName.trim());
+        String normalized = fullName == null ? "" : fullName.trim().replaceAll("\\s+", " ");
+        int firstSpace = normalized.indexOf(' ');
+        if (firstSpace > 0) {
+            user.setLastName(normalized.substring(0, firstSpace));
+            user.setGivenName(normalized.substring(firstSpace + 1));
+        } else {
+            user.setLastName("");
+            user.setGivenName(normalized);
+        }
+        user.setDateOfBirth(dateOfBirth);
+        user.setPositionTitle(positionTitle == null || positionTitle.isBlank() ? null : positionTitle.trim());
         user.setDepartment(department);
         user.setCampus(campus);
         user.setUpdatedAt(Instant.now());

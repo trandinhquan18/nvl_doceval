@@ -6,42 +6,54 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDate;
 
 @GroupSequence({ProfileEditForm.class, FormatGroup.class})
 public class ProfileEditForm {
 
     public static final String NAME_REGEX = "^[\\p{L}][\\p{L} .'’-]*$";
 
-    @NotBlank
-    @Size(max = 50, groups = FormatGroup.class)
-    @Pattern(regexp = NAME_REGEX, groups = FormatGroup.class)
-    private String lastName;
+    @NotBlank(message = "Vui lòng nhập họ và tên.")
+    @Size(max = 200, message = "Họ và tên không quá 200 ký tự.", groups = FormatGroup.class)
+    @Pattern(regexp = NAME_REGEX, message = "Họ và tên chỉ gồm chữ cái và khoảng trắng.", groups = FormatGroup.class)
+    private String fullName;
 
-    @NotBlank
-    @Size(max = 80, groups = FormatGroup.class)
-    @Pattern(regexp = NAME_REGEX, groups = FormatGroup.class)
-    private String givenName;
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate dateOfBirth;
 
-    @NotNull
+    @Size(max = 200, message = "Chức vụ / Chức danh không quá 200 ký tự.", groups = FormatGroup.class)
+    private String positionTitle;
+
+    @NotNull(message = "Vui lòng chọn tổ chuyên môn.")
     private Long departmentId;
 
-    @NotNull
+    @NotNull(message = "Vui lòng chọn điểm trường / phân hiệu.")
     private Long campusId;
 
-    public String getLastName() {
-        return lastName;
+    public String getFullName() {
+        return fullName;
     }
 
-    public void setLastName(String lastName) {
-        this.lastName = lastName == null ? null : lastName.trim();
+    public void setFullName(String fullName) {
+        this.fullName = fullName == null ? null : fullName.trim().replaceAll("\\s+", " ");
     }
 
-    public String getGivenName() {
-        return givenName;
+    public LocalDate getDateOfBirth() {
+        return dateOfBirth;
     }
 
-    public void setGivenName(String givenName) {
-        this.givenName = givenName == null ? null : givenName.trim();
+    public void setDateOfBirth(LocalDate dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
+    }
+
+    public String getPositionTitle() {
+        return positionTitle;
+    }
+
+    public void setPositionTitle(String positionTitle) {
+        this.positionTitle = positionTitle == null ? null : positionTitle.trim();
     }
 
     public Long getDepartmentId() {

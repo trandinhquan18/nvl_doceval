@@ -46,8 +46,9 @@ public class UserController {
         if (!model.containsAttribute("profileEditForm")) {
             ProfileEditForm editForm = new ProfileEditForm();
             if (user != null) {
-                editForm.setLastName(user.getLastName());
-                editForm.setGivenName(user.getGivenName());
+                editForm.setFullName(user.getFullName());
+                editForm.setDateOfBirth(user.getDateOfBirth());
+                editForm.setPositionTitle(user.getPositionTitle());
                 if (user.getDepartment() != null) editForm.setDepartmentId(user.getDepartment().getId());
                 if (user.getCampus() != null) editForm.setCampusId(user.getCampus().getId());
             }
@@ -73,8 +74,9 @@ public class UserController {
         if (!bindingResult.hasErrors()) {
             try {
                 userService.updateProfile(currentUser.getId(),
-                        profileEditForm.getLastName(),
-                        profileEditForm.getGivenName(),
+                        profileEditForm.getFullName(),
+                        profileEditForm.getDateOfBirth(),
+                        profileEditForm.getPositionTitle(),
                         profileEditForm.getDepartmentId(),
                         profileEditForm.getCampusId());
                 redirectAttributes.addFlashAttribute("successMessage", "Cập nhật hồ sơ cá nhân thành công!");
