@@ -86,8 +86,8 @@
                                     <div class="tc-section-num">1</div>
                                     <div class="tc-section-title-wrap">
                                         <h3 class="tc-section-title">Thông tin Cá nhân &amp; Danh tính</h3>
-                                        <p class="tc-section-desc">Họ tên chính xác theo hồ sơ viên chức để hiển thị
-                                            trên giáo án và hệ thống.</p>
+                                        <p class="tc-section-desc">Họ tên chính xác theo hồ sơ viên chức / người lao động để hiển thị
+                                            trên phiếu đánh giá và hệ thống.</p>
                                     </div>
                                 </div>
 
@@ -361,7 +361,7 @@
                                     <div class="tc-section-num">4</div>
                                     <div class="tc-section-title-wrap">
                                         <h3 class="tc-section-title">Vai trò &amp; Phân quyền Hệ thống</h3>
-                                        <p class="tc-section-desc">Phân định quyền hạn vận hành và kiểm tra giáo án của
+                                        <p class="tc-section-desc">Phân định quyền hạn vận hành và đánh giá xếp loại của
                                             tài khoản.</p>
                                     </div>
                                 </div>
@@ -394,12 +394,12 @@
                                                 </div>
                                             </div>
                                             <div class="tc-role-desc" th:if="${r.code == 'ADMIN'}">
-                                                Toàn quyền quản trị: Duyệt tài khoản, duyệt và nhận xét giáo án toàn
+                                                Toàn quyền quản trị: Quản lý tài khoản, duyệt và xếp loại hồ sơ đánh giá toàn
                                                 trường, quản lý phân hiệu và cấu hình hệ thống.
                                             </div>
                                             <div class="tc-role-desc" th:if="${r.code != 'ADMIN'}">
-                                                Quyền giảng dạy: Soạn thảo, tải lên giáo án cá nhân, nộp giáo án cho tổ
-                                                chuyên môn và nhận xét đánh giá từ BGH.
+                                                Quyền tự đánh giá: Kê khai phiếu đánh giá NQ52, thống kê nhiệm vụ (Mẫu 01TKNV),
+                                                nộp hồ sơ cho Tổ chuyên môn và theo dõi kết quả xếp loại từ BGH.
                                             </div>
                                         </div>
                                     </label>
@@ -526,7 +526,7 @@
                             </li>
                             <li>
                                 <strong>Phân công điểm trường:</strong> Chọn đúng cơ sở/phân hiệu (Điểm trường chính,
-                                Phân hiệu 1, Phân hiệu 2) để thống kê chính xác báo cáo giáo án.
+                                Phân hiệu 1, Phân hiệu 2) để thống kê chính xác báo cáo đánh giá xếp loại.
                             </li>
                         </ul>
                     </div>

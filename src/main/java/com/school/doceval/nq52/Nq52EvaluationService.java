@@ -134,7 +134,9 @@ public class Nq52EvaluationService {
                     evaluation.setEvaluationYear(fYear);
                     evaluation.setStatus(Nq52Status.DRAFT);
                     evaluation.setTeacherNameSnapshot(user.getFullName());
-                    evaluation.setPositionTitle("Giáo viên");
+                    evaluation.setPositionTitle(user.getPositionTitle() != null && !user.getPositionTitle().isBlank()
+                ? user.getPositionTitle().trim()
+                : "Giáo viên");
                     evaluation.setWorkUnit("Trường THCS Nguyễn Văn Linh");
                     evaluation.setDepartmentNameSnapshot(dept != null ? dept.getName() : "Chưa phân tổ");
                     
@@ -744,7 +746,8 @@ public class Nq52EvaluationService {
     }
 
     public boolean isAdmin(User user) {
-        return hasRole(user, "ADMIN");
+        return hasRole(user, "BGH")
+                || (hasRole(user, "ADMIN") && !hasRole(user, "TEACHER") && !hasRole(user, "DEPT_LEADER"));
     }
 
     /**

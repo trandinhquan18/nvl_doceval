@@ -4,6 +4,8 @@ import com.school.doceval.campus.CampusRepository;
 import com.school.doceval.common.exception.BusinessException;
 import com.school.doceval.department.DepartmentRepository;
 import com.school.doceval.role.RoleRepository;
+import jakarta.persistence.criteria.Expression;
+import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -59,24 +61,49 @@ public class AdminAccountController {
             @RequestParam(name = "size", defaultValue = "30") int size,
             Model model) {
 
-        String cleanSearch = (search != null && !search.isBlank()) ? search.trim().toLowerCase(Locale.ROOT) : null;
+        String cleanSearch = (search != null && !search.isBlank())
+                ? search.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT)
+                : null;
 
         Specification<User> spec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
             if (cleanSearch != null) {
-                String pattern = "%" + cleanSearch + "%";
-                predicates.add(cb.or(
-                        cb.like(cb.lower(root.get("email")), pattern),
-                        cb.like(cb.lower(root.get("lastName")), pattern),
-                        cb.like(cb.lower(root.get("givenName")), pattern),
-                        cb.like(cb.lower(cb.coalesce(root.get("moetId"), "")), pattern)
-                ));
+                String pattern = "%" + escapeLike(cleanSearch) + "%";
+                Expression<String> emailExpr = cb.lower(cb.coalesce(root.get("email"), ""));
+                Expression<String> lastNameExpr = cb.lower(cb.coalesce(root.get("lastName"), ""));
+                Expression<String> givenNameExpr = cb.lower(cb.coalesce(root.get("givenName"), ""));
+                Expression<String> fullNameExpr = cb.trim(cb.concat(cb.concat(lastNameExpr, " "), givenNameExpr));
+                Expression<String> reversedNameExpr = cb.trim(cb.concat(cb.concat(givenNameExpr, " "), lastNameExpr));
+                Expression<String> moetIdExpr = cb.lower(cb.coalesce(root.get("moetId"), ""));
+
+                List<Predicate> searchOr = new ArrayList<>();
+                searchOr.add(cb.like(emailExpr, pattern, '\\'));
+                searchOr.add(cb.like(lastNameExpr, pattern, '\\'));
+                searchOr.add(cb.like(givenNameExpr, pattern, '\\'));
+                searchOr.add(cb.like(fullNameExpr, pattern, '\\'));
+                searchOr.add(cb.like(reversedNameExpr, pattern, '\\'));
+                searchOr.add(cb.like(moetIdExpr, pattern, '\\'));
+
+                String[] tokens = cleanSearch.split(" ");
+                if (tokens.length > 1) {
+                    List<Predicate> tokenAnd = new ArrayList<>();
+                    for (String token : tokens) {
+                        if (!token.isEmpty()) {
+                            tokenAnd.add(cb.like(fullNameExpr, "%" + escapeLike(token) + "%", '\\'));
+                        }
+                    }
+                    if (!tokenAnd.isEmpty()) {
+                        searchOr.add(cb.and(tokenAnd.toArray(new Predicate[0])));
+                    }
+                }
+
+                predicates.add(cb.or(searchOr.toArray(new Predicate[0])));
             }
             if (departmentId != null) {
-                predicates.add(cb.equal(root.get("department").get("id"), departmentId));
+                predicates.add(cb.equal(root.join("department", JoinType.LEFT).get("id"), departmentId));
             }
             if (campusId != null) {
-                predicates.add(cb.equal(root.get("campus").get("id"), campusId));
+                predicates.add(cb.equal(root.join("campus", JoinType.LEFT).get("id"), campusId));
             }
             if (status != null) {
                 predicates.add(cb.equal(root.get("status"), status));
@@ -91,7 +118,7 @@ public class AdminAccountController {
 
         model.addAttribute("pageTitle", "Quản lý tài khoản người dùng");
         model.addAttribute("accountsPage", accountsPage);
-        model.addAttribute("search", search);
+        model.addAttribute("search", search != null ? search.trim() : null);
         model.addAttribute("departmentId", departmentId);
         model.addAttribute("campusId", campusId);
         model.addAttribute("status", status);
@@ -170,5 +197,12 @@ public class AdminAccountController {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/admin/accounts";
+    }
+
+    private static String escapeLike(String value) {
+        return value
+                .replace("\\", "\\\\")
+                .replace("%", "\\%")
+                .replace("_", "\\_");
     }
 }

@@ -249,7 +249,7 @@ public class AdminUserController {
             try {
                 userService.deleteUser(id, deleteUserForm.getConfirmEmail(), currentUser);
                 redirectAttributes.addFlashAttribute("successMessage",
-                    "Đã xoá tài khoản giáo viên thành công! Các giáo án của giáo viên đã được chuyển thành giáo án mồ côi và lưu giữ an toàn.");
+                    "Đã xoá tài khoản thành công! Hồ sơ đánh giá của viên chức/người lao động đã được lưu giữ an toàn.");
                 return "redirect:/admin/users";
             } catch (FieldValidationException e) {
                 bindingResult.rejectValue(e.getField(), e.getCode(), e.getMessage());

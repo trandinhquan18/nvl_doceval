@@ -172,59 +172,6 @@
                         <span th:if="${wr.status.name() == 'COUNCIL_REVIEWED'}" class="badge badge-success">BGH đã duyệt chính thức</span>
                     </div>
                 </div>
-                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                    <button th:if="${canEdit}" type="button" class="btn btn-outline" onclick="submitAction('SAVE')"
-                        style="font-weight: 600; padding: 6px 14px; display: inline-flex; align-items: center; gap: 6px;">
-                        <i class="far fa-save"></i>
-                        <span>Lưu bản nháp</span>
-                    </button>
-                    <a th:href="@{'/nq52/work-results/' + ${wr.id} + '/print'}" target="_blank" class="btn btn-outline"
-                        style="font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                            <rect x="6" y="14" width="12" height="8"></rect>
-                        </svg>
-                        <span>In Mẫu 01TKNV</span>
-                    </a>
-                    <button th:if="${canEdit}" type="button" class="btn btn-outline" onclick="submitAction('EXPORT')"
-                        style="font-weight: 600; color: #15803d; border-color: #86efac; background: #f0fdf4; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;"
-                        title="Lưu dữ liệu và xuất file Excel Mẫu 01TKNV tải về">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                            <polyline points="14 2 14 8 20 8"></polyline>
-                            <line x1="12" y1="18" x2="12" y2="12"></line>
-                            <line x1="9" y1="15" x2="15" y2="15"></line>
-                        </svg>
-                        <span>Xuất file Excel</span>
-                    </button>
-                    <a th:unless="${canEdit}" th:href="@{'/nq52/work-results/' + ${wr.id} + '/export'}" class="btn btn-outline"
-                        style="font-weight: 600; color: #15803d; border-color: #86efac; background: #f0fdf4; display: inline-flex; align-items: center; gap: 6px;"
-                        title="Xuất file Excel Mẫu 01TKNV và tải về">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                            <polyline points="14 2 14 8 20 8"></polyline>
-                            <line x1="12" y1="18" x2="12" y2="12"></line>
-                            <line x1="9" y1="15" x2="15" y2="15"></line>
-                        </svg>
-                        <span>Xuất file Excel</span>
-                    </a>
-                    <a th:if="${wr.exportedFileName != null}"
-                        th:href="@{'/nq52/work-results/' + ${wr.id} + '/download'}" class="btn btn-outline"
-                        style="font-weight: 600; color: #1e40af; border-color: #93c5fd; background: #eff6ff; display: inline-flex; align-items: center; gap: 6px;"
-                        title="Tải file Excel đã lưu trong CSDL">
-                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                            <polyline points="7 10 12 15 17 10"></polyline>
-                            <line x1="12" y1="15" x2="12" y2="3"></line>
-                        </svg>
-                        <span>Tải file đã lưu</span>
-                    </a>
-                </div>
             </div>
 
             <!-- Flash message -->
@@ -427,6 +374,7 @@
                         </table>
                     </div>
 
+                    <th:block sec:authorize="hasAuthority('NQ52_SIGNATURE')">
                     <!-- Banner Trạng thái Xác thực Ký số Thời gian thực -->
                     <div th:if="${sigTeacher != null or sigDeptLeader != null or sigPrincipal != null}"
                         style="background: #ecfdf5; border: 1.5px solid #10b981; border-radius: 12px; padding: 14px 20px; margin-top: 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
@@ -668,6 +616,7 @@
                             </div>
                         </div>
                     </div>
+                    </th:block>
 
                     <!-- Card 1: Tổ trưởng thẩm định & ký số (khi hồ sơ ở trạng thái SUBMITTED) -->
                     <div th:if="${canDeptReview and wr.status.name() == 'SUBMITTED'}" class="card"
@@ -706,7 +655,14 @@
                                     <i class="fas fa-undo"></i> Yêu cầu chỉnh sửa lại
                                 </button>
 
+                                <button type="button" class="btn btn-primary"
+                                    style="font-weight: 600; padding: 8px 20px; display: inline-flex; align-items: center; gap: 6px;"
+                                    onclick="submitReviewAction('APPROVE')">
+                                    <span>Duyệt thẩm định (Cấp Tổ)</span>
+                                </button>
+
                                 <button type="button" class="btn btn-success"
+                                    sec:authorize="hasAuthority('NQ52_SIGNATURE')"
                                     style="font-weight: 600; padding: 8px 22px; box-shadow: 0 1px 3px rgba(22,163,74,0.25); display: inline-flex; align-items: center; gap: 6px;"
                                     th:onclick="'directSignWorkResult(' + ${wr.id} + ', \'DEPT_LEADER\')'">
                                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -781,6 +737,64 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
+                    <!-- Bottom Action Bar -->
+                    <div style="display: flex; justify-content: flex-end; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border, #e5e7eb);">
+                        <button th:if="${canEdit}" type="button" class="btn btn-outline" onclick="submitAction('SAVE')"
+                            style="font-weight: 600; padding: 8px 16px; display: inline-flex; align-items: center; gap: 6px;">
+                            <i class="far fa-save"></i>
+                            <span>Lưu bản nháp</span>
+                        </button>
+                        <button th:if="${canEdit}" type="button" class="btn btn-primary" onclick="confirmSubmit()"
+                            style="font-weight: 600; padding: 8px 18px; display: inline-flex; align-items: center; gap: 6px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="22" y1="2" x2="11" y2="13"></line>
+                                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                            </svg>
+                            <span>Nộp phiếu cho Tổ trưởng</span>
+                        </button>
+                        <a th:href="@{'/nq52/work-results/' + ${wr.id} + '/print'}" target="_blank" class="btn btn-outline"
+                            style="font-weight: 600; padding: 8px 16px; display: inline-flex; align-items: center; gap: 6px;">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                                <rect x="6" y="14" width="12" height="8"></rect>
+                            </svg>
+                            <span>In Mẫu 01TKNV</span>
+                        </a>
+                        <button th:if="${canEdit}" type="button" class="btn btn-outline" onclick="submitAction('EXPORT')"
+                            style="font-weight: 600; padding: 8px 16px; color: #15803d; border-color: #86efac; background: #f0fdf4; display: inline-flex; align-items: center; gap: 6px; cursor: pointer;"
+                            title="Lưu dữ liệu và xuất file Excel Mẫu 01TKNV tải về">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="12" y1="18" x2="12" y2="12"></line>
+                                <line x1="9" y1="15" x2="15" y2="15"></line>
+                            </svg>
+                            <span>Xuất file Excel</span>
+                        </button>
+                        <a th:unless="${canEdit}" th:href="@{'/nq52/work-results/' + ${wr.id} + '/export'}" class="btn btn-outline"
+                            style="font-weight: 600; padding: 8px 16px; color: #15803d; border-color: #86efac; background: #f0fdf4; display: inline-flex; align-items: center; gap: 6px;"
+                            title="Xuất file Excel Mẫu 01TKNV và tải về">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                                <line x1="12" y1="18" x2="12" y2="12"></line>
+                                <line x1="9" y1="15" x2="15" y2="15"></line>
+                            </svg>
+                            <span>Xuất file Excel</span>
+                        </a>
+                        <a th:if="${wr.exportedFileName != null}"
+                            th:href="@{'/nq52/work-results/' + ${wr.id} + '/download'}" class="btn btn-outline"
+                            style="font-weight: 600; padding: 8px 16px; color: #1e40af; border-color: #93c5fd; background: #eff6ff; display: inline-flex; align-items: center; gap: 6px;"
+                            title="Tải file Excel đã lưu trong CSDL">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            <span>Tải file đã lưu</span>
+                        </a>
                     </div>
                 </div>
             </form>

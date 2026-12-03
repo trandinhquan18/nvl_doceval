@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/layout-base :: layout('Hòm thư Góp ý', ~{::contentBlock})}">
+
+<body>
+<div th:fragment="contentBlock">
+    <style>
+        .fbi-stats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        @media (max-width: 900px) {
+            .fbi-stats { grid-template-columns: repeat(2, 1fr); }
+        }
+        .fbi-stat {
+            background: var(--surface, #ffffff);
+            border: 1px solid var(--border, #e5e7eb);
+            border-left: 4px solid var(--primary, #ea8c4a);
+            border-radius: 10px;
+            padding: 14px 16px;
+        }
+        .fbi-stat .lbl { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+        .fbi-stat .val { font-size: 24px; font-weight: 800; color: var(--dark); margin-top: 4px; font-variant-numeric: tabular-nums; }
+
+        .fbi-filter {
+            background: var(--surface, #ffffff);
+            border: 1px solid var(--border, #e5e7eb);
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 18px;
+        }
+        .fbi-filter-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 12px;
+            align-items: end;
+        }
+        @media (max-width: 820px) {
+            .fbi-filter-grid { grid-template-columns: 1fr; }
+        }
+        .fbi-badge {
+            display: inline-block;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11.5px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .fbi-badge.cat { background: #fff7ed; color: #c25e1a; border: 1px solid #fed7aa; }
+        .fbi-badge.new { background: #f3f4f6; color: #374151; }
+        .fbi-badge.prog { background: #fef3c7; color: #b45309; }
+        .fbi-badge.done { background: #ecfdf5; color: #059669; }
+
+        .fbi-modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1050;
+            padding: 16px;
+        }
+        .fbi-modal-overlay.open { display: flex; }
+        .fbi-modal {
+            background: var(--surface, #ffffff);
+            border: 1px solid var(--border, #e5e7eb);
+            border-radius: 12px;
+            width: 100%;
+            max-width: 560px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        }
+    </style>
+
+    <div style="margin-bottom: 18px;">
+        <h2 style="margin: 0 0 4px 0; font-size: 20px; font-weight: 700; color: var(--dark);">Hòm thư Góp ý &amp; Báo lỗi</h2>
+        <p style="margin: 0; font-size: 13px; color: var(--text-muted);">Tiếp nhận và phản hồi ý kiến đóng góp từ viên chức, người lao động trong nhà trường.</p>
+    </div>
+
+    <!-- Stats -->
+    <div class="fbi-stats">
+        <div class="fbi-stat">
+            <div class="lbl">Tổng góp ý</div>
+            <div class="val" th:text="${totalCount}">0</div>
+        </div>
+        <div class="fbi-stat">
+            <div class="lbl">Mới tiếp nhận</div>
+            <div class="val" th:text="${newCount}">0</div>
+        </div>
+        <div class="fbi-stat">
+            <div class="lbl">Đang xử lý</div>
+            <div class="val" th:text="${inProgressCount}">0</div>
+        </div>
+        <div class="fbi-stat">
+            <div class="lbl">Đã phản hồi</div>
+            <div class="val" th:text="${resolvedCount}">0</div>
+        </div>
+    </div>
+
+    <!-- Filter -->
+    <div class="fbi-filter">
+        <form th:action="@{/admin/feedbacks}" method="get" class="fbi-filter-grid">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="font-size: 12px;">Tìm kiếm</label>
+                <input type="text" name="search" th:value="${search}" class="form-control" placeholder="Tiêu đề, nội dung hoặc email người gửi...">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="font-size: 12px;">Phân loại</label>
+                <select name="category" class="form-select">
+                    <option value="">Tất cả loại</option>
+                    <option value="GOP_Y" th:selected="${category == 'GOP_Y'}">Góp ý chung</option>
+                    <option value="DE_XUAT" th:selected="${category == 'DE_XUAT'}">Đề xuất cải tiến</option>
+                    <option value="BAO_LOI" th:selected="${category == 'BAO_LOI'}">Báo lỗi kỹ thuật</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label class="form-label" style="font-size: 12px;">Trạng thái</label>
+                <select name="status" class="form-select">
+                    <option value="">Tất cả trạng thái</option>
+                    <option value="NEW" th:selected="${status == 'NEW'}">Mới tiếp nhận</option>
+                    <option value="IN_PROGRESS" th:selected="${status == 'IN_PROGRESS'}">Đang xử lý</option>
+                    <option value="RESOLVED" th:selected="${status == 'RESOLVED'}">Đã phản hồi</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 8px;">
+                <button type="submit" class="btn btn-primary">Lọc</button>
+                <a th:href="@{/admin/feedbacks}" class="btn btn-outline">Đặt lại</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="card">
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>Thời gian</th>
+                    <th>Người gửi</th>
+                    <th>Phân loại</th>
+                    <th>Tiêu đề &amp; Nội dung</th>
+                    <th>Trạng thái</th>
+                    <th style="text-align: center;">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${feedbackPage.empty}">
+                    <td colspan="6" style="text-align: center; padding: 36px; color: var(--text-muted);">
+                        Chưa có góp ý nào phù hợp.
+                    </td>
+                </tr>
+                <tr th:each="fb : ${feedbackPage.content}">
+                    <td style="white-space: nowrap; font-size: 12.5px;"
+                        th:text="${fb.createdAt != null ? #temporals.format(fb.createdAt.atZone(T(java.time.ZoneId).of('Asia/Ho_Chi_Minh')), 'dd/MM/yyyy HH:mm') : '-'}"></td>
+                    <td>
+                        <div style="font-weight: 600; color: var(--dark);" th:text="${fb.user.fullName}">Họ tên</div>
+                        <div style="font-size: 12px; color: var(--text-muted);" th:text="${fb.user.email}">email</div>
+                    </td>
+                    <td>
+                        <span class="fbi-badge cat" th:text="${fb.categoryLabel}">Góp ý chung</span>
+                    </td>
+                    <td style="max-width: 380px;">
+                        <div style="font-weight: 700; color: var(--dark); margin-bottom: 4px;" th:text="${fb.subject}">Tiêu đề</div>
+                        <div style="font-size: 13px; color: var(--text-main); white-space: pre-line;" th:text="${fb.content}">Nội dung</div>
+                        <div th:if="${fb.adminReply != null and !#strings.isEmpty(fb.adminReply)}"
+                             style="margin-top: 6px; padding: 6px 10px; border-radius: 6px; background: #fff7ed; font-size: 12.5px;">
+                            <strong style="color: #c25e1a;">Đã trả lời:</strong>
+                            <span th:text="${fb.adminReply}"></span>
+                        </div>
+                    </td>
+                    <td>
+                        <span th:if="${fb.status == 'NEW'}" class="fbi-badge new">Mới tiếp nhận</span>
+                        <span th:if="${fb.status == 'IN_PROGRESS'}" class="fbi-badge prog">Đang xử lý</span>
+                        <span th:if="${fb.status == 'RESOLVED'}" class="fbi-badge done">Đã phản hồi</span>
+                    </td>
+                    <td style="text-align: center;">
+                        <button type="button" class="btn btn-outline btn-sm"
+                                th:attr="data-id=${fb.id}, data-subject=${fb.subject}, data-status=${fb.status}, data-reply=${fb.adminReply != null ? fb.adminReply : ''}"
+                                onclick="openReplyModal(this)">
+                            Phản hồi
+                        </button>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Reply Modal -->
+    <div class="fbi-modal-overlay" id="replyModal">
+        <div class="fbi-modal">
+            <div style="padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="margin: 0; font-size: 16px; font-weight: 700; color: var(--dark);">Phản hồi góp ý</h3>
+                <button type="button" onclick="closeReplyModal()" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--text-muted);">✕</button>
+            </div>
+            <form id="replyForm" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <div style="padding: 20px;">
+                    <p style="margin: 0 0 14px 0; font-size: 13.5px;">
+                        Tiêu đề: <strong id="replySubjectText"></strong>
+                    </p>
+                    <div class="form-group">
+                        <label class="form-label">Trạng thái xử lý</label>
+                        <select name="status" id="replyStatusSelect" class="form-select">
+                            <option value="NEW">Mới tiếp nhận</option>
+                            <option value="IN_PROGRESS">Đang xử lý</option>
+                            <option value="RESOLVED">Đã phản hồi</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label class="form-label">Nội dung phản hồi tới người gửi</label>
+                        <textarea name="adminReply" id="replyContentInput" class="form-control" rows="4"
+                                  placeholder="Nhập nội dung phản hồi hoặc hướng dẫn xử lý..."></textarea>
+                    </div>
+                </div>
+                <div style="padding: 14px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px;">
+                    <button type="button" class="btn btn-outline" onclick="closeReplyModal()">Huỷ</button>
+                    <button type="submit" class="btn btn-primary">Lưu phản hồi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openReplyModal(btn) {
+            const id = btn.dataset.id;
+            document.getElementById('replyForm').action = '/admin/feedbacks/' + id + '/reply';
+            document.getElementById('replySubjectText').textContent = btn.dataset.subject || '';
+            document.getElementById('replyStatusSelect').value = btn.dataset.status || 'NEW';
+            document.getElementById('replyContentInput').value = btn.dataset.reply || '';
+            document.getElementById('replyModal').classList.add('open');
+        }
+        function closeReplyModal() {
+            document.getElementById('replyModal').classList.remove('open');
+        }
+    </script>
+</div>
+</body>
+</html>

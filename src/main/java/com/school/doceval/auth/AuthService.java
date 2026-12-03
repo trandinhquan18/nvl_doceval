@@ -677,7 +677,8 @@ public class AuthService {
     // ======================== ĐỔI MẬT KHẨU (đã đăng nhập) ========================
 
     @Transactional
-    public void changePassword(Long userId, String currentPassword, String newPassword, String confirmPassword) {
+    public void changePassword(Long userId, String currentPassword, String newPassword, String confirmPassword,
+                               HttpServletRequest request, HttpServletResponse response) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy tài khoản."));
 
@@ -701,7 +702,11 @@ public class AuthService {
         user.incrementTokenVersion();
         userRepository.save(user);
 
-        auditService.log("PASSWORD_CHANGE", "USER", user.getId(), "Đổi mật khẩu");
+        if (response != null) {
+            issueTokens(user, false, request, response);
+        }
+
+        auditService.log("PASSWORD_CHANGE", "USER", user.getId(), "Đổi mật khẩu", request);
     }
 
     // ======================== HELPERS ========================

@@ -406,6 +406,8 @@ public class AuthController {
     public String changePassword(@AuthenticationPrincipal CurrentUser currentUser,
                                  @Valid @ModelAttribute("changePasswordForm") ChangePasswordForm form,
                                  BindingResult bindingResult,
+                                 HttpServletRequest request,
+                                 HttpServletResponse response,
                                  Model model,
                                  RedirectAttributes redirectAttributes) {
         if (currentUser == null) {
@@ -414,7 +416,8 @@ public class AuthController {
 
         if (!bindingResult.hasErrors()) {
             try {
-                authService.changePassword(currentUser.getId(), form.getCurrentPassword(), form.getNewPassword(), form.getConfirmPassword());
+                authService.changePassword(currentUser.getId(), form.getCurrentPassword(), form.getNewPassword(),
+                        form.getConfirmPassword(), request, response);
                 redirectAttributes.addFlashAttribute("successMessage", "Đổi mật khẩu thành công!");
                 return "redirect:/profile";
             } catch (FieldValidationException e) {

@@ -688,7 +688,7 @@ public class Nq52ExcelExportService {
                 sheet.addMergedRegion(new CellRangeAddress(rowIdx - 1, rowIdx - 1, 1, 4));
             } else if (result.getReviewerNameSnapshot() != null) {
                 boolean isBgh = result.getReviewer() != null && result.getReviewer().getRoles() != null
-                        && result.getReviewer().getRoles().stream().anyMatch(r -> "ADMIN".equalsIgnoreCase(r.getCode()));
+                        && result.getReviewer().getRoles().stream().anyMatch(r -> "ADMIN".equalsIgnoreCase(r.getCode()) || "BGH".equalsIgnoreCase(r.getCode()));
                 if (isBgh) {
                     Cell nameCell = rSigNames.createCell(1);
                     nameCell.setCellValue(result.getReviewerNameSnapshot());
@@ -704,7 +704,7 @@ public class Nq52ExcelExportService {
                 sheet.addMergedRegion(new CellRangeAddress(rowIdx - 1, rowIdx - 1, 6, 10));
             } else if (result.getReviewerNameSnapshot() != null) {
                 boolean isBgh = result.getReviewer() != null && result.getReviewer().getRoles() != null
-                        && result.getReviewer().getRoles().stream().anyMatch(r -> "ADMIN".equalsIgnoreCase(r.getCode()));
+                        && result.getReviewer().getRoles().stream().anyMatch(r -> "ADMIN".equalsIgnoreCase(r.getCode()) || "BGH".equalsIgnoreCase(r.getCode()));
                 if (!isBgh) {
                     Cell nameCell = rSigNames.createCell(6);
                     nameCell.setCellValue(result.getReviewerNameSnapshot());

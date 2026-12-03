@@ -21,6 +21,7 @@ public class Permission {
     public static final String PLAN_FAVORITE_VIEW = "PLAN_FAVORITE_VIEW";
     public static final String NQ52_ACCESS = "NQ52_ACCESS";
     public static final String NQ52_REVIEW = "NQ52_REVIEW";
+    public static final String NQ52_SIGNATURE = "NQ52_SIGNATURE";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -65,14 +66,15 @@ public class Permission {
             case USER_DELETE -> "Xoá tài khoản giáo viên";
             case USER_LOCK -> "Khoá / Mở khoá tài khoản";
             case ROLE_MANAGE -> "Quản lý vai trò & quyền hạn";
-            case PLAN_VIEW_ALL -> "Xem toàn bộ giáo án trường";
+            case PLAN_VIEW_ALL -> "Xem toàn bộ hồ sơ đánh giá trường";
             case EVALUATION_CREATE -> "Tạo nhận xét / đánh giá";
-            case DEPARTMENT_MANAGE -> "Quản lý Môn học";
+            case DEPARTMENT_MANAGE -> "Quản lý Tổ chuyên môn";
             case CAMPUS_MANAGE -> "Quản lý cơ sở / phân hiệu";
             case AUDIT_VIEW -> "Xem nhật ký hệ thống";
-            case PLAN_FAVORITE_VIEW -> "Xem danh sách giáo án yêu thích";
+            case PLAN_FAVORITE_VIEW -> "Xem danh sách hồ sơ đánh giá đã lưu";
             case NQ52_ACCESS -> "Sử dụng tính năng Nghị quyết 52";
             case NQ52_REVIEW -> "Duyệt & Thẩm định Nghị quyết 52";
+            case NQ52_SIGNATURE -> "Bật/tắt tính năng Tài khoản chữ ký số & Ký số";
             default -> code;
         };
     }

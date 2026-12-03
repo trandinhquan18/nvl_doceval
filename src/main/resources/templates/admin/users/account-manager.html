@@ -247,12 +247,13 @@
                     <option value="">Tất cả trạng thái</option>
                     <option value="ACTIVE" th:selected="${status != null and status.name() == 'ACTIVE'}">Hiệu lực</option>
                     <option value="LOCKED" th:selected="${status != null and status.name() == 'LOCKED'}">Đã khoá</option>
-                    <option value="PENDING_APPROVAL" th:selected="${status != null and status.name() == 'PENDING_APPROVAL'}">Chờ duyệt</option>
                     <option value="PENDING_EMAIL" th:selected="${status != null and status.name() == 'PENDING_EMAIL'}">Chưa xác thực email</option>
                 </select>
             </div>
-            <div>
+            <div style="display: flex; gap: 8px;">
                 <button type="submit" class="btn btn-primary">Lọc</button>
+                <a th:if="${(search != null and !search.isEmpty()) or departmentId != null or campusId != null or status != null}"
+                   th:href="@{/admin/accounts}" class="btn btn-outline">Bỏ lọc</a>
             </div>
         </form>
     </div>
@@ -323,6 +324,7 @@
                         <div class="meta-line">Ngày sinh: <span th:text="${u.dateOfBirth != null ? #temporals.format(u.dateOfBirth, 'dd/MM/yyyy') : 'Chưa cập nhật'}">26/02/1992</span></div>
                         <div class="meta-line">Họ tên: <span th:text="${u.fullName}">Phùng Thị Xuân Ái</span></div>
                         <div class="meta-line">Email: <span th:text="${u.email}">xuanai262@gmail.com</span></div>
+                        <div class="meta-line" th:if="${u.department != null}">Tổ: <span th:text="${u.department.name}">Tổ Văn Phòng</span></div>
                     </div>
                 </td>
 
@@ -466,7 +468,6 @@
                             <select name="status" id="editStatus" class="form-select">
                                 <option value="ACTIVE">Hiệu lực</option>
                                 <option value="LOCKED">Đã khoá</option>
-                                <option value="PENDING_APPROVAL">Chờ duyệt</option>
                                 <option value="PENDING_EMAIL">Chưa xác thực</option>
                             </select>
                         </div>

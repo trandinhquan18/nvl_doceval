@@ -16,6 +16,7 @@ public class CurrentUser implements UserDetails {
     private final Long id;
     private final String email;
     private final String fullName;
+    private final String positionTitle;
     private final String passwordHash;
     private final boolean enabled;
     private final Set<GrantedAuthority> authorities;
@@ -24,6 +25,7 @@ public class CurrentUser implements UserDetails {
         this.id = user.getId();
         this.email = user.getEmail();
         this.fullName = user.getFullName();
+        this.positionTitle = user.getPositionTitle();
         this.passwordHash = user.getPasswordHash();
         this.enabled = user.getStatus() == com.school.doceval.user.UserStatus.ACTIVE;
         this.authorities = authorities;
@@ -31,6 +33,7 @@ public class CurrentUser implements UserDetails {
 
     public Long getId() { return id; }
     public String getFullName() { return fullName; }
+    public String getPositionTitle() { return positionTitle; }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() { return authorities; }

@@ -12,8 +12,9 @@
                     <h2>Tổng quan</h2>
                     <div class="sub" id="dashDate">Theo dõi hoạt động đánh giá viên chức Nghị quyết 52</div>
                 </div>
-                <span class="role-chip"><i></i><span th:text="${isAdmin} ? 'Ban giám hiệu' : 'Giáo viên'">Giáo
-                        viên</span></span>
+                <span class="role-chip"><i></i><span
+                        th:text="${#authentication != null and #authentication.principal != null and #authentication.principal.positionTitle != null and !#strings.isEmpty(#authentication.principal.positionTitle) ? #authentication.principal.positionTitle : (isAdmin ? 'Ban giám hiệu' : 'Giáo viên/ Nhân viên')}">Giáo
+                        viên/ Nhân viên</span></span>
             </div>
 
             <!-- Hero -->
@@ -153,7 +154,7 @@
                     <div class="panel-head">
                         <div>
                             <h3 class="panel-title"
-                                th:text="${isAdmin} ? 'Phiếu NQ52 theo tháng' : 'Phiếu NQ52 của bạn theo tháng'">Giáo án
+                                th:text="${isAdmin} ? 'Phiếu NQ52 theo tháng' : 'Phiếu NQ52 của bạn theo tháng'">Phiếu đánh giá
                                 theo tháng</h3>
                             <div class="panel-sub" th:text="${isAdmin} ? 'Toàn trường' : 'Của riêng bạn'">Phạm vi</div>
                         </div>

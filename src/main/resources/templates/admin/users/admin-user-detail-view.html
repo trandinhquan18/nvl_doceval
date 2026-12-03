@@ -220,13 +220,13 @@
                                             <line x1="16" y1="17" x2="8" y2="17"></line>
                                         </svg>
                                     </span>
-                                    <span>Giáo án đã đăng</span>
+                                    <span>Phiếu đánh giá NQ52</span>
                                 </span>
                                 <span class="user-fact-val">
-                                    <a th:href="@{/admin/plans(search=${user.fullName})}" class="plan-count-link"
-                                        title="Xem danh sách giáo án của giáo viên này">
+                                    <a th:href="@{/nq52/summary}" class="plan-count-link"
+                                        title="Xem tổng hợp phiếu đánh giá NQ52">
                                         <strong th:text="${planCount != null ? planCount : 0}">0</strong>
-                                        <span>giáo án</span>
+                                        <span>phiếu</span>
                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
                                             stroke="currentColor" stroke-width="2.5">
                                             <polyline points="9 18 15 12 9 6"></polyline>
@@ -456,12 +456,12 @@
                                             </div>
                                         </div>
                                         <div class="role-card-desc" th:if="${r.code == 'ADMIN'}">
-                                            Quyền quản trị toàn diện: Duyệt tài khoản, duyệt và nhận xét giáo án toàn
+                                            Quyền quản trị toàn diện: Quản lý tài khoản, duyệt và xếp loại hồ sơ đánh giá toàn
                                             trường, quản lý phân hiệu và bảo trì hệ thống.
                                         </div>
                                         <div class="role-card-desc" th:if="${r.code != 'ADMIN'}">
-                                            Quyền giảng dạy: Soạn thảo, tải lên giáo án cá nhân, chia sẻ tài liệu với
-                                            đồng nghiệp và xem nhận xét chuyên môn.
+                                            Quyền tự đánh giá: Kê khai phiếu đánh giá NQ52, thống kê kết quả nhiệm vụ
+                                            và theo dõi nhận xét, xếp loại của Tổ/BGH.
                                         </div>
                                     </div>
                                 </label>
@@ -1617,16 +1617,15 @@
                         <div class="rule-warning-item">
                             <span class="rule-warning-bullet">📁</span>
                             <div class="rule-warning-text">
-                                <strong>Giữ lại toàn bộ giáo án:</strong> Toàn bộ giáo án của giáo viên này sẽ được
-                                <span class="badge-text-highlight">GIỮ LẠI ĐẦY ĐỦ</span> (cả file đính kèm và các phiên
-                                bản đã tải) dưới dạng <em>giáo án mồ côi</em> làm hồ sơ lưu trữ của nhà trường.
+                                <strong>Giữ lại toàn bộ hồ sơ đánh giá:</strong> Toàn bộ phiếu đánh giá NQ52 của viên chức/người lao động này sẽ được
+                                <span class="badge-text-highlight">GIỮ LẠI ĐẦY ĐỦ</span> làm hồ sơ lưu trữ của nhà trường.
                             </div>
                         </div>
                         <div class="rule-warning-item">
                             <span class="rule-warning-bullet">🛡️</span>
                             <div class="rule-warning-text">
-                                <strong>Bảo toàn đánh giá &amp; nhận xét:</strong> Mọi đánh giá, nhận xét của Ban Giám
-                                Hiệu trên các giáo án này <span class="badge-text-highlight">KHÔNG BỊ XOÁ</span>.
+                                <strong>Bảo toàn kết quả xếp loại:</strong> Mọi điểm số, nhận xét của Tổ chuyên môn và Ban Giám
+                                Hiệu trên các phiếu này <span class="badge-text-highlight">KHÔNG BỊ XOÁ</span>.
                             </div>
                         </div>
                         <div class="rule-warning-item">

@@ -47,8 +47,8 @@
         }
         .nq52-stat-card {
             background: var(--surface, #ffffff);
-            border: 1px solid var(--border, #e2e8f0);
-            border-left: 4px solid #3b82f6;
+            border: 1px solid var(--border, #e5e7eb);
+            border-left: 4px solid var(--primary, #ea8c4a);
             border-radius: var(--radius-md, 12px);
             padding: 16px 18px;
             box-shadow: var(--shadow-sm, 0 1px 2px 0 rgba(0, 0, 0, 0.05));
@@ -107,18 +107,18 @@
             align-items: center;
             gap: 6px;
             font-weight: 700;
-            color: #1e40af;
-            background: #eff6ff;
-            border: 1px solid #bfdbfe;
+            color: #c25e1a;
+            background: #fff3e8;
+            border: 1px solid #fbd5b5;
             padding: 5px 11px;
             border-radius: 7px;
             font-size: 13px;
             font-variant-numeric: tabular-nums;
         }
         [data-theme="dark"] .nq52-period-badge {
-            color: #93c5fd;
-            background: rgba(59, 130, 246, 0.15);
-            border-color: rgba(59, 130, 246, 0.35);
+            color: #fdba74;
+            background: rgba(234, 140, 74, 0.16);
+            border-color: rgba(234, 140, 74, 0.35);
         }
 
         /* Score Display Box */
@@ -163,8 +163,9 @@
 
         /* Reviewer Quick Banner */
         .reviewer-banner {
-            background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
-            border: 1px solid #bfdbfe;
+            background: var(--surface, #ffffff);
+            border: 1px solid var(--border, #e5e7eb);
+            border-left: 4px solid var(--primary, #ea8c4a);
             border-radius: var(--radius-md, 12px);
             padding: 16px 20px;
             display: flex;
@@ -175,25 +176,26 @@
             gap: 12px;
         }
         [data-theme="dark"] .reviewer-banner {
-            background: linear-gradient(135deg, rgba(30, 58, 138, 0.35) 0%, rgba(49, 46, 129, 0.35) 100%);
-            border-color: rgba(96, 165, 250, 0.3);
+            background: var(--surface, #1e293b);
+            border-color: var(--border, #334155);
+            border-left-color: var(--primary, #ea8c4a);
         }
         .reviewer-banner h4 {
             margin: 0 0 3px 0;
-            color: #1e40af;
+            color: var(--dark, #111827);
             font-size: 15px;
             font-weight: 700;
         }
         [data-theme="dark"] .reviewer-banner h4 {
-            color: #93c5fd;
+            color: #f8fafc;
         }
         .reviewer-banner p {
             margin: 0;
-            color: #2563eb;
+            color: var(--text-muted, #6b7280);
             font-size: 13px;
         }
         [data-theme="dark"] .reviewer-banner p {
-            color: #bfdbfe;
+            color: #94a3b8;
         }
 
         /* Table styles */
@@ -256,7 +258,7 @@
             <p>Bạn có thẩm quyền xem và đánh giá xếp loại các phiếu giáo viên trong tổ đã nộp.</p>
         </div>
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/nq52/summary}" class="btn btn-sm" style="white-space: nowrap; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background-color: #059669; color: #fff; border: 1px solid #047857; border-radius: 6px; text-decoration: none;">
+            <a sec:authorize="hasAnyRole('ADMIN', 'BGH')" th:href="@{/nq52/summary}" class="btn btn-sm" style="white-space: nowrap; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background-color: #059669; color: #fff; border: 1px solid #047857; border-radius: 6px; text-decoration: none;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
                     <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>

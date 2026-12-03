@@ -237,6 +237,7 @@ public class AdminAccountService {
                 .orElseThrow(() -> new BusinessException("Không tìm thấy vai trò TEACHER."));
         Role deptLeaderRole = roleRepository.findByCode("DEPT_LEADER").orElse(teacherRole);
         Role adminRole = roleRepository.findByCode("ADMIN").orElse(teacherRole);
+        Role bghRole = roleRepository.findByCode("BGH").orElse(adminRole);
 
         BulkImportResult result = new BulkImportResult();
         String loginUrl = (appBaseUrl != null ? appBaseUrl.replaceAll("/+$", "") : "") + "/login";
@@ -313,8 +314,7 @@ public class AdminAccountService {
                 Set<Role> roles = new HashSet<>();
                 String posLower = positionTitle != null ? positionTitle.toLowerCase(Locale.ROOT) : "";
                 if (posLower.contains("hiệu trưởng") || posLower.contains("hiệu phó") || posLower.contains("ban giám hiệu")) {
-                    roles.add(adminRole);
-                    user.setAccountType("Tài khoản quản trị");
+                    roles.add(bghRole);
                 } else if (posLower.contains("tổ trưởng") || posLower.contains("tổ phó")) {
                     roles.add(deptLeaderRole);
                 } else {

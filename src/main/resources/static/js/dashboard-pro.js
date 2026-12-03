@@ -142,9 +142,9 @@
         var kDepts = NVL.$('kpiDepts'); if (kDepts) kDepts.setAttribute('data-value', deptLabels.length);
         var kMonths = NVL.$('kpiMonths'); if (kMonths && n) kMonths.setAttribute('data-value', n);
 
-        NVL.setText('stAvg', n ? avg.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' giáo án' : '—');
+        NVL.setText('stAvg', n ? avg.toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + ' phiếu' : '—');
         NVL.setText('stPeak', n && series[peakIdx] > 0 ? (labels[peakIdx] || '') + ' · ' + nf.format(series[peakIdx]) : '—');
-        NVL.setText('stSum', n ? nf.format(sum) + ' giáo án' : '—');
+        NVL.setText('stSum', n ? nf.format(sum) + ' phiếu' : '—');
 
         /* Chênh lệch so với tháng trước */
         var deltaEl = NVL.$('heroDelta');
@@ -222,7 +222,7 @@
         var tip = {
             backgroundColor: '#0b1b3a', titleColor: '#fff', bodyColor: '#d7e0f2',
             padding: 12, cornerRadius: 10, displayColors: false,
-            callbacks: { label: function (c) { return nf.format(c.parsed.y) + ' giáo án'; } }
+            callbacks: { label: function (c) { return nf.format(c.parsed.y) + ' phiếu'; } }
         };
 
         function ready(canvas, values) {
@@ -275,7 +275,7 @@
                 data: {
                     labels: labels,
                     datasets: [{
-                        label: isAdmin ? 'Giáo án toàn trường' : 'Số giáo án nộp',
+                        label: isAdmin ? 'Phiếu đánh giá toàn trường' : 'Số phiếu đánh giá nộp',
                         data: series,
                         fill: isLine,
                         backgroundColor: function (c) {
@@ -345,7 +345,7 @@
                     c.fillStyle = '#0b1b3a'; c.font = '700 24px ' + fontFamily;
                     c.fillText(nf.format(total), cx, cy - 7);
                     c.fillStyle = '#6b7a96'; c.font = '500 11px ' + fontFamily;
-                    c.fillText('giáo án', cx, cy + 14);
+                    c.fillText('phiếu', cx, cy + 14);
                     c.restore();
                 }
             };

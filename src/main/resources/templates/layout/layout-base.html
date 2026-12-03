@@ -53,8 +53,8 @@
 
                 
 
-                <!-- Phân hệ Nghị quyết 52 (Chỉ hiển thị khi có quyền NQ52_ACCESS hoặc ADMIN) -->
-                <div sec:authorize="hasRole('ADMIN') or hasAuthority('NQ52_ACCESS')">
+                <!-- Phân hệ Nghị quyết 52 (Chỉ hiển thị khi có quyền NQ52_ACCESS, ADMIN hoặc BGH) -->
+                <div sec:authorize="hasAnyRole('ADMIN', 'BGH') or hasAuthority('NQ52_ACCESS')">
                     <div class="sidebar-section-title">Nghị quyết 52</div>
                     <a th:href="@{/nq52/evaluations}" class="sidebar-link"
                         th:classappend="${pageTitle != null and pageTitle.contains('Nghị quyết 52') and !pageTitle.contains('Duyệt') and !pageTitle.contains('kết quả') and !pageTitle.contains('01TKNV') ? 'active' : ''}">
@@ -74,7 +74,7 @@
                         <span>Tự đánh giá kết quả</span>
                     </a>
                     <a th:href="@{/nq52/reviews}" class="sidebar-link"
-                        sec:authorize="hasRole('ADMIN') or hasRole('DEPT_LEADER') or hasAuthority('NQ52_REVIEW')"
+                        sec:authorize="hasAnyRole('ADMIN', 'BGH', 'DEPT_LEADER') or hasAuthority('NQ52_REVIEW')"
                         th:classappend="${pageTitle != null and pageTitle.contains('Duyệt') ? 'active' : ''}">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -84,7 +84,7 @@
                         <span>Duyệt phiếu cấp Tổ</span>
                     </a>
                     <a th:href="@{/nq52/summary}" class="sidebar-link"
-                        sec:authorize="hasRole('ADMIN')"
+                        sec:authorize="hasAnyRole('ADMIN', 'BGH')"
                         th:classappend="${pageTitle != null and pageTitle.contains('Tổng hợp') ? 'active' : ''}">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
@@ -94,6 +94,7 @@
                         <span>Tổng hợp xếp loại NQ52</span>
                     </a>
                     <a th:href="@{/nq52/digital-signature}" class="sidebar-link"
+                        sec:authorize="hasAuthority('NQ52_SIGNATURE')"
                         th:classappend="${pageTitle != null and pageTitle.contains('Chữ ký số') ? 'active' : ''}">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M12 20h9"></path>
@@ -103,11 +104,12 @@
                     </a>
                 </div>
 
-                <!-- Ban Giám Hiệu Admin Section -->
-                <div sec:authorize="hasRole('ADMIN')">
-                    <div class="sidebar-section-title">Ban Giám Hiệu</div>
+                <!-- Quản trị Hệ thống & Phân quyền -->
+                <div sec:authorize="hasRole('ADMIN') or hasAnyRole('BGH') or hasAnyAuthority('USER_VIEW', 'ROLE_MANAGE', 'AUDIT_VIEW')">
+                    <div class="sidebar-section-title">Quản trị Hệ thống</div>
                     
                     <a th:href="@{/admin/users}" class="sidebar-link"
+                        sec:authorize="hasRole('ADMIN') or hasAuthority('USER_VIEW')"
                         th:classappend="${pageTitle != null and pageTitle.contains('Giáo viên') ? 'active' : ''}">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
@@ -116,9 +118,10 @@
                             <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                         </svg>
-                        <span>Quản lý giáo viên</span>
+                        <span>Quản lý giáo viên/ nhân viên</span>
                     </a>
                     <a th:href="@{/admin/accounts}" class="sidebar-link"
+                        sec:authorize="hasRole('ADMIN')"
                         th:classappend="${pageTitle != null and pageTitle.contains('tài khoản') ? 'active' : ''}">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
@@ -128,14 +131,16 @@
                         <span>Quản lý tài khoản</span>
                     </a>
                     <a th:href="@{/admin/roles}" class="sidebar-link"
+                        sec:authorize="hasRole('ADMIN') or hasAuthority('ROLE_MANAGE')"
                         th:classappend="${pageTitle != null and pageTitle.contains('Vai trò') ? 'active' : ''}">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
                         </svg>
-                        <span>Vai trò & Quyền</span>
+                        <span>Vai trò &amp; Quyền</span>
                     </a>
                     <a th:href="@{/admin/audit-logs}" class="sidebar-link"
+                        sec:authorize="hasRole('ADMIN') or hasAuthority('AUDIT_VIEW')"
                         th:classappend="${pageTitle != null and pageTitle.contains('Nhật ký') ? 'active' : ''}">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
@@ -145,6 +150,7 @@
                         <span>Nhật ký hệ thống</span>
                     </a>
                     <a th:href="@{/admin/feedbacks}" class="sidebar-link"
+                        sec:authorize="hasAnyRole('ADMIN', 'BGH')"
                         th:classappend="${pageTitle != null and pageTitle.startsWith('Hòm thư Góp ý') and !pageTitle.contains('Báo lỗi') ? 'active' : ''}">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2">
@@ -163,8 +169,15 @@
                         U</div>
                     <div class="user-info">
                         <div class="user-name" sec:authentication="principal.fullName">Họ Tên</div>
-                        <div class="user-role-badge" sec:authorize="hasRole('ADMIN')">Ban Giám Hiệu</div>
-                        <div class="user-role-badge" sec:authorize="!hasRole('ADMIN')">Giáo viên</div>
+                        <div class="user-role-badge"
+                             th:if="${#authentication != null and #authentication.principal != null and #authentication.principal.positionTitle != null and !#strings.isEmpty(#authentication.principal.positionTitle)}"
+                             th:text="${#authentication.principal.positionTitle}">Chức vụ</div>
+                        <th:block th:unless="${#authentication != null and #authentication.principal != null and #authentication.principal.positionTitle != null and !#strings.isEmpty(#authentication.principal.positionTitle)}">
+                            <div class="user-role-badge" sec:authorize="hasRole('ADMIN')">Quản trị viên (Admin)</div>
+                            <div class="user-role-badge" sec:authorize="!hasRole('ADMIN') and hasRole('BGH')">Ban Giám Hiệu</div>
+                            <div class="user-role-badge" sec:authorize="!hasRole('ADMIN') and !hasRole('BGH') and hasRole('DEPT_LEADER')">Tổ trưởng chuyên môn</div>
+                            <div class="user-role-badge" sec:authorize="!hasRole('ADMIN') and !hasRole('BGH') and !hasRole('DEPT_LEADER')">Viên chức / Nhân viên</div>
+                        </th:block>
                     </div>
                 </div>
             </div>

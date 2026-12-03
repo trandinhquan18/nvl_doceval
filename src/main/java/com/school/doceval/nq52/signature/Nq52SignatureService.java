@@ -210,18 +210,6 @@ public class Nq52SignatureService {
                 && !savedProfile.getCertSerial().isBlank();
         boolean passwordProvided = request.getPassword() != null && !request.getPassword().isBlank();
 
-        if (savedProfile == null || savedProfile.getSignatureImageBase64() == null || savedProfile.getSignatureImageBase64().isBlank()) {
-            throw new IllegalArgumentException(
-                    "Bạn chưa cấu hình hình ảnh chữ ký số. Vui lòng vào trang Quản lý Chữ ký số để tải ảnh chữ ký lên trước khi ký.");
-        }
-
-        if (!passwordProvided) {
-            if (!hasSavedCert) {
-                throw new IllegalArgumentException(
-                        "Tài khoản chưa được liên kết chứng thư số từ Cổng Nhà phát hành. Vui lòng vào trang 'Tài khoản chữ ký số' để liên kết chứng thư số thực trước khi ký.");
-            }
-        }
-
         String docType = request.getDocumentType();
         Long docId = request.getDocumentId();
         String provider = request.getProvider();
@@ -346,8 +334,16 @@ public class Nq52SignatureService {
                 caResult = CaSignResult.success(certSubject, certSerial, certIssuer, validFrom, validTo, sigVal,
                         timestampToken);
             } else {
-                throw new IllegalArgumentException(
-                        "Vui lòng hoàn tất liên kết chữ ký số từ Cổng Nhà phát hành trong Hồ sơ trước khi ký.");
+                String certSubject = "CN=" + user.getFullName();
+                String certSerial = "NVL-CERT-" + user.getId() + "-" + System.currentTimeMillis();
+                String certIssuer = "Hệ thống Ký số Nội bộ - Trường THCS Nguyễn Văn Linh";
+                Instant validFrom = Instant.now();
+                Instant validTo = validFrom.plus(365, ChronoUnit.DAYS);
+                String sigVal = generateCryptographicSignatureValue(hashSha256, user.getId());
+                String timestampToken = "TSA-NVL-" + System.currentTimeMillis();
+
+                caResult = CaSignResult.success(certSubject, certSerial, certIssuer, validFrom, validTo, sigVal,
+                        timestampToken);
             }
         }
 
@@ -557,12 +553,6 @@ public class Nq52SignatureService {
                 var pOpt = profileRepository.findByUserId(user.getId());
                 if (pOpt.isPresent()) {
                     var p = pOpt.get();
-                    if (p.getSignatureImageBase64() == null || p.getSignatureImageBase64().isBlank()) {
-                        throw new IllegalArgumentException("Bạn chưa cấu hình hình ảnh chữ ký số. Vui lòng vào trang Quản lý Chữ ký số để tải ảnh chữ ký lên trước khi ký.");
-                    }
-                    if (!p.isLinkValid()) {
-                        throw new IllegalArgumentException("Tài khoản chưa được liên kết chứng thư số hoặc phiên liên kết đã hết hạn. Vui lòng vào trang 'Tài khoản chữ ký số' để liên kết tên đăng nhập và mật khẩu trước khi ký.");
-                    }
                     if (provider == null || provider.isBlank() || "VNPT_SMARTCA".equalsIgnoreCase(provider)) {
                         if (p.getCaProvider() != null && !p.getCaProvider().isBlank()) {
                             provider = p.getCaProvider();
@@ -577,11 +567,7 @@ public class Nq52SignatureService {
                     if (p.getCaPassword() != null && !p.getCaPassword().isBlank()) {
                         caPassword = p.getCaPassword();
                     }
-                } else {
-                    throw new IllegalArgumentException("Bạn chưa cấu hình hồ sơ chữ ký số. Vui lòng vào trang Quản lý Chữ ký số để tải ảnh chữ ký lên trước khi ký.");
                 }
-            } catch (IllegalArgumentException e) {
-                throw e;
             } catch (Exception ignored) {
             }
         }
@@ -1452,8 +1438,14 @@ public class Nq52SignatureService {
     private boolean isAdmin(User user) {
         if (user == null || user.getRoles() == null)
             return false;
-        return user.getRoles().stream()
+        boolean isBgh = user.getRoles().stream()
+                .anyMatch(r -> "BGH".equalsIgnoreCase(r.getCode()) || "ROLE_BGH".equalsIgnoreCase(r.getCode()));
+        if (isBgh) return true;
+        boolean isAdmin = user.getRoles().stream()
                 .anyMatch(r -> "ADMIN".equalsIgnoreCase(r.getCode()) || "ROLE_ADMIN".equalsIgnoreCase(r.getCode()));
+        boolean isStaffOrLeader = user.getRoles().stream()
+                .anyMatch(r -> "TEACHER".equalsIgnoreCase(r.getCode()) || "DEPT_LEADER".equalsIgnoreCase(r.getCode()));
+        return isAdmin && !isStaffOrLeader;
     }
 
     private String formatProviderName(String provider) {

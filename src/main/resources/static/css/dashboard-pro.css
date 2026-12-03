@@ -5,14 +5,14 @@
    ========================================================================== */
 
 :root {
-    --pro-ink: #0b1b3a;
-    --pro-ink-2: #33415c;
-    --pro-muted: #5b6985;
-    --pro-line: #e3e8f1;
+    --pro-ink: #111827;
+    --pro-ink-2: #374151;
+    --pro-muted: #6b7280;
+    --pro-line: #e5e7eb;
     --pro-paper: #ffffff;
-    --pro-canvas: #f4f6fb;
-    --pro-blue: #1d4ed8;
-    --pro-blue-soft: #e8efff;
+    --pro-canvas: #ffffff;
+    --pro-blue: #ea8c4a;
+    --pro-blue-soft: #fff7ed;
     --pro-teal: #0d9488;
     --pro-teal-soft: #dff5f1;
     --pro-amber: #b45309;

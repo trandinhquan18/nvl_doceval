@@ -159,7 +159,9 @@ public class Nq52WorkResultService {
         wr.setEvaluationYear(year);
         wr.setStatus(Nq52Status.DRAFT);
         wr.setTeacherNameSnapshot(user.getFullName());
-        wr.setPositionTitle("Giáo viên");
+        wr.setPositionTitle(user.getPositionTitle() != null && !user.getPositionTitle().isBlank()
+                ? user.getPositionTitle().trim()
+                : "Giáo viên");
         wr.setWorkUnit("Trường THCS Nguyễn Văn Linh");
         wr.setDepartmentNameSnapshot(user.getDepartment() != null ? user.getDepartment().getName() : "Toán học");
         wr.setCampusNameSnapshot(user.getCampus() != null ? user.getCampus().getName() : "Điểm trường chính");
@@ -533,7 +535,8 @@ public class Nq52WorkResultService {
     }
 
     public boolean isAdmin(User user) {
-        return hasRole(user, "ADMIN");
+        return hasRole(user, "BGH")
+                || (hasRole(user, "ADMIN") && !hasRole(user, "TEACHER") && !hasRole(user, "DEPT_LEADER"));
     }
 
     public boolean isReviewer(User user) {

@@ -12,6 +12,8 @@ server:
 spring:
   application:
     name: nvl-doceval
+  config:
+    import: optional:file:.env[.properties]
 
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/nq52_db}

@@ -1785,7 +1785,7 @@
                         </div>
 
                         <!-- BẢNG CHỮ KÝ SỐ ĐIỆN TỬ 3 CẤP (DIGITAL SIGNATURE SECTION) -->
-                        <div
+                        <div sec:authorize="hasAuthority('NQ52_SIGNATURE')"
                             style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: var(--radius-md); padding: 20px; margin-bottom: 28px;">
                             <div
                                 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
@@ -2122,6 +2122,7 @@
                                         Nộp phiếu cho Tổ trưởng
                                     </button>
                                     <button type="button" class="btn btn-primary"
+                                        sec:authorize="hasAuthority('NQ52_SIGNATURE')"
                                         th:onclick="'directSignEvaluation(' + ${eval.id} + ', \'TEACHER\')'"
                                         style="font-weight: 600; box-shadow: 0 1px 3px rgba(37,99,235,0.25); display: inline-flex; align-items: center; gap: 6px;">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
@@ -2136,6 +2137,7 @@
                                 <!-- Tổ trưởng review action -->
                                 <th:block th:if="${canReview and !isAdmin}">
                                     <button type="button" class="btn btn-success"
+                                        sec:authorize="hasAuthority('NQ52_SIGNATURE')"
                                         th:onclick="'directSignEvaluation(' + ${eval.id} + ', \'DEPT_LEADER\')'"
                                         style="font-weight: 600; box-shadow: 0 1px 3px rgba(22,163,74,0.25); display: inline-flex; align-items: center; gap: 6px;">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
@@ -2154,6 +2156,7 @@
                                 <!-- Ban Giám Hiệu Council Review action -->
                                 <th:block th:if="${canBghReview}">
                                     <button type="button" class="btn"
+                                        sec:authorize="hasAuthority('NQ52_SIGNATURE')"
                                         style="background: #b91c1c; color: #ffffff; border: 1px solid #991b1b; font-weight: 600; box-shadow: 0 1px 3px rgba(185, 28, 28, 0.3); display: inline-flex; align-items: center; gap: 6px;"
                                         th:onclick="'saveBghAndOpenUsbModal(\'EVALUATION\', ' + ${eval.id} + ')'">
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
