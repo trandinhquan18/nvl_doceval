@@ -135,46 +135,21 @@ public class AuthController {
     // ======================== REGISTER ========================
 
     @GetMapping("/register")
-    public String registerPage(@AuthenticationPrincipal CurrentUser currentUser, Model model) {
+    public String registerPage(@AuthenticationPrincipal CurrentUser currentUser,
+                               RedirectAttributes redirectAttributes) {
         if (currentUser != null) {
             return "redirect:/dashboard";
         }
-        if (!model.containsAttribute("registerRequest")) {
-            model.addAttribute("registerRequest", new RegisterRequest());
-        }
-        loadRegisterLookups(model);
-        return "auth/user-registration-form";
+        redirectAttributes.addFlashAttribute("errorMessage",
+                "Tính năng tự đăng ký đã tắt. Tài khoản do Ban Giám Hiệu cấp và gửi qua email.");
+        return "redirect:/login";
     }
 
     @PostMapping("/register")
-    public String register(@Valid @ModelAttribute("registerRequest") RegisterRequest registerRequest,
-                           BindingResult bindingResult,
-                           HttpServletRequest request,
-                           Model model,
-                           RedirectAttributes redirectAttributes) {
-        if (!bindingResult.hasErrors()) {
-            try {
-                rateLimiterService.checkRegisterRateLimit(getClientIp(request));
-                PendingRegistration pending = authService.register(registerRequest);
-                redirectAttributes.addFlashAttribute("successMessage",
-                        "Đăng ký thành công! Vui lòng nhập mã xác thực OTP đã được gửi đến email của bạn.");
-                return "redirect:/verify-email?email=" + java.net.URLEncoder.encode(pending.getEmail(), java.nio.charset.StandardCharsets.UTF_8);
-            } catch (FieldValidationException e) {
-                bindingResult.rejectValue(e.getField(), e.getCode(), e.getMessage());
-            } catch (BusinessException | RateLimitException e) {
-                bindingResult.reject(null, e.getMessage());
-            }
-        }
-
-        loadRegisterLookups(model);
-        registerRequest.setPassword(null);
-        registerRequest.setConfirmPassword(null);
-        return "auth/user-registration-form";
-    }
-
-    private void loadRegisterLookups(Model model) {
-        model.addAttribute("departments", departmentRepository.findAll());
-        model.addAttribute("campuses", campusRepository.findAll());
+    public String register(RedirectAttributes redirectAttributes) {
+        redirectAttributes.addFlashAttribute("errorMessage",
+                "Tính năng tự đăng ký đã tắt. Tài khoản do Ban Giám Hiệu cấp và gửi qua email.");
+        return "redirect:/login";
     }
 
     // ======================== TERMS & PRIVACY ========================
