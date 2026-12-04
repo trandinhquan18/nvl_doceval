@@ -181,7 +181,7 @@ public class Nq52EvaluationService {
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu đánh giá ID: " + id));
 
         // Kiểm tra quyền sở hữu (cho phép chính chủ sở hữu hoặc Ban Giám Hiệu quản trị)
-        if (!eval.getUser().getId().equals(currentUser.getId()) && !isAdmin(currentUser)) {
+        if ((eval.getUser() == null || !eval.getUser().getId().equals(currentUser.getId())) && !isAdmin(currentUser)) {
             throw new AccessDeniedException("Bạn chỉ được chỉnh sửa phiếu đánh giá của chính mình.");
         }
 
@@ -717,7 +717,7 @@ public class Nq52EvaluationService {
     public boolean canView(User user, Nq52Evaluation eval) {
         if (user == null || eval == null) return false;
         // Chủ sở hữu
-        if (eval.getUser().getId().equals(user.getId())) return true;
+        if (eval.getUser() != null && eval.getUser().getId().equals(user.getId())) return true;
         // Ban Giám Hiệu toàn quyền ở cả 3 điểm trường
         if (isAdmin(user)) return true;
         // Tổ trưởng của đúng tổ bộ môn và đúng điểm trường / phân hiệu

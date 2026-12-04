@@ -183,7 +183,7 @@ public class Nq52WorkResultService {
         Nq52WorkResult wr = workResultRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bảng kết quả ID: " + id));
 
-        if (!wr.getUser().getId().equals(currentUser.getId())) {
+        if (wr.getUser() == null || !wr.getUser().getId().equals(currentUser.getId())) {
             throw new AccessDeniedException("Bạn chỉ được chỉnh sửa bảng tự đánh giá kết quả của chính mình.");
         }
 
@@ -499,7 +499,7 @@ public class Nq52WorkResultService {
 
     public boolean canView(User user, Nq52WorkResult wr) {
         if (user == null || wr == null) return false;
-        if (wr.getUser().getId().equals(user.getId())) return true;
+        if (wr.getUser() != null && wr.getUser().getId().equals(user.getId())) return true;
         if (isAdmin(user)) return true;
         return isDeptLeaderOf(user, wr);
     }

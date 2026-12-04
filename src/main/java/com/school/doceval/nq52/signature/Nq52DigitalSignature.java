@@ -24,7 +24,7 @@ public class Nq52DigitalSignature {
     private Nq52SigningRole signingRole;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "signer_id", nullable = false)
+    @JoinColumn(name = "signer_id")
     private User signer;
 
     @Column(name = "signer_name_snapshot", nullable = false, length = 255)

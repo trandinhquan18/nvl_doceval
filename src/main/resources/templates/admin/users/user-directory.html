@@ -10,7 +10,7 @@
             <div class="us-head reveal" style="--i:0">
                 <div>
                     <h2>Danh sách tài khoản giáo viên/ nhân viên</h2>
-                    <p>Duyệt tài khoản mới và quản lý giáo viên/ nhân viên của các phân hiệu.</p>
+                    <p>Quản lý danh sách tài khoản giáo viên/ nhân viên của các phân hiệu.</p>
                 </div>
                 <a th:href="@{/admin/users/new}" class="us-btn primary">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -32,10 +32,6 @@
                     <a class="us-tab s-active" th:classappend="${status != null and status.name() == 'ACTIVE'} ? 'on'"
                         th:href="@{/admin/users(status='ACTIVE',search=${search},departmentId=${departmentId},campusId=${campusId})}"><i></i>Hoạt
                         động</a>
-                    <a class="us-tab s-pending"
-                        th:classappend="${status != null and status.name() == 'PENDING_APPROVAL'} ? 'on'"
-                        th:href="@{/admin/users(status='PENDING_APPROVAL',search=${search},departmentId=${departmentId},campusId=${campusId})}"><i></i>Chờ
-                        BGH duyệt</a>
                     <a class="us-tab s-email"
                         th:classappend="${status != null and status.name() == 'PENDING_EMAIL'} ? 'on'"
                         th:href="@{/admin/users(status='PENDING_EMAIL',search=${search},departmentId=${departmentId},campusId=${campusId})}"><i></i>Chưa
