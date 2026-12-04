@@ -22,6 +22,7 @@ import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @Component
 public class EmailOutboxProcessor {
@@ -39,6 +40,8 @@ public class EmailOutboxProcessor {
 
     private static final int[] BACKOFF_MINUTES = { 1, 5, 15, 60 };
     private static final int BATCH_SIZE = 20;
+    private final AtomicBoolean processing = new AtomicBoolean(false);
+    private final AtomicBoolean rerunRequested = new AtomicBoolean(false);
 
     public EmailOutboxProcessor(EmailOutboxRepository emailOutboxRepository,
                                JavaMailSender mailSender,
@@ -65,17 +68,29 @@ public class EmailOutboxProcessor {
      */
     @Scheduled(fixedDelay = 30000)
     public void processPendingEmails() {
-        List<EmailOutbox> pendingEmails = emailOutboxRepository.findPendingEmails(
-                Instant.now(), PageRequest.of(0, BATCH_SIZE));
-
-        if (pendingEmails.isEmpty()) {
+        if (!processing.compareAndSet(false, true)) {
+            rerunRequested.set(true);
             return;
         }
+        try {
+            do {
+                rerunRequested.set(false);
+                while (true) {
+                    List<EmailOutbox> pendingEmails = emailOutboxRepository.findPendingEmails(
+                            Instant.now(), PageRequest.of(0, BATCH_SIZE));
 
-        log.debug("Found {} pending email(s) in outbox to process", pendingEmails.size());
+                    if (pendingEmails.isEmpty()) {
+                        break;
+                    }
 
-        for (EmailOutbox email : pendingEmails) {
-            sendSingleEmail(email.getId());
+                    log.debug("Found {} pending email(s) in outbox to process", pendingEmails.size());
+                    for (EmailOutbox email : pendingEmails) {
+                        sendSingleEmail(email.getId());
+                    }
+                }
+            } while (rerunRequested.get());
+        } finally {
+            processing.set(false);
         }
     }
 
@@ -121,6 +136,11 @@ public class EmailOutboxProcessor {
 
                 mailSender.send(message);
                 log.info("Email sent successfully to {}", maskEmail(email.getToEmail()));
+                try {
+                    Thread.sleep(200);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                }
             }
 
             markSuccess(emailId);
@@ -141,10 +161,12 @@ public class EmailOutboxProcessor {
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void markFailure(Long emailId, String errorMessage) {
+        String safeError = errorMessage == null ? "Unknown error"
+                : (errorMessage.length() > 1900 ? errorMessage.substring(0, 1900) : errorMessage);
         emailOutboxRepository.findById(emailId).ifPresent(email -> {
             int attempts = email.getAttempts() + 1;
             email.setAttempts(attempts);
-            email.setLastError(errorMessage);
+            email.setLastError(safeError);
 
             if (attempts >= 5) {
                 email.setStatus("FAILED");
