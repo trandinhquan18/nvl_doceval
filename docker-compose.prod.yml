@@ -23,6 +23,9 @@ services:
       dockerfile: Dockerfile
     container_name: nvl-doceval-app
     restart: unless-stopped
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
     depends_on:
       postgres:
         condition: service_healthy
