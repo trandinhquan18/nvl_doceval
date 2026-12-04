@@ -87,7 +87,9 @@
                     <div class="rl-card-foot">
                         <span class="rl-count"><b th:text="${role.permissions.size()}">0</b>quyền hạn</span>
                         <div class="rl-card-actions">
-                            <button type="button" class="rl-btn ghost sm" th:attr="data-open=${'editRoleModal-' + role.id}">
+                            <button type="button" class="rl-btn ghost sm"
+                                th:if="${role.code != 'ADMIN' or #authorization.expression('hasRole(''ADMIN'')')}"
+                                th:attr="data-open=${'editRoleModal-' + role.id}">
                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M12 20h9" />

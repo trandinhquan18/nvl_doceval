@@ -156,9 +156,14 @@ public class Nq52DocxExportService {
     }
 
     private void fillHeaderAndSummaryParagraphs(XWPFDocument doc, Nq52Evaluation eval, Nq52EvaluationForm form, List<Nq52DigitalSignature> signatures) {
+        boolean isContractLabor = eval.getUser() != null && eval.getUser().isContractLabor();
         String evalPeriod = "Kỳ đánh giá: Tháng " + eval.getEvaluationMonth() + " / Năm " + eval.getEvaluationYear();
-        String teacherName = "Họ và tên: " + eval.getTeacherNameSnapshot();
-        String position = "Chức vụ, chức danh: " + (eval.getPositionTitle() != null ? eval.getPositionTitle() : "Giáo viên");
+        String teacherName = (isContractLabor ? "Họ và tên hợp đồng lao động: " : "Họ và tên viên chức: ") + eval.getTeacherNameSnapshot();
+        String rawPosition = (eval.getUser() != null && eval.getUser().getPositionTitle() != null && !eval.getUser().getPositionTitle().isBlank())
+                ? eval.getUser().getPositionTitle().trim()
+                : (eval.getPositionTitle() != null && !eval.getPositionTitle().isBlank() ? eval.getPositionTitle().trim() : "Giáo viên");
+        String position = "Chức vụ, chức danh: " + rawPosition;
+        String professionalPosition = "Chức danh nghề nghiệp / Chức vụ: " + rawPosition;
         String unit = "Đơn vị công tác: " + eval.getWorkUnit() + " — Tổ chuyên môn: " + eval.getDepartmentNameSnapshot();
 
         Nq52DigitalSignature sigTeacher = null;
@@ -245,10 +250,16 @@ public class Nq52DocxExportService {
             XWPFParagraph p = doc.getParagraphs().get(i);
             String text = p.getText();
 
-            if (text.contains("Kỳ đánh giá: Tháng")) {
+            if (isContractLabor && text.contains("PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC")) {
+                replaceParagraphText(p, text.replace("VIÊN CHỨC", "HỢP ĐỒNG LAO ĐỘNG"), true, false, p.getAlignment());
+            } else if (isContractLabor && text.contains("TỔNG HỢP KẾT QUẢ THEO DÕI, ĐÁNH GIÁ VIÊN CHỨC")) {
+                replaceParagraphText(p, text.replace("VIÊN CHỨC", "HỢP ĐỒNG LAO ĐỘNG"), true, false, p.getAlignment());
+            } else if (text.contains("Kỳ đánh giá: Tháng")) {
                 replaceParagraphText(p, evalPeriod, false, false, ParagraphAlignment.CENTER);
-            } else if (text.startsWith("Họ và tên:")) {
+            } else if (text.startsWith("Họ và tên:") || text.startsWith("Họ và tên viên chức:")) {
                 replaceParagraphText(p, teacherName, false, false, ParagraphAlignment.LEFT);
+            } else if (text.startsWith("Chức danh nghề nghiệp / Chức vụ:") || text.startsWith("Chức danh nghề nghiệp/Chức vụ:")) {
+                replaceParagraphText(p, professionalPosition, false, false, ParagraphAlignment.LEFT);
             } else if (text.startsWith("Chức vụ, chức danh:")) {
                 replaceParagraphText(p, position, false, false, ParagraphAlignment.LEFT);
             } else if (text.startsWith("Đơn vị công tác:")) {

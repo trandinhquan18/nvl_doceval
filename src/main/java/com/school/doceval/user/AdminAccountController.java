@@ -136,6 +136,10 @@ public class AdminAccountController {
             @RequestParam("fullName") String fullName,
             @RequestParam(name = "dateOfBirth", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateOfBirth,
             @RequestParam(name = "positionTitle", required = false) String positionTitle,
+            @RequestParam(name = "jobPosition", required = false) String jobPosition,
+            @RequestParam(name = "positionGroup", required = false) String positionGroup,
+            @RequestParam(name = "contractType", required = false) String contractType,
+            @RequestParam(name = "teachingSubject", required = false) String teachingSubject,
             @RequestParam(name = "moetId", required = false) String moetId,
             @RequestParam(name = "departmentId", required = false) Long departmentId,
             @RequestParam(name = "campusId", required = false) Long campusId,
@@ -145,8 +149,9 @@ public class AdminAccountController {
             RedirectAttributes redirectAttributes) {
         try {
             adminAccountService.updateAccountInfo(
-                    id, fullName, dateOfBirth, positionTitle, moetId,
-                    departmentId, campusId, roleIds, accountType, status
+                    id, fullName, dateOfBirth, positionTitle,
+                    jobPosition, positionGroup, contractType, teachingSubject,
+                    moetId, departmentId, campusId, roleIds, accountType, status
             );
             redirectAttributes.addFlashAttribute("successMessage", "Cập nhật thông tin tài khoản thành công!");
         } catch (BusinessException e) {

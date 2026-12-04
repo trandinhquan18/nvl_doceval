@@ -210,6 +210,7 @@ public class Nq52WorkResultController {
                         + " — " + wr.getTeacherNameSnapshot(), request);
 
         boolean isOwner = wr.getUser() != null && wr.getUser().getId().equals(user.getId());
+        model.addAttribute("isContractLabor", wr.getUser() != null && wr.getUser().isContractLabor());
         boolean isAdmin = workResultService.isAdmin(user);
         boolean isDeptLeader = workResultService.isDeptLeaderOf(user, wr);
 
@@ -384,6 +385,7 @@ public class Nq52WorkResultController {
         model.addAttribute("sigPrincipal", getSigByRole(signatures, "PRINCIPAL"));
         model.addAttribute("docType", "WORK_RESULT");
         model.addAttribute("docId", id);
+        model.addAttribute("isContractLabor", wr.getUser() != null && wr.getUser().isContractLabor());
 
         return "nq52/work-result-print";
     }

@@ -339,7 +339,8 @@
                             <div class="official-motto">Độc lập – Tự do – Hạnh phúc</div>
                         </div>
                     </div>
-                    <div class="official-title">PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC</div>
+                    <div class="official-title"
+                        th:text="${isContractLabor ? 'PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG HỢP ĐỒNG LAO ĐỘNG' : 'PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC'}">PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC</div>
                     <div class="official-meta"
                         th:text="'Kỳ đánh giá: Tháng ' + ${eval.evaluationMonth} + ' / Năm ' + ${eval.evaluationYear}">
                         Kỳ đánh giá: Tháng 10/2026</div>
@@ -350,12 +351,14 @@
                 <!-- Staff Info Grid -->
                 <div class="meta-grid">
                     <div class="meta-item">
-                        <span class="meta-label">Họ và tên viên chức:</span>
+                        <span class="meta-label"
+                            th:text="${isContractLabor ? 'Họ và tên hợp đồng lao động:' : 'Họ và tên viên chức:'}">Họ và tên viên chức:</span>
                         <span class="meta-value" th:text="${eval.teacherNameSnapshot}"></span>
                     </div>
                     <div class="meta-item">
                         <span class="meta-label">Chức vụ, chức danh:</span>
-                        <span class="meta-value" th:text="${eval.positionTitle}">Giáo viên</span>
+                        <span class="meta-value"
+                            th:text="${eval.user != null and eval.user.positionTitle != null and !#strings.isEmpty(eval.user.positionTitle) ? eval.user.positionTitle : (eval.positionTitle != null ? eval.positionTitle : 'Giáo viên/ Nhân viên')}">Giáo viên/ Nhân viên</span>
                     </div>
                     <div class="meta-item">
                         <span class="meta-label">Tổ bộ môn:</span>
@@ -1583,7 +1586,7 @@
                     <!-- TỔNG HỢP VÀ ĐÁNH GIÁ -->
                     <div style="margin-top: 30px; border-top: 2px solid var(--border-color); padding-top: 24px;">
                         <h4 style="font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 16px;">
-                            TỔNG HỢP KẾT QUẢ THEO DÕI, ĐÁNH GIÁ VIÊN CHỨC
+                            <span th:text="${isContractLabor ? 'TỔNG HỢP KẾT QUẢ THEO DÕI, ĐÁNH GIÁ HỢP ĐỒNG LAO ĐỘNG' : 'TỔNG HỢP KẾT QUẢ THEO DÕI, ĐÁNH GIÁ VIÊN CHỨC'}">TỔNG HỢP KẾT QUẢ THEO DÕI, ĐÁNH GIÁ VIÊN CHỨC</span>
                         </h4>
 
                         <div

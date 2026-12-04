@@ -62,8 +62,8 @@ public class RoleService {
     @Transactional
     public Role updateRole(Long id, String name, List<Long> permissionIds) {
         Role role = getById(id);
-        if ("ADMIN".equals(role.getCode()) || "TEACHER".equals(role.getCode())) {
-            // Không đổi tên hệ thống của ADMIN/TEACHER nhưng có thể chỉnh permissions nếu cần
+        if ("ADMIN".equalsIgnoreCase(role.getCode()) && !currentUserHasAdminRole()) {
+            throw new BusinessException("Chỉ tài khoản có vai trò ADMIN mới được phép chỉnh sửa quyền của vai trò ADMIN.");
         }
         role.setName(name.trim());
 
@@ -97,6 +97,15 @@ public class RoleService {
 
         roleRepository.delete(role);
         auditService.log("ROLE_DELETE", "ROLE", id, "Xoá vai trò: " + role.getCode() + " (" + role.getName() + ")");
+    }
+
+    private boolean currentUserHasAdminRole() {
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getAuthorities() == null) {
+            return false;
+        }
+        return auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
     }
 }
 

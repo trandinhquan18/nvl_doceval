@@ -120,6 +120,8 @@ public class Nq52EvaluationController {
                         + " — " + eval.getTeacherNameSnapshot(), request);
 
         boolean isOwner = eval.getUser() != null && eval.getUser().getId().equals(user.getId());
+        boolean isContractLabor = eval.getUser() != null && eval.getUser().isContractLabor();
+        model.addAttribute("isContractLabor", isContractLabor);
         boolean isAdmin = evaluationService.isAdmin(user);
         boolean isDeptLeader = evaluationService.isDeptLeaderOf(user, eval);
 
@@ -482,6 +484,7 @@ public class Nq52EvaluationController {
         model.addAttribute("sigPrincipal", getSigByRole(signatures, "PRINCIPAL"));
         model.addAttribute("docType", "EVALUATION");
         model.addAttribute("docId", id);
+        model.addAttribute("isContractLabor", eval.getUser() != null && eval.getUser().isContractLabor());
 
         return "nq52/evaluation-print";
     }

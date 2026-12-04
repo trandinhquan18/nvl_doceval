@@ -49,6 +49,10 @@ public class UserController {
                 editForm.setFullName(user.getFullName());
                 editForm.setDateOfBirth(user.getDateOfBirth());
                 editForm.setPositionTitle(user.getPositionTitle());
+                editForm.setJobPosition(user.getJobPosition());
+                editForm.setPositionGroup(user.getPositionGroup());
+                editForm.setContractType(user.getContractType());
+                editForm.setTeachingSubject(user.getTeachingSubject());
                 if (user.getDepartment() != null) editForm.setDepartmentId(user.getDepartment().getId());
                 if (user.getCampus() != null) editForm.setCampusId(user.getCampus().getId());
             }
@@ -77,6 +81,10 @@ public class UserController {
                         profileEditForm.getFullName(),
                         profileEditForm.getDateOfBirth(),
                         profileEditForm.getPositionTitle(),
+                        profileEditForm.getJobPosition(),
+                        profileEditForm.getPositionGroup(),
+                        profileEditForm.getContractType(),
+                        profileEditForm.getTeachingSubject(),
                         profileEditForm.getDepartmentId(),
                         profileEditForm.getCampusId());
                 redirectAttributes.addFlashAttribute("successMessage", "Cập nhật hồ sơ cá nhân thành công!");

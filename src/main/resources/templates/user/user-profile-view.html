@@ -49,6 +49,44 @@
                         </div>
                     </div>
 
+                    <div class="form-grid">
+                        <div class="form-group" th:classappend="${#fields.hasErrors('jobPosition')} ? 'has-error'">
+                            <label class="form-label" for="jobPosition">Vị trí việc làm</label>
+                            <input type="text" id="jobPosition" th:field="*{jobPosition}" class="form-control"
+                                maxlength="200" placeholder="VD: Giáo viên THCS hạng III..."
+                                th:attr="aria-invalid=${#fields.hasErrors('jobPosition')},aria-describedby='jobPosition-error'">
+                            <p class="field-error" id="jobPosition-error" role="alert"
+                                th:if="${#fields.hasErrors('jobPosition')}" th:text="${#fields.errors('jobPosition')[0]}"></p>
+                        </div>
+                        <div class="form-group" th:classappend="${#fields.hasErrors('positionGroup')} ? 'has-error'">
+                            <label class="form-label" for="positionGroup">Nhóm chức vụ</label>
+                            <input type="text" id="positionGroup" th:field="*{positionGroup}" class="form-control"
+                                maxlength="200" placeholder="VD: Viên chức giảng dạy, Hành chính..."
+                                th:attr="aria-invalid=${#fields.hasErrors('positionGroup')},aria-describedby='positionGroup-error'">
+                            <p class="field-error" id="positionGroup-error" role="alert"
+                                th:if="${#fields.hasErrors('positionGroup')}" th:text="${#fields.errors('positionGroup')[0]}"></p>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="form-group" th:classappend="${#fields.hasErrors('contractType')} ? 'has-error'">
+                            <label class="form-label" for="contractType">Hình thức hợp đồng</label>
+                            <input type="text" id="contractType" th:field="*{contractType}" class="form-control"
+                                maxlength="200" placeholder="VD: Hợp đồng làm việc không xác định thời hạn..."
+                                th:attr="aria-invalid=${#fields.hasErrors('contractType')},aria-describedby='contractType-error'">
+                            <p class="field-error" id="contractType-error" role="alert"
+                                th:if="${#fields.hasErrors('contractType')}" th:text="${#fields.errors('contractType')[0]}"></p>
+                        </div>
+                        <div class="form-group" th:classappend="${#fields.hasErrors('teachingSubject')} ? 'has-error'">
+                            <label class="form-label" for="teachingSubject">Môn dạy</label>
+                            <input type="text" id="teachingSubject" th:field="*{teachingSubject}" class="form-control"
+                                maxlength="200" placeholder="VD: Toán - Tin, Ngữ văn..."
+                                th:attr="aria-invalid=${#fields.hasErrors('teachingSubject')},aria-describedby='teachingSubject-error'">
+                            <p class="field-error" id="teachingSubject-error" role="alert"
+                                th:if="${#fields.hasErrors('teachingSubject')}" th:text="${#fields.errors('teachingSubject')[0]}"></p>
+                        </div>
+                    </div>
+
                     <div class="form-group">
                         <label class="form-label">Email tài khoản</label>
                         <input type="email" th:value="${user.email}" class="form-control" disabled

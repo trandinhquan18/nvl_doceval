@@ -153,8 +153,8 @@
 </div>
 
 <div class="meta-info">
-    <span><strong>Họ và tên viên chức:</strong> <span th:text="${wr.teacherNameSnapshot}"></span></span>
-    <span style="margin-left: 30px;"><strong>Chức danh/Vị trí:</strong> <span th:text="${wr.positionTitle}">Giáo viên</span></span>
+    <span><strong th:text="${isContractLabor ? 'Họ và tên hợp đồng lao động:' : 'Họ và tên viên chức:'}">Họ và tên viên chức:</strong> <span th:text="${wr.teacherNameSnapshot}"></span></span>
+    <span style="margin-left: 30px;"><strong>Chức danh/Vị trí:</strong> <span th:text="${wr.user != null and wr.user.positionTitle != null and !#strings.isEmpty(wr.user.positionTitle) ? wr.user.positionTitle : (wr.positionTitle != null ? wr.positionTitle : 'Giáo viên/ Nhân viên')}">Giáo viên/ Nhân viên</span></span>
     <span style="margin-left: 30px;"><strong>Tổ chuyên môn:</strong> <span th:text="${wr.departmentNameSnapshot}">Toán học</span></span>
     <span style="margin-left: 30px;" th:if="${wr.campusNameSnapshot != null}"><strong>Điểm trường:</strong> <span th:text="${wr.campusNameSnapshot}">Điểm trường chính</span></span>
 </div>

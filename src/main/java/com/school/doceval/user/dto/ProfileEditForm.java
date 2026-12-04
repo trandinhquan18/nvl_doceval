@@ -26,6 +26,18 @@ public class ProfileEditForm {
     @Size(max = 200, message = "Chức vụ / Chức danh không quá 200 ký tự.", groups = FormatGroup.class)
     private String positionTitle;
 
+    @Size(max = 200, message = "Vị trí việc làm không quá 200 ký tự.", groups = FormatGroup.class)
+    private String jobPosition;
+
+    @Size(max = 200, message = "Nhóm chức vụ không quá 200 ký tự.", groups = FormatGroup.class)
+    private String positionGroup;
+
+    @Size(max = 200, message = "Hình thức hợp đồng không quá 200 ký tự.", groups = FormatGroup.class)
+    private String contractType;
+
+    @Size(max = 200, message = "Môn dạy không quá 200 ký tự.", groups = FormatGroup.class)
+    private String teachingSubject;
+
     @NotNull(message = "Vui lòng chọn tổ chuyên môn.")
     private Long departmentId;
 
@@ -54,6 +66,38 @@ public class ProfileEditForm {
 
     public void setPositionTitle(String positionTitle) {
         this.positionTitle = positionTitle == null ? null : positionTitle.trim();
+    }
+
+    public String getJobPosition() {
+        return jobPosition;
+    }
+
+    public void setJobPosition(String jobPosition) {
+        this.jobPosition = jobPosition == null ? null : jobPosition.trim();
+    }
+
+    public String getPositionGroup() {
+        return positionGroup;
+    }
+
+    public void setPositionGroup(String positionGroup) {
+        this.positionGroup = positionGroup == null ? null : positionGroup.trim();
+    }
+
+    public String getContractType() {
+        return contractType;
+    }
+
+    public void setContractType(String contractType) {
+        this.contractType = contractType == null ? null : contractType.trim();
+    }
+
+    public String getTeachingSubject() {
+        return teachingSubject;
+    }
+
+    public void setTeachingSubject(String teachingSubject) {
+        this.teachingSubject = teachingSubject == null ? null : teachingSubject.trim();
     }
 
     public Long getDepartmentId() {

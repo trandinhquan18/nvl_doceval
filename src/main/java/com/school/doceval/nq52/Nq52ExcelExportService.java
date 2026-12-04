@@ -263,10 +263,14 @@ public class Nq52ExcelExportService {
             Row rBlank1 = sheet.createRow(rowIdx++);
             rBlank1.setHeightInPoints(6f);
 
+            boolean isContractLabor = result.getUser() != null && result.getUser().isContractLabor();
+
             // Row 5: Title
             Row rTitle = sheet.createRow(rowIdx++);
             Cell cTitle = rTitle.createCell(0);
-            cTitle.setCellValue("BẢNG THỐNG KÊ, TỰ ĐÁNH GIÁ KẾT QUẢ THỰC HIỆN NHIỆM VỤ CỦA CÁ NHÂN VIÊN CHỨC");
+            cTitle.setCellValue(isContractLabor
+                    ? "BẢNG THỐNG KÊ, TỰ ĐÁNH GIÁ KẾT QUẢ THỰC HIỆN NHIỆM VỤ CỦA CÁ NHÂN HỢP ĐỒNG LAO ĐỘNG"
+                    : "BẢNG THỐNG KÊ, TỰ ĐÁNH GIÁ KẾT QUẢ THỰC HIỆN NHIỆM VỤ CỦA CÁ NHÂN VIÊN CHỨC");
             cTitle.setCellStyle(titleStyle);
             sheet.addMergedRegion(new CellRangeAddress(5, 5, 0, 17));
 
@@ -290,8 +294,12 @@ public class Nq52ExcelExportService {
             // Teacher Metadata
             Row rMeta1 = sheet.createRow(rowIdx++);
             Cell cm1 = rMeta1.createCell(0);
-            cm1.setCellValue("Họ và tên viên chức: " + (result.getTeacherNameSnapshot() != null ? result.getTeacherNameSnapshot() : "")
-                    + "    |    Chức danh, chức vụ: " + (result.getPositionTitle() != null ? result.getPositionTitle() : "Giáo viên"));
+            String wrPosition = (result.getUser() != null && result.getUser().getPositionTitle() != null && !result.getUser().getPositionTitle().isBlank())
+                    ? result.getUser().getPositionTitle().trim()
+                    : (result.getPositionTitle() != null ? result.getPositionTitle() : "Giáo viên/ Nhân viên");
+            cm1.setCellValue((isContractLabor ? "Họ và tên hợp đồng lao động: " : "Họ và tên viên chức: ")
+                    + (result.getTeacherNameSnapshot() != null ? result.getTeacherNameSnapshot() : "")
+                    + "    |    Chức danh, chức vụ: " + wrPosition);
             cm1.setCellStyle(metaLabelBold);
             sheet.addMergedRegion(new CellRangeAddress(rowIdx - 1, rowIdx - 1, 0, 17));
 
@@ -1096,7 +1104,7 @@ public class Nq52ExcelExportService {
                     }
 
                     Cell cellNotes = dRow.createCell(8);
-                    cellNotes.setCellValue(item.getBghNotes() != null ? item.getBghNotes() : "");
+                    cellNotes.setCellValue("");
                     cellNotes.setCellStyle(cellLeft);
                 }
             }

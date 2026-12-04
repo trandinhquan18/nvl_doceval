@@ -597,12 +597,11 @@ public class Nq52EvaluationService {
         Long campusId = filterCampusId;
 
         if (!isAdmin) {
-            // Tổ trưởng chỉ xem và duyệt được giáo viên cùng tổ môn và cùng điểm trường/phân hiệu
-            if (reviewer.getDepartment() == null || reviewer.getCampus() == null) {
+            // Tổ trưởng Chuyên môn xem và duyệt được tất cả phiếu của thành viên cùng Tổ chuyên môn
+            if (!isReviewer(reviewer) || reviewer.getDepartment() == null) {
                 return Collections.emptyList();
             }
             deptId = reviewer.getDepartment().getId();
-            campusId = reviewer.getCampus().getId();
         }
 
         return evaluationRepository.findDepartmentEvaluationsFiltered(campusId, deptId, filterStatus, filterMonth, filterYear);
@@ -742,7 +741,9 @@ public class Nq52EvaluationService {
     public boolean isReviewer(User user) {
         if (user == null) return false;
         if (isAdmin(user)) return true;
-        return hasRole(user, "DEPT_LEADER") || hasPermission(user, PERM_NQ52_REVIEW);
+        return hasRole(user, "DEPT_LEADER")
+                || hasPermission(user, PERM_NQ52_REVIEW)
+                || user.isDepartmentHeadByPositionGroup();
     }
 
     public boolean isAdmin(User user) {
@@ -758,18 +759,14 @@ public class Nq52EvaluationService {
      * Kiểm tra người dùng có phải là Tổ trưởng của đúng Tổ môn VÀ đúng Điểm trường / Phân hiệu của giáo viên không
      */
     public boolean isDeptLeaderOf(User user, Nq52Evaluation eval) {
-        if (user == null || eval == null || user.getDepartment() == null || user.getCampus() == null) return false;
-        boolean isLeader = hasRole(user, "DEPT_LEADER") || hasPermission(user, PERM_NQ52_REVIEW);
+        if (user == null || eval == null || user.getDepartment() == null) return false;
+        boolean isLeader = hasRole(user, "DEPT_LEADER")
+                || hasPermission(user, PERM_NQ52_REVIEW)
+                || user.isDepartmentHeadByPositionGroup();
         if (!isLeader) return false;
 
-        // 1. Phải cùng Tổ bộ môn
-        boolean matchDept = eval.getDepartment() != null && user.getDepartment().getId().equals(eval.getDepartment().getId());
-
-        // 2. Phải cùng Điểm trường / Phân hiệu
-        boolean matchCampus = eval.getUser() != null && eval.getUser().getCampus() != null
-                && user.getCampus().getId().equals(eval.getUser().getCampus().getId());
-
-        return matchDept && matchCampus;
+        // Phải cùng Tổ chuyên môn
+        return eval.getDepartment() != null && user.getDepartment().getId().equals(eval.getDepartment().getId());
     }
 
     private boolean hasRole(User user, String roleCode) {
@@ -1027,9 +1024,12 @@ public class Nq52EvaluationService {
             item.setEvaluationId(eval.getId());
             item.setStatus(eval.getStatus());
             item.setStatusDisplayName(eval.getStatus() != null ? eval.getStatus().getDisplayName() : "Đã nộp");
-            item.setPositionTitle(eval.getPositionTitle() != null && !eval.getPositionTitle().isBlank()
-                    ? eval.getPositionTitle()
-                    : (u != null ? resolveDefaultPositionTitle(u) : "Giáo viên"));
+            String resolvedPos = (u != null && u.getPositionTitle() != null && !u.getPositionTitle().isBlank())
+                    ? u.getPositionTitle().trim()
+                    : (eval.getPositionTitle() != null && !eval.getPositionTitle().isBlank()
+                            ? eval.getPositionTitle()
+                            : (u != null ? resolveDefaultPositionTitle(u) : "Giáo viên/ Nhân viên"));
+            item.setPositionTitle(resolvedPos);
 
             item.setSelfClassification(eval.getSelfClassification());
             item.setReviewerClassification(eval.getReviewerClassification());

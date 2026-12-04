@@ -30,6 +30,18 @@ public class User {
     @Column(name = "position_title", length = 200)
     private String positionTitle;
 
+    @Column(name = "job_position", length = 200)
+    private String jobPosition;
+
+    @Column(name = "position_group", length = 200)
+    private String positionGroup;
+
+    @Column(name = "contract_type", length = 200)
+    private String contractType;
+
+    @Column(name = "teaching_subject", length = 200)
+    private String teachingSubject;
+
     @Column(name = "moet_id", length = 50)
     private String moetId;
 
@@ -119,6 +131,18 @@ public class User {
     public String getPositionTitle() { return positionTitle; }
     public void setPositionTitle(String positionTitle) { this.positionTitle = positionTitle; }
 
+    public String getJobPosition() { return jobPosition; }
+    public void setJobPosition(String jobPosition) { this.jobPosition = jobPosition; }
+
+    public String getPositionGroup() { return positionGroup; }
+    public void setPositionGroup(String positionGroup) { this.positionGroup = positionGroup; }
+
+    public String getContractType() { return contractType; }
+    public void setContractType(String contractType) { this.contractType = contractType; }
+
+    public String getTeachingSubject() { return teachingSubject; }
+    public void setTeachingSubject(String teachingSubject) { this.teachingSubject = teachingSubject; }
+
     public String getMoetId() { return moetId; }
     public void setMoetId(String moetId) { this.moetId = moetId; }
 
@@ -184,5 +208,29 @@ public class User {
      */
     public boolean isTemporarilyLocked() {
         return lockedUntil != null && Instant.now().isBefore(lockedUntil);
+    }
+
+    /**
+     * Xác định người dùng thuộc diện Hợp đồng lao động hay Viên chức dựa trên contractType
+     */
+    public boolean isContractLabor() {
+        if (contractType == null || contractType.isBlank()) {
+            return false;
+        }
+        String lower = contractType.trim().toLowerCase(java.util.Locale.ROOT);
+        if (lower.contains("viên chức")) {
+            return false;
+        }
+        return lower.contains("hợp đồng");
+    }
+
+    /**
+     * Kiểm tra người dùng có thông tin Nhóm chức vụ là Tổ trưởng (VD: "Tổ trưởng Chuyên môn") không
+     */
+    public boolean isDepartmentHeadByPositionGroup() {
+        if (positionGroup == null || positionGroup.isBlank()) {
+            return false;
+        }
+        return positionGroup.trim().toLowerCase(java.util.Locale.ROOT).contains("tổ trưởng");
     }
 }
