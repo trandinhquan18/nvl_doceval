@@ -1,0 +1,19 @@
+# Cấu hình dành riêng cho môi trường vận hành (PRODUCTION)
+# Kích hoạt qua SPRING_PROFILES_ACTIVE=prod (mặc định trong docker-compose.prod.yml)
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres:5432/nq52_db}
+    username: ${DB_USERNAME:nq52_user}
+    password: ${DB_PASSWORD:?DB_PASSWORD is required in production}
+
+  thymeleaf:
+    cache: true
+
+app:
+  base-url: ${APP_BASE_URL:?APP_BASE_URL is required in production}
+  mail:
+    dev-mode: ${MAIL_DEV_MODE:false}
+
+logging:
+  level:
+    com.school.doceval: ${LOG_LEVEL_APP:INFO}

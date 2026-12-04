@@ -12,6 +12,8 @@ server:
 spring:
   application:
     name: nvl-doceval
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
   config:
     import: optional:file:.env[.properties]
 

@@ -1,0 +1,19 @@
+# Cấu hình dành riêng cho môi trường lập trình (DEV)
+# Mặc định được kích hoạt khi chạy local (SPRING_PROFILES_ACTIVE=dev)
+spring:
+  datasource:
+    url: ${DEV_DB_URL:jdbc:postgresql://localhost:5432/nq52_dev_db}
+    username: ${DEV_DB_USERNAME:nq52_user}
+    password: ${DEV_DB_PASSWORD:StrongPassword!123}
+
+  thymeleaf:
+    cache: false
+
+app:
+  base-url: ${APP_BASE_URL:http://localhost:8080}
+  mail:
+    dev-mode: ${MAIL_DEV_MODE:true}
+
+logging:
+  level:
+    com.school.doceval: ${LOG_LEVEL_APP:DEBUG}
