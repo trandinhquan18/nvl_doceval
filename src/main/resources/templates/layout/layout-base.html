@@ -9,8 +9,8 @@
     <meta name="_csrf_header" th:content="${_csrf?.headerName}">
     <title th:text="${pageTitle} + ' — NVL DocEval — NQ52'">NVL DocEval — Hệ thống Đánh giá Viên chức</title>
     <link rel="icon" type="image/x-icon" th:href="@{/img/nvl_logo.png}" style="width: 100px; height: 100px;">
-    <link rel="stylesheet" th:href="@{/css/style.css(v='3.1')}">
-    <link rel="stylesheet" th:href="@{/css/dashboard-pro.css(v='3.1')}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v='3.2')}">
+    <link rel="stylesheet" th:href="@{/css/dashboard-pro.css(v='3.2')}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
 </head>
 
@@ -84,7 +84,7 @@
                         <span>Duyệt phiếu cấp Tổ</span>
                     </a>
                     <a th:href="@{/nq52/summary}" class="sidebar-link"
-                        sec:authorize="hasAnyRole('ADMIN', 'BGH')"
+                        sec:authorize="hasAuthority('NQ52_SUMMARY')"
                         th:classappend="${pageTitle != null and pageTitle.contains('Tổng hợp') ? 'active' : ''}">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>

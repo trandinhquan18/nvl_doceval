@@ -497,8 +497,8 @@ public class Nq52EvaluationController {
                                     @RequestParam(name = "departmentId", required = false) Long departmentId,
                                     Model model) {
         User user = getUser(currentUser);
-        if (!evaluationService.isAdmin(user)) {
-            throw new AccessDeniedException("Chỉ Ban Giám Hiệu mới có quyền truy cập trang tổng hợp xếp loại NQ52.");
+        if (!evaluationService.canViewSummary(user)) {
+            throw new AccessDeniedException("Bạn không có quyền truy cập trang tổng hợp xếp loại NQ52.");
         }
 
         int targetMonth = (month != null && month >= 1 && month <= 12) ? month : LocalDate.now().getMonthValue();
@@ -529,8 +529,8 @@ public class Nq52EvaluationController {
                                                      @RequestParam(name = "campusId", required = false) Long campusId,
                                                      @RequestParam(name = "departmentId", required = false) Long departmentId) {
         User user = getUser(currentUser);
-        if (!evaluationService.isAdmin(user)) {
-            throw new AccessDeniedException("Chỉ Ban Giám Hiệu mới có quyền xuất file tổng hợp xếp loại NQ52.");
+        if (!evaluationService.canViewSummary(user)) {
+            throw new AccessDeniedException("Bạn không có quyền xuất file tổng hợp xếp loại NQ52.");
         }
 
         int targetMonth = (month != null && month >= 1 && month <= 12) ? month : LocalDate.now().getMonthValue();
@@ -568,8 +568,8 @@ public class Nq52EvaluationController {
                                @RequestParam(name = "departmentId", required = false) Long departmentId,
                                Model model) {
         User user = getUser(currentUser);
-        if (!evaluationService.isAdmin(user)) {
-            throw new AccessDeniedException("Chỉ Ban Giám Hiệu mới có quyền in bảng tổng hợp xếp loại NQ52.");
+        if (!evaluationService.canViewSummary(user)) {
+            throw new AccessDeniedException("Bạn không có quyền in bảng tổng hợp xếp loại NQ52.");
         }
 
         int targetMonth = (month != null && month >= 1 && month <= 12) ? month : LocalDate.now().getMonthValue();

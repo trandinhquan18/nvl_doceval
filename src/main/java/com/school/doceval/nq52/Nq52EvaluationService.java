@@ -750,6 +750,10 @@ public class Nq52EvaluationService {
                 || (hasRole(user, "ADMIN") && !hasRole(user, "TEACHER") && !hasRole(user, "DEPT_LEADER"));
     }
 
+    public boolean canViewSummary(User user) {
+        return hasPermission(user, com.school.doceval.role.Permission.NQ52_SUMMARY);
+    }
+
     /**
      * Kiểm tra người dùng có phải là Tổ trưởng của đúng Tổ môn VÀ đúng Điểm trường / Phân hiệu của giáo viên không
      */

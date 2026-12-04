@@ -407,7 +407,7 @@
             </div>
         </div>
         <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-            <a sec:authorize="hasRole('ADMIN')" th:href="@{/nq52/summary}" class="btn btn-sm" style="font-weight: 600; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background-color: #059669; color: #fff; border: 1px solid #047857; border-radius: 8px; text-decoration: none;">
+            <a sec:authorize="hasAuthority('NQ52_SUMMARY')" th:href="@{/nq52/summary}" class="btn btn-primary btn-sm" style="font-weight: 600; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 8px; text-decoration: none;">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
                     <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
