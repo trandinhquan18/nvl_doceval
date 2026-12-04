@@ -209,7 +209,7 @@ public class Nq52WorkResultController {
                 "Vào bảng tự đánh giá kết quả (Mẫu 01TKNV) Tháng " + wr.getEvaluationMonth() + "/" + wr.getEvaluationYear()
                         + " — " + wr.getTeacherNameSnapshot(), request);
 
-        boolean isOwner = wr.getUser().getId().equals(user.getId());
+        boolean isOwner = wr.getUser() != null && wr.getUser().getId().equals(user.getId());
         boolean isAdmin = workResultService.isAdmin(user);
         boolean isDeptLeader = workResultService.isDeptLeaderOf(user, wr);
 

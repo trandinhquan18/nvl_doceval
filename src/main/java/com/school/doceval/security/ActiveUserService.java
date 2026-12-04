@@ -146,7 +146,7 @@ public class ActiveUserService {
         if (uri.contains("/nq52/digital-signature")) return "Tài khoản chữ ký số";
         if (uri.contains("/admin/users/new")) return "Thêm giáo viên mới";
         if (uri.contains("/admin/users/")) return "Chi tiết giáo viên";
-        if (uri.contains("/admin/users")) return "Quản lý giáo viên";
+        if (uri.contains("/admin/users")) return "Danh sách Giáo viên/Nhân viên";
         if (uri.contains("/nq52/summary")) return "Tổng hợp xếp loại NQ52";
         if (uri.contains("/admin/roles")) return "Vai trò & Quyền";
         if (uri.contains("/admin/audit")) return "Nhật ký hệ thống";

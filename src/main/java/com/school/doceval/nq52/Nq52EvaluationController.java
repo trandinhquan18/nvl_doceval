@@ -119,7 +119,7 @@ public class Nq52EvaluationController {
                 "Vào phiếu đánh giá (Mẫu 03) Tháng " + eval.getEvaluationMonth() + "/" + eval.getEvaluationYear()
                         + " — " + eval.getTeacherNameSnapshot(), request);
 
-        boolean isOwner = eval.getUser().getId().equals(user.getId());
+        boolean isOwner = eval.getUser() != null && eval.getUser().getId().equals(user.getId());
         boolean isAdmin = evaluationService.isAdmin(user);
         boolean isDeptLeader = evaluationService.isDeptLeaderOf(user, eval);
 

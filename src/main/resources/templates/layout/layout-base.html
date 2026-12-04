@@ -9,8 +9,8 @@
     <meta name="_csrf_header" th:content="${_csrf?.headerName}">
     <title th:text="${pageTitle} + ' — NVL DocEval — NQ52'">NVL DocEval — Hệ thống Đánh giá Viên chức</title>
     <link rel="icon" type="image/x-icon" th:href="@{/img/nvl_logo.png}" style="width: 100px; height: 100px;">
-    <link rel="stylesheet" th:href="@{/css/style.css(v='3.2')}">
-    <link rel="stylesheet" th:href="@{/css/dashboard-pro.css(v='3.2')}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v='3.3')}">
+    <link rel="stylesheet" th:href="@{/css/dashboard-pro.css(v='3.3')}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap">
 </head>
 
@@ -29,7 +29,7 @@
                 </div>
                 <div class="sidebar-title">
                     <h1>THCS Nguyễn Văn Linh</h1>
-                    <span>Đánh giá NQ52 (NVL DocEval)</span>
+                    <span>Đánh giá, xếp loại Viên chức &amp; Người lao động</span>
                 </div>
                 <button type="button" class="sidebar-close-btn" id="sidebarCloseBtn" aria-label="Đóng thanh điều hướng">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -118,7 +118,7 @@
                             <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
                         </svg>
-                        <span>Quản lý giáo viên/ nhân viên</span>
+                        <span>Danh sách Giáo viên/Nhân viên</span>
                     </a>
                     <a th:href="@{/admin/accounts}" class="sidebar-link"
                         sec:authorize="hasRole('ADMIN')"

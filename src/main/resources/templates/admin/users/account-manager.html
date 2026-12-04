@@ -269,7 +269,6 @@
                 <th>Tên đăng nhập</th>
                 <th>Tên hiển thị đăng nhập</th>
                 <th>Nhóm quyền</th>
-                <th>Mã định danh Bộ GD&amp;ĐT</th>
                 <th>Phân hiệu</th>
                 <th>Loại tài khoản</th>
                 <th>Trạng thái</th>
@@ -280,7 +279,7 @@
             </thead>
             <tbody>
             <tr th:if="${accountsPage.empty}">
-                <td colspan="13" style="text-align: center; padding: 36px; color: var(--text-muted);">
+                <td colspan="12" style="text-align: center; padding: 36px; color: var(--text-muted);">
                     Không có tài khoản nào phù hợp.
                 </td>
             </tr>
@@ -336,8 +335,6 @@
                         <span>Nhóm quyền: <strong th:text="${r.name}">Giáo viên</strong></span>
                     </div>
                 </td>
-
-                <td th:text="${u.moetId != null ? u.moetId : '-'}">-</td>
 
                 <td>
                     <span th:text="${u.campus != null ? u.campus.name + ' Trường THCS Nguyễn Văn Linh' : 'Trường THCS Nguyễn Văn Linh'}">Phân hiệu 2 Trường THCS Nguyễn Văn Linh</span>

@@ -104,7 +104,8 @@ public class AdminUserController {
                         userForm.getCampusId(),
                         userForm.getRoleIds()
                 );
-                redirectAttributes.addFlashAttribute("successMessage", "Tạo tài khoản thành công!");
+                redirectAttributes.addFlashAttribute("successMessage",
+                        "Tạo tài khoản thành công và đã gửi email thông tin đăng nhập cho người dùng!");
                 return "redirect:/admin/users";
             } catch (FieldValidationException e) {
                 bindingResult.rejectValue(e.getField(), e.getCode(), e.getMessage());
