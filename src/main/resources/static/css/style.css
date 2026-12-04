@@ -640,12 +640,21 @@ html, body {
   line-height: 1.25;
 }
 
-.btn-primary {
+.btn-primary,
+.btn-success,
+.btn-warning,
+.btn-info {
   background-color: var(--primary);
-  color: white;
+  border-color: var(--primary);
+  color: #ffffff;
 }
-.btn-primary:hover {
+.btn-primary:hover,
+.btn-success:hover,
+.btn-warning:hover,
+.btn-info:hover {
   background-color: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: #ffffff;
 }
 
 .btn-secondary {
@@ -656,32 +665,27 @@ html, body {
   background-color: #cbd5e1;
 }
 
-.btn-success {
-  background-color: var(--success);
-  color: white;
-}
-.btn-success:hover {
-  background-color: #059669;
-}
-
 .btn-danger {
-  background-color: var(--danger);
-  color: white;
+  background-color: #ffffff;
+  border-color: #fecaca;
+  color: #b91c1c;
 }
 .btn-danger:hover {
-  background-color: #dc2626;
+  background-color: #fef2f2;
+  border-color: #f87171;
+  color: #991b1b;
 }
 
 .btn-warning-fav {
-  background-color: #fef3c7;
-  border-color: #f59e0b;
-  color: #b45309;
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
   font-weight: 600;
 }
 .btn-warning-fav:hover {
-  background-color: #fde68a;
-  border-color: #d97706;
-  color: #92400e;
+  background-color: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: #ffffff;
 }
 
 .btn-outline {
@@ -2191,24 +2195,25 @@ html, body {
 
 /* ================= AI REVIEW MODAL & SPARKLE STYLES ================= */
 .btn-ai-sparkle {
-  background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #d946ef 100%);
+  background: var(--primary);
   color: #ffffff !important;
-  border: none;
+  border: 1px solid var(--primary);
   font-weight: 600;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
   border-radius: 9999px;
-  box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 2px 6px rgba(234, 140, 74, 0.28);
   transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
 }
 
 .btn-ai-sparkle:hover {
-  transform: translateY(-1.5px) scale(1.02);
-  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.5);
-  filter: brightness(1.08);
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(234, 140, 74, 0.35);
 }
 
 .btn-ai-sparkle:active {
