@@ -168,6 +168,74 @@
                                         th:if="${#fields.hasErrors('email')}" th:text="${#fields.errors('email')[0]}">
                                     </p>
                                 </div>
+
+                                <div class="tc-form-grid-2" style="margin-top: 14px;">
+                                    <div class="form-group tc-field">
+                                        <label class="form-label" for="dateOfBirth">
+                                            <span>Ngày sinh</span>
+                                        </label>
+                                        <div class="tc-input-wrapper">
+                                            <input type="date" id="dateOfBirth" th:field="*{dateOfBirth}"
+                                                class="form-control tc-input" autocomplete="bday">
+                                        </div>
+                                    </div>
+                                    <div class="form-group tc-field">
+                                        <label class="form-label" for="positionTitle">
+                                            <span>Chức vụ / Chức danh</span>
+                                        </label>
+                                        <div class="tc-input-wrapper">
+                                            <input type="text" id="positionTitle" th:field="*{positionTitle}"
+                                                class="form-control tc-input" maxlength="200"
+                                                placeholder="Ví dụ: Giáo viên, Nhân viên...">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tc-form-grid-2" style="margin-top: 14px;">
+                                    <div class="form-group tc-field">
+                                        <label class="form-label" for="jobPosition">
+                                            <span>Vị trí việc làm</span>
+                                        </label>
+                                        <div class="tc-input-wrapper">
+                                            <input type="text" id="jobPosition" th:field="*{jobPosition}"
+                                                class="form-control tc-input" maxlength="200"
+                                                placeholder="Ví dụ: Giáo viên THCS hạng III">
+                                        </div>
+                                    </div>
+                                    <div class="form-group tc-field">
+                                        <label class="form-label" for="positionGroup">
+                                            <span>Nhóm chức vụ</span>
+                                        </label>
+                                        <div class="tc-input-wrapper">
+                                            <input type="text" id="positionGroup" th:field="*{positionGroup}"
+                                                class="form-control tc-input" maxlength="200"
+                                                placeholder="Ví dụ: Viên chức giảng dạy">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tc-form-grid-2" style="margin-top: 14px;">
+                                    <div class="form-group tc-field">
+                                        <label class="form-label" for="contractType">
+                                            <span>Hình thức hợp đồng</span>
+                                        </label>
+                                        <div class="tc-input-wrapper">
+                                            <input type="text" id="contractType" th:field="*{contractType}"
+                                                class="form-control tc-input" maxlength="200"
+                                                placeholder="Ví dụ: Viên chức / Hợp đồng lao động">
+                                        </div>
+                                    </div>
+                                    <div class="form-group tc-field">
+                                        <label class="form-label" for="teachingSubject">
+                                            <span>Môn dạy</span>
+                                        </label>
+                                        <div class="tc-input-wrapper">
+                                            <input type="text" id="teachingSubject" th:field="*{teachingSubject}"
+                                                class="form-control tc-input" maxlength="200"
+                                                placeholder="Ví dụ: Toán - Tin, Ngữ văn...">
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- ================= SECTION 2: BẢO MẬT & MẬT KHẨU ================= -->

@@ -100,6 +100,12 @@ public class AdminUserController {
                         userForm.getGivenName(),
                         userForm.getEmail(),
                         userForm.getPassword(),
+                        userForm.getDateOfBirth(),
+                        userForm.getPositionTitle(),
+                        userForm.getJobPosition(),
+                        userForm.getPositionGroup(),
+                        userForm.getContractType(),
+                        userForm.getTeachingSubject(),
                         userForm.getDepartmentId(),
                         userForm.getCampusId(),
                         userForm.getRoleIds()

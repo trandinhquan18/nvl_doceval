@@ -94,6 +94,8 @@ public class UserService {
 
     @Transactional
     public User createUser(String lastName, String givenName, String email, String password,
+                           java.time.LocalDate dateOfBirth, String positionTitle,
+                           String jobPosition, String positionGroup, String contractType, String teachingSubject,
                            Long departmentId, Long campusId, List<Long> roleIds) {
         String normalizedEmail = email.trim().toLowerCase();
         if (userRepository.existsByEmail(normalizedEmail)) {
@@ -110,12 +112,23 @@ public class UserService {
         user.setGivenName(givenName.trim());
         user.setEmail(normalizedEmail);
         user.setPasswordHash(passwordEncoder.encode(password));
+        user.setDateOfBirth(dateOfBirth);
+        user.setPositionTitle(trimToNull(positionTitle));
+        user.setJobPosition(trimToNull(jobPosition));
+        user.setPositionGroup(trimToNull(positionGroup));
+        user.setContractType(trimToNull(contractType));
+        user.setTeachingSubject(trimToNull(teachingSubject));
         user.setDepartment(department);
         user.setCampus(campus);
         user.setStatus(UserStatus.ACTIVE); // Tạo trực tiếp bởi BGH thì ACTIVE luôn
 
         if (roleIds != null && !roleIds.isEmpty()) {
-            user.setRoles(new HashSet<>(roleRepository.findAllById(roleIds)));
+            Set<Role> selectedRoles = new HashSet<>(roleRepository.findAllById(roleIds));
+            boolean assignsAdmin = selectedRoles.stream().anyMatch(r -> "ADMIN".equalsIgnoreCase(r.getCode()));
+            if (assignsAdmin && !currentUserHasAdminRole()) {
+                throw new BusinessException("Chỉ tài khoản có vai trò ADMIN mới được phép gán quyền ADMIN.");
+            }
+            user.setRoles(selectedRoles);
         } else {
             Role teacherRole = roleRepository.findByCode("TEACHER")
                 .orElseThrow(() -> new BusinessException("Vai trò TEACHER không tồn tại."));
@@ -149,6 +162,9 @@ public class UserService {
             // Kiểm tra không gỡ bỏ ADMIN cuối cùng
             boolean wasAdmin = user.getRoles().stream().anyMatch(r -> "ADMIN".equals(r.getCode()));
             boolean willBeAdmin = roles.stream().anyMatch(r -> "ADMIN".equals(r.getCode()));
+            if ((wasAdmin || willBeAdmin) && !currentUserHasAdminRole()) {
+                throw new BusinessException("Chỉ tài khoản có vai trò ADMIN mới được phép chỉnh sửa hoặc gán quyền ADMIN.");
+            }
             if (wasAdmin && !willBeAdmin && userRepository.countAdmins() <= 1) {
                 throw new BusinessException("Không thể gỡ vai trò ADMIN của tài khoản Ban Giám Hiệu cuối cùng.");
             }
@@ -323,7 +339,9 @@ public class UserService {
 
     @Transactional
     public void updateProfile(Long userId, String fullName, java.time.LocalDate dateOfBirth,
-                              String positionTitle, Long departmentId, Long campusId) {
+                              String positionTitle, String jobPosition, String positionGroup,
+                              String contractType, String teachingSubject,
+                              Long departmentId, Long campusId) {
         User user = getById(userId);
         Department department = departmentRepository.findById(departmentId)
             .orElseThrow(() -> new BusinessException("Bộ môn không tồn tại."));
@@ -341,11 +359,28 @@ public class UserService {
         }
         user.setDateOfBirth(dateOfBirth);
         user.setPositionTitle(positionTitle == null || positionTitle.isBlank() ? null : positionTitle.trim());
+        user.setJobPosition(jobPosition == null || jobPosition.isBlank() ? null : jobPosition.trim());
+        user.setPositionGroup(positionGroup == null || positionGroup.isBlank() ? null : positionGroup.trim());
+        user.setContractType(contractType == null || contractType.isBlank() ? null : contractType.trim());
+        user.setTeachingSubject(teachingSubject == null || teachingSubject.isBlank() ? null : teachingSubject.trim());
         user.setDepartment(department);
         user.setCampus(campus);
         user.setUpdatedAt(Instant.now());
         userRepository.save(user);
 
         auditService.log("USER_UPDATE_PROFILE", "USER", user.getId(), "Cập nhật hồ sơ cá nhân");
+    }
+
+    private boolean currentUserHasAdminRole() {
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || auth.getAuthorities() == null) {
+            return false;
+        }
+        return auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
+    }
+
+    private String trimToNull(String value) {
+        return (value == null || value.isBlank()) ? null : value.trim();
     }
 }

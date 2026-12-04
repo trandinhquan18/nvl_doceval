@@ -85,6 +85,10 @@ public class AdminAccountService {
                                   String fullName,
                                   LocalDate dateOfBirth,
                                   String positionTitle,
+                                  String jobPosition,
+                                  String positionGroup,
+                                  String contractType,
+                                  String teachingSubject,
                                   String moetId,
                                   Long departmentId,
                                   Long campusId,
@@ -101,6 +105,10 @@ public class AdminAccountService {
 
         user.setDateOfBirth(dateOfBirth);
         user.setPositionTitle(trimToNull(positionTitle));
+        user.setJobPosition(trimToNull(jobPosition));
+        user.setPositionGroup(trimToNull(positionGroup));
+        user.setContractType(trimToNull(contractType));
+        user.setTeachingSubject(trimToNull(teachingSubject));
         user.setMoetId(trimToNull(moetId));
 
         if (departmentId != null) {
@@ -188,7 +196,11 @@ public class AdminAccountService {
                 "Ngày sinh",
                 "Chức vụ/ Chức danh",
                 "Tổ Chuyên Môn",
-                "Điểm trường/Phân hiệu"
+                "Điểm trường/Phân hiệu",
+                "Vị trí việc làm",
+                "Nhóm chức vụ",
+                "Hình thức hợp đồng",
+                "Môn dạy"
             };
 
             Row headerRow = sheet.createRow(0);
@@ -205,6 +217,10 @@ public class AdminAccountService {
             sampleRow.createCell(3).setCellValue("Giáo viên");
             sampleRow.createCell(4).setCellValue("Tổ Toán-Tin");
             sampleRow.createCell(5).setCellValue("Phân hiệu 2");
+            sampleRow.createCell(6).setCellValue("Giáo viên THCS hạng III");
+            sampleRow.createCell(7).setCellValue("Viên chức giảng dạy");
+            sampleRow.createCell(8).setCellValue("Hợp đồng làm việc không xác định thời hạn");
+            sampleRow.createCell(9).setCellValue("Toán - Tin");
 
             for (int i = 0; i < headers.length; i++) {
                 sheet.autoSizeColumn(i);
@@ -260,6 +276,10 @@ public class AdminAccountService {
                 String positionTitle = getCellText(row.getCell(3), formatter);
                 String deptName = getCellText(row.getCell(4), formatter);
                 String campusName = getCellText(row.getCell(5), formatter);
+                String jobPosition = getCellText(row.getCell(6), formatter);
+                String positionGroup = getCellText(row.getCell(7), formatter);
+                String contractType = getCellText(row.getCell(8), formatter);
+                String teachingSubject = getCellText(row.getCell(9), formatter);
 
                 if (fullName == null || fullName.isBlank()) {
                     result.incrementSkipped();
@@ -302,6 +322,10 @@ public class AdminAccountService {
                 user.setEmail(email);
                 user.setDateOfBirth(dob);
                 user.setPositionTitle(trimToNull(positionTitle));
+                user.setJobPosition(trimToNull(jobPosition));
+                user.setPositionGroup(trimToNull(positionGroup));
+                user.setContractType(trimToNull(contractType));
+                user.setTeachingSubject(trimToNull(teachingSubject));
                 user.setDepartment(matchedDept);
                 user.setCampus(matchedCampus);
                 user.setPasswordHash(passwordEncoder.encode(defaultPassword));

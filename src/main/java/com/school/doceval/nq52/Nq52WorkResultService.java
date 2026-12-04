@@ -77,12 +77,11 @@ public class Nq52WorkResultService {
         Long campusId = filterCampusId;
 
         if (!isAdmin) {
-            // Tổ trưởng chỉ xem và duyệt được giáo viên cùng tổ môn và cùng điểm trường/phân hiệu
-            if (reviewer.getDepartment() == null || reviewer.getCampus() == null) {
+            // Tổ trưởng Chuyên môn xem và duyệt được tất cả bảng kết quả của thành viên cùng Tổ chuyên môn
+            if (!isReviewer(reviewer) || reviewer.getDepartment() == null) {
                 return Collections.emptyList();
             }
             deptId = reviewer.getDepartment().getId();
-            campusId = reviewer.getCampus().getId();
         }
 
         List<Nq52WorkResult> list = workResultRepository.findDepartmentWorkResultsFiltered(campusId, deptId, filterStatus, filterMonth, filterYear);
@@ -523,15 +522,13 @@ public class Nq52WorkResultService {
     private static final String PERM_NQ52_REVIEW = "NQ52_REVIEW";
 
     public boolean isDeptLeaderOf(User user, Nq52WorkResult wr) {
-        if (user == null || wr == null || user.getDepartment() == null || user.getCampus() == null) return false;
-        boolean isLeader = hasRole(user, "DEPT_LEADER") || hasPermission(user, PERM_NQ52_REVIEW);
+        if (user == null || wr == null || user.getDepartment() == null) return false;
+        boolean isLeader = hasRole(user, "DEPT_LEADER")
+                || hasPermission(user, PERM_NQ52_REVIEW)
+                || user.isDepartmentHeadByPositionGroup();
         if (!isLeader) return false;
 
-        boolean matchDept = wr.getDepartment() != null && user.getDepartment().getId().equals(wr.getDepartment().getId());
-        boolean matchCampus = wr.getUser() != null && wr.getUser().getCampus() != null
-                && user.getCampus().getId().equals(wr.getUser().getCampus().getId());
-
-        return matchDept && matchCampus;
+        return wr.getDepartment() != null && user.getDepartment().getId().equals(wr.getDepartment().getId());
     }
 
     public boolean isAdmin(User user) {
@@ -542,7 +539,9 @@ public class Nq52WorkResultService {
     public boolean isReviewer(User user) {
         if (user == null) return false;
         if (isAdmin(user)) return true;
-        return hasRole(user, "DEPT_LEADER") || hasPermission(user, PERM_NQ52_REVIEW);
+        return hasRole(user, "DEPT_LEADER")
+                || hasPermission(user, PERM_NQ52_REVIEW)
+                || user.isDepartmentHeadByPositionGroup();
     }
 
     private boolean hasRole(User user, String roleCode) {

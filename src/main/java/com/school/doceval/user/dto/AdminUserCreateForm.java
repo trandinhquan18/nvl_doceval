@@ -7,6 +7,9 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import org.springframework.format.annotation.DateTimeFormat;
+
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,6 +45,24 @@ public class AdminUserCreateForm {
 
     @NotNull
     private Long campusId;
+
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate dateOfBirth;
+
+    @Size(max = 200, groups = FormatGroup.class)
+    private String positionTitle;
+
+    @Size(max = 200, groups = FormatGroup.class)
+    private String jobPosition;
+
+    @Size(max = 200, groups = FormatGroup.class)
+    private String positionGroup;
+
+    @Size(max = 200, groups = FormatGroup.class)
+    private String contractType;
+
+    @Size(max = 200, groups = FormatGroup.class)
+    private String teachingSubject;
 
     private List<Long> roleIds = new ArrayList<>();
 
@@ -91,6 +112,54 @@ public class AdminUserCreateForm {
 
     public void setCampusId(Long campusId) {
         this.campusId = campusId;
+    }
+
+    public LocalDate getDateOfBirth() {
+        return dateOfBirth;
+    }
+
+    public void setDateOfBirth(LocalDate dateOfBirth) {
+        this.dateOfBirth = dateOfBirth;
+    }
+
+    public String getPositionTitle() {
+        return positionTitle;
+    }
+
+    public void setPositionTitle(String positionTitle) {
+        this.positionTitle = positionTitle == null ? null : positionTitle.trim();
+    }
+
+    public String getJobPosition() {
+        return jobPosition;
+    }
+
+    public void setJobPosition(String jobPosition) {
+        this.jobPosition = jobPosition == null ? null : jobPosition.trim();
+    }
+
+    public String getPositionGroup() {
+        return positionGroup;
+    }
+
+    public void setPositionGroup(String positionGroup) {
+        this.positionGroup = positionGroup == null ? null : positionGroup.trim();
+    }
+
+    public String getContractType() {
+        return contractType;
+    }
+
+    public void setContractType(String contractType) {
+        this.contractType = contractType == null ? null : contractType.trim();
+    }
+
+    public String getTeachingSubject() {
+        return teachingSubject;
+    }
+
+    public void setTeachingSubject(String teachingSubject) {
+        this.teachingSubject = teachingSubject == null ? null : teachingSubject.trim();
     }
 
     public List<Long> getRoleIds() {

@@ -412,18 +412,18 @@
             gap: 5px;
             font-size: 12px;
             font-weight: 700;
-            background: #eff6ff;
-            color: #1d4ed8;
-            border: 1px solid #93c5fd;
+            background: var(--primary-light, #fff7ed);
+            color: var(--primary-hover, #d97736);
+            border: 1px solid var(--primary-border, #fed7aa);
             padding: 3px 9px;
             border-radius: 6px;
             text-decoration: none;
             transition: all 0.15s ease;
         }
         .btn-back-current-month:hover {
-            background: #2563eb;
+            background: var(--primary, #ea8c4a);
             color: #ffffff;
-            border-color: #2563eb;
+            border-color: var(--primary, #ea8c4a);
             text-decoration: none;
         }
         .month-pills-container {
@@ -461,22 +461,22 @@
             transition: all 0.15s ease;
         }
         .month-pill-btn:hover {
-            background: #eff6ff;
-            color: #2563eb;
-            border-color: #93c5fd;
+            background: var(--primary-light, #fff7ed);
+            color: var(--primary-hover, #d97736);
+            border-color: var(--primary-border, #fed7aa);
             text-decoration: none;
         }
         .month-pill-btn.active {
-            background: #2563eb;
+            background: var(--primary, #ea8c4a);
             color: #ffffff;
-            border-color: #2563eb;
+            border-color: var(--primary, #ea8c4a);
             font-weight: 700;
-            box-shadow: 0 1px 3px rgba(37, 99, 235, 0.3);
+            box-shadow: 0 1px 3px rgba(234, 140, 74, 0.3);
         }
         .month-pill-btn.is-today-month:not(.active) {
-            border-color: #16a34a;
-            color: #15803d;
-            background: #f0fdf4;
+            border-color: var(--primary, #ea8c4a);
+            color: var(--primary-hover, #d97736);
+            background: var(--primary-light, #fff7ed);
             font-weight: 700;
         }
         .today-marker {

@@ -292,6 +292,10 @@
                                      data-fullname=${u.fullName},
                                      data-dob=${u.dateOfBirth != null ? #temporals.format(u.dateOfBirth, 'yyyy-MM-dd') : ''},
                                      data-position=${u.positionTitle != null ? u.positionTitle : ''},
+                                     data-jobpos=${u.jobPosition != null ? u.jobPosition : ''},
+                                     data-posgroup=${u.positionGroup != null ? u.positionGroup : ''},
+                                     data-contract=${u.contractType != null ? u.contractType : ''},
+                                     data-subject=${u.teachingSubject != null ? u.teachingSubject : ''},
                                      data-moetid=${u.moetId != null ? u.moetId : ''},
                                      data-dept=${u.department != null ? u.department.id : ''},
                                      data-campus=${u.campus != null ? u.campus.id : ''},
@@ -386,8 +390,9 @@
             <form th:action="@{/admin/accounts/import}" method="post" enctype="multipart/form-data">
                 <div class="acc-modal-body">
                     <p style="font-size: 13.5px; margin-top: 0;">
-                        File Excel (<code>.xlsx</code>) gồm 6 cột theo thứ tự:
-                        <strong>Họ và Tên | Email | Ngày sinh | Chức vụ/ Chức danh | Tổ Chuyên Môn | Điểm trường/Phân hiệu</strong>.
+                        File Excel (<code>.xlsx</code>) gồm 10 cột theo thứ tự:
+                        <strong>Họ và Tên | Email | Ngày sinh | Chức vụ/ Chức danh | Tổ Chuyên Môn | Điểm trường/Phân hiệu | Vị trí việc làm | Nhóm chức vụ | Hình thức hợp đồng | Môn dạy</strong>
+                        <span style="color: var(--text-muted); font-size: 12.5px;">(4 cột cuối có thể để trống)</span>.
                     </p>
                     <p style="font-size: 13px; color: var(--text-muted);">
                         Hệ thống sẽ tạo tài khoản với tên đăng nhập là <strong>Email</strong>, sinh mật khẩu mặc định an toàn và gửi tự động qua email để người dùng đăng nhập đổi lại.
@@ -436,6 +441,26 @@
                         <div class="form-group">
                             <label class="form-label">Mã định danh Bộ GD&amp;ĐT</label>
                             <input type="text" name="moetId" id="editMoetId" class="form-control" placeholder="VD: 7901234567">
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Vị trí việc làm</label>
+                            <input type="text" name="jobPosition" id="editJobPos" class="form-control" placeholder="VD: Giáo viên THCS hạng III">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nhóm chức vụ</label>
+                            <input type="text" name="positionGroup" id="editPosGroup" class="form-control" placeholder="VD: Viên chức giảng dạy">
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">Hình thức hợp đồng</label>
+                            <input type="text" name="contractType" id="editContract" class="form-control" placeholder="VD: Hợp đồng làm việc không xác định thời hạn">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Môn dạy</label>
+                            <input type="text" name="teachingSubject" id="editSubject" class="form-control" placeholder="VD: Toán - Tin">
                         </div>
                     </div>
                     <div class="form-grid">
@@ -530,6 +555,10 @@
             document.getElementById('editFullName').value = btn.dataset.fullname || '';
             document.getElementById('editDob').value = btn.dataset.dob || '';
             document.getElementById('editPosition').value = btn.dataset.position || '';
+            document.getElementById('editJobPos').value = btn.dataset.jobpos || '';
+            document.getElementById('editPosGroup').value = btn.dataset.posgroup || '';
+            document.getElementById('editContract').value = btn.dataset.contract || '';
+            document.getElementById('editSubject').value = btn.dataset.subject || '';
             document.getElementById('editMoetId').value = btn.dataset.moetid || '';
             document.getElementById('editDept').value = btn.dataset.dept || '';
             document.getElementById('editCampus').value = btn.dataset.campus || '';

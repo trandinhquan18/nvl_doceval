@@ -161,7 +161,7 @@
     </table>
 
     <div class="title-block">
-        <h1>PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC</h1>
+        <h1 th:text="${isContractLabor ? 'PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG HỢP ĐỒNG LAO ĐỘNG' : 'PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC'}">PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC</h1>
         <h2>(Ban hành kèm theo Nghị quyết số 52/NQ-HĐND ngày 09/12/2021 của HĐND)</h2>
         <div style="font-weight: bold; font-size: 13pt; margin-top: 6px;" th:text="'Kỳ đánh giá: Tháng ' + ${eval.evaluationMonth} + ' năm ' + ${eval.evaluationYear}">
             Kỳ đánh giá: Tháng 10 năm 2026
@@ -174,7 +174,7 @@
             1. Họ và tên: <strong th:text="${eval.teacherNameSnapshot}"></strong>
         </div>
         <div class="info-row">
-            2. Chức danh nghề nghiệp / Chức vụ: <span th:text="${eval.positionTitle != null ? eval.positionTitle : 'Giáo viên'}">Giáo viên</span>
+            2. Chức danh nghề nghiệp / Chức vụ: <span th:text="${eval.user != null and eval.user.positionTitle != null and !#strings.isEmpty(eval.user.positionTitle) ? eval.user.positionTitle : (eval.positionTitle != null ? eval.positionTitle : 'Giáo viên/ Nhân viên')}">Giáo viên/ Nhân viên</span>
         </div>
         <div class="info-row">
             3. Đơn vị công tác: Trường THCS Nguyễn Văn Linh — Tổ bộ môn: <strong th:text="${eval.departmentNameSnapshot}">Toán học</strong>
