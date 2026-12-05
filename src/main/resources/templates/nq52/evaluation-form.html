@@ -344,7 +344,7 @@
                     <div class="official-meta"
                         th:text="'Kỳ đánh giá: Tháng ' + ${eval.evaluationMonth} + ' / Năm ' + ${eval.evaluationYear}">
                         Kỳ đánh giá: Tháng 10/2026</div>
-                    <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">(Dành cho viên chức
+                    <div th:if="${!isContractLabor}" style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">(Dành cho viên chức
                         không giữ chức vụ quản lý — Theo Nghị quyết 52)</div>
                 </div>
 
@@ -2150,9 +2150,8 @@
                                         </svg>
                                         <span>Ký số thẩm định cấp Tổ (SmartCA)</span>
                                     </button>
-                                    <button type="button" class="btn btn-outline"
-                                        style="border-color: #86efac; color: #15803d;" onclick="submitReview()">
-                                        Lưu điểm Tổ trưởng
+                                    <button type="button" class="btn btn-primary" onclick="submitReview()">
+                                        Nộp phiếu cho Ban Giám Hiệu
                                     </button>
                                 </th:block>
 

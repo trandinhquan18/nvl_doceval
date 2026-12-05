@@ -213,7 +213,8 @@
                         <div>
                             <div class="wr-meta-label"
                                 th:text="${isContractLabor ? 'Họ và tên hợp đồng lao động' : 'Họ và tên viên chức'}">Họ và tên viên chức</div>
-                            <div class="wr-meta-value" th:text="${wr.teacherNameSnapshot}"></div>
+                            <div class="wr-meta-value"
+                                th:text="${wr.user != null ? wr.user.fullName : wr.teacherNameSnapshot}"></div>
                         </div>
                         <div>
                             <div class="wr-meta-label">Chức vụ, chức danh</div>
@@ -223,12 +224,13 @@
                         </div>
                         <div>
                             <div class="wr-meta-label">Tổ chuyên môn</div>
-                            <div class="wr-meta-value" th:text="${wr.departmentNameSnapshot}">Toán học</div>
+                            <div class="wr-meta-value"
+                                th:text="${wr.user != null and wr.user.department != null ? wr.user.department.name : wr.departmentNameSnapshot}">Tổ chuyên môn</div>
                         </div>
                         <div>
                             <div class="wr-meta-label">Điểm trường / Phân hiệu</div>
                             <div class="wr-meta-value" style="color: #1e40af;"
-                                th:text="${wr.campusNameSnapshot != null ? wr.campusNameSnapshot : 'Điểm trường chính'}">
+                                th:text="${wr.user != null and wr.user.campus != null ? wr.user.campus.name : (wr.campusNameSnapshot != null ? wr.campusNameSnapshot : 'Điểm trường chính')}">
                                 Điểm trường chính</div>
                         </div>
                         <div>
