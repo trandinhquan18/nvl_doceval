@@ -148,6 +148,10 @@ public class Nq52WorkResultService {
                 log.info("Đã làm mới mẫu tự đánh giá kết quả Tháng {}/{} cho giáo viên {}", month, year, user.getEmail());
                 return workResultRepository.save(wr);
             }
+            if (wr.getStatus() == Nq52Status.DRAFT) {
+                syncWorkResultSnapshotFromUser(wr, user);
+                return workResultRepository.save(wr);
+            }
             return wr;
         }
 
@@ -157,14 +161,10 @@ public class Nq52WorkResultService {
         wr.setEvaluationMonth(month);
         wr.setEvaluationYear(year);
         wr.setStatus(Nq52Status.DRAFT);
-        wr.setTeacherNameSnapshot(user.getFullName());
-        wr.setPositionTitle(user.getPositionTitle() != null && !user.getPositionTitle().isBlank()
-                ? user.getPositionTitle().trim()
-                : "Giáo viên");
-        wr.setWorkUnit("Trường THCS Nguyễn Văn Linh");
-        wr.setDepartmentNameSnapshot(user.getDepartment() != null ? user.getDepartment().getName() : "Toán học");
-        wr.setCampusNameSnapshot(user.getCampus() != null ? user.getCampus().getName() : "Điểm trường chính");
-        wr.setEvaluationDateStr("Cẩm Lệ, ngày 30 tháng " + month + " năm " + year);
+        syncWorkResultSnapshotFromUser(wr, user);
+        java.time.LocalDate todayVn = java.time.LocalDate.now(java.time.ZoneId.of("Asia/Ho_Chi_Minh"));
+        wr.setEvaluationDateStr("Cẩm Lệ, ngày " + String.format("%02d", todayVn.getDayOfMonth())
+                + " tháng " + String.format("%02d", todayVn.getMonthValue()) + " năm " + todayVn.getYear());
 
         // Tạo sẵn mẫu trắng với 4 nhóm công việc để giáo viên tự nhập
         List<Nq52WorkResultTaskItem> blankTasks = createBlankTasks();
@@ -176,6 +176,24 @@ public class Nq52WorkResultService {
         recalculateSummary(wr, blankTasks);
 
         return workResultRepository.save(wr);
+    }
+
+    private void syncWorkResultSnapshotFromUser(Nq52WorkResult wr, User user) {
+        if (wr == null || user == null) return;
+        wr.setTeacherNameSnapshot(user.getFullName());
+        if (user.getPositionTitle() != null && !user.getPositionTitle().isBlank()) {
+            wr.setPositionTitle(user.getPositionTitle().trim());
+        } else if (wr.getPositionTitle() == null || wr.getPositionTitle().isBlank()) {
+            wr.setPositionTitle("Giáo viên/ Nhân viên");
+        }
+        wr.setWorkUnit("Trường THCS Nguyễn Văn Linh");
+        if (user.getDepartment() != null) {
+            wr.setDepartment(user.getDepartment());
+            wr.setDepartmentNameSnapshot(user.getDepartment().getName());
+        }
+        if (user.getCampus() != null) {
+            wr.setCampusNameSnapshot(user.getCampus().getName());
+        }
     }
 
     public Nq52WorkResult saveWorkResult(Long id, Nq52WorkResultForm form, User currentUser, boolean isSubmit) {

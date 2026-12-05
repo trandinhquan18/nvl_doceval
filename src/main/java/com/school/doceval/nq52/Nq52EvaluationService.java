@@ -1003,7 +1003,10 @@ public class Nq52EvaluationService {
             if (u != null) {
                 item.setUserId(u.getId());
                 item.setFullName(u.getFullName());
-                item.setBirthYear(birthYearByUserId.getOrDefault(u.getId(), ""));
+                String birthYear = (u.getDateOfBirth() != null)
+                        ? String.valueOf(u.getDateOfBirth().getYear())
+                        : birthYearByUserId.getOrDefault(u.getId(), "");
+                item.setBirthYear(birthYear);
                 if (u.getCampus() != null) {
                     item.setCampusId(u.getCampus().getId());
                     item.setCampusName(u.getCampus().getName());

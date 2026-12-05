@@ -250,7 +250,16 @@ public class Nq52DocxExportService {
             XWPFParagraph p = doc.getParagraphs().get(i);
             String text = p.getText();
 
-            if (isContractLabor && text.contains("PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC")) {
+            if (isContractLabor && text.contains("không giữ chức vụ quản lý")) {
+                int pos = doc.getPosOfParagraph(p);
+                if (pos >= 0) {
+                    doc.removeBodyElement(pos);
+                    i--;
+                } else {
+                    replaceParagraphText(p, "", false, false, p.getAlignment());
+                }
+                continue;
+            } else if (isContractLabor && text.contains("PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC")) {
                 replaceParagraphText(p, text.replace("VIÊN CHỨC", "HỢP ĐỒNG LAO ĐỘNG"), true, false, p.getAlignment());
             } else if (isContractLabor && text.contains("TỔNG HỢP KẾT QUẢ THEO DÕI, ĐÁNH GIÁ VIÊN CHỨC")) {
                 replaceParagraphText(p, text.replace("VIÊN CHỨC", "HỢP ĐỒNG LAO ĐỘNG"), true, false, p.getAlignment());
