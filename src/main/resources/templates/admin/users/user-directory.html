@@ -32,10 +32,6 @@
                     <a class="us-tab s-active" th:classappend="${status != null and status.name() == 'ACTIVE'} ? 'on'"
                         th:href="@{/admin/users(status='ACTIVE',search=${search},departmentId=${departmentId},campusId=${campusId})}"><i></i>Hoạt
                         động</a>
-                    <a class="us-tab s-email"
-                        th:classappend="${status != null and status.name() == 'PENDING_EMAIL'} ? 'on'"
-                        th:href="@{/admin/users(status='PENDING_EMAIL',search=${search},departmentId=${departmentId},campusId=${campusId})}"><i></i>Chưa
-                        xác thực email</a>
                     <a class="us-tab s-locked" th:classappend="${status != null and status.name() == 'LOCKED'} ? 'on'"
                         th:href="@{/admin/users(status='LOCKED',search=${search},departmentId=${departmentId},campusId=${campusId})}"><i></i>Đã
                         khoá</a>
