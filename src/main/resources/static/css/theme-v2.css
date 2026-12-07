@@ -1,0 +1,357 @@
+/* ==========================================================================
+   NVL DocEval — Theme V2 (Emerald Slate Architectural Design System)
+   Giữ nguyên 100% logic & DOM, làm mới toàn bộ giao diện & bảng màu.
+   ========================================================================== */
+
+:root {
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --primary-light: #f0fdfa;
+  --primary-border: #99f6e4;
+  --purple: #0f766e;
+  --purple-light: #f0fdfa;
+  --surface: #ffffff;
+  --surface-alt: #f1f5f9;
+  --border: #e2e8f0;
+  --border-focus: #14b8a6;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 28px -6px rgba(15, 23, 42, 0.1), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+
+  /* Override Dashboard Pro tokens */
+  --pro-ink: #0f172a;
+  --pro-ink-2: #334155;
+  --pro-muted: #64748b;
+  --pro-line: #e2e8f0;
+  --pro-paper: #ffffff;
+  --pro-canvas: #f1f5f9;
+  --pro-blue: #0f766e;
+  --pro-blue-soft: #f0fdfa;
+}
+
+html, body {
+  background-color: #f1f5f9 !important;
+  color: #0f172a;
+}
+
+/* ================= DEEP DARK-GREEN (XANH ĐEN ĐẬM) SIDEBAR ================= */
+.sidebar {
+  background: linear-gradient(180deg, #071b19 0%, #0d2f2b 60%, #092320 100%) !important;
+  color: #d1fae5 !important;
+  border-right: 1px solid #134e4a;
+  box-shadow: 4px 0 24px rgba(2, 12, 11, 0.25);
+}
+
+.sidebar-header {
+  background: rgba(0, 0, 0, 0.28);
+  border-bottom: 1px solid rgba(94, 234, 212, 0.14) !important;
+  padding: 18px 16px;
+}
+
+.sidebar-logo {
+  background: #ecfdf5;
+  border: 1px solid rgba(94, 234, 212, 0.35);
+  border-radius: 10px;
+  padding: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.sidebar-title h1 {
+  color: #f1f5f9 !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+}
+
+.sidebar-title span {
+  color: #94a3b8 !important;
+  font-weight: 500;
+}
+
+.sidebar-close-btn {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #e2e8f0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+}
+
+.sidebar-menu {
+  padding: 16px 12px !important;
+}
+
+.sidebar-section-title {
+  color: #94a3b8 !important;
+  font-size: 10.5px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.08em !important;
+  padding: 14px 12px 6px !important;
+}
+
+.sidebar-link {
+  color: #cbd5e1 !important;
+  border-radius: 10px !important;
+  font-weight: 500;
+  padding: 10px 12px !important;
+  position: relative;
+  transition: all 0.16s ease !important;
+}
+
+.sidebar-link svg {
+  color: #94a3b8;
+  transition: color 0.16s ease;
+}
+
+.sidebar-link:hover {
+  background-color: rgba(255, 255, 255, 0.08) !important;
+  color: #f8fafc !important;
+}
+
+.sidebar-link:hover svg {
+  color: #e2e8f0;
+}
+
+.sidebar-link.active {
+  background-color: #0f766e !important;
+  color: #f8fafc !important;
+  font-weight: 600 !important;
+  box-shadow: inset 3px 0 0 #2dd4bf, 0 2px 6px rgba(0, 0, 0, 0.22);
+}
+
+.sidebar-link.active svg {
+  color: #f8fafc !important;
+}
+
+.sidebar-footer {
+  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(0, 0, 0, 0.28);
+  padding: 14px 12px !important;
+}
+
+.user-snippet {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.user-avatar {
+  background: #0f766e !important;
+  color: #f8fafc !important;
+  font-weight: 700 !important;
+}
+
+.user-name {
+  color: #f1f5f9 !important;
+  font-weight: 600 !important;
+}
+
+.user-role-badge {
+  color: #cbd5e1 !important;
+  font-weight: 500 !important;
+}
+
+/* ================= TOPBAR & MAIN CONTENT ================= */
+.main-wrapper {
+  background-color: #f1f5f9 !important;
+}
+
+.topbar {
+  background: rgba(255, 255, 255, 0.9) !important;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+.page-title {
+  color: #0f172a !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.01em;
+}
+
+.topbar-actions a,
+.topbar-actions .btn-logout {
+  border-radius: 8px !important;
+}
+
+.content-area {
+  background: transparent !important;
+}
+
+/* ================= CARDS, PANELS & TABLES ================= */
+.card,
+.wr-card,
+.nq52-card,
+.acc-filter,
+.acc-table-wrap,
+.us-panel,
+.rl-card,
+.fb-card {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+}
+
+table thead th {
+  background-color: #f8fafc !important;
+  color: #334155 !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+
+table tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* ================= UNIFIED SINGLE-COLOR BUTTONS ================= */
+.btn-primary,
+.btn-success,
+.btn-warning,
+.btn-info,
+.btn-warning-fav,
+.btn-ai-sparkle,
+.us-btn.primary,
+.rl-btn.primary,
+.up-btn.primary,
+.pl-btn.primary,
+.ad-btn.primary,
+.ad-btn.solid,
+.tc-btn-primary,
+.action-btn-success,
+.btn-primary-tp {
+  background: #0f766e !important;
+  background-color: #0f766e !important;
+  border-color: #0f766e !important;
+  color: #ffffff !important;
+  box-shadow: 0 1px 2px rgba(15, 118, 110, 0.18) !important;
+}
+
+.btn-primary:hover,
+.btn-success:hover,
+.btn-warning:hover,
+.btn-info:hover,
+.btn-warning-fav:hover,
+.btn-ai-sparkle:hover,
+.us-btn.primary:hover,
+.rl-btn.primary:hover,
+.up-btn.primary:hover,
+.pl-btn.primary:hover,
+.ad-btn.primary:hover,
+.ad-btn.solid:hover,
+.tc-btn-primary:hover,
+.action-btn-success:hover,
+.btn-primary-tp:hover {
+  background: #115e59 !important;
+  background-color: #115e59 !important;
+  border-color: #115e59 !important;
+  color: #ffffff !important;
+}
+
+.btn-secondary,
+.btn-outline,
+.us-btn.ghost,
+.rl-btn.ghost,
+.ad-btn.ghost {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+.btn-secondary:hover,
+.btn-outline:hover,
+.us-btn.ghost:hover,
+.rl-btn.ghost:hover,
+.ad-btn.ghost:hover {
+  background: #f8fafc !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+}
+
+/* ================= TABS, PILLS & ACCENTS ================= */
+.nq52-campus-btn.active,
+.month-pill-btn.active,
+.nq52-tab.active,
+.us-tab.on {
+  background: #0f766e !important;
+  border-color: #0f766e !important;
+  color: #ffffff !important;
+}
+
+.nq52-campus-btn:hover,
+.month-pill-btn:hover,
+.btn-back-current-month:hover {
+  background: #f0fdfa !important;
+  border-color: #99f6e4 !important;
+  color: #0f766e !important;
+}
+
+.month-pill-btn.is-today-month:not(.active) {
+  background: #f0fdfa !important;
+  border-color: #0f766e !important;
+  color: #0f766e !important;
+}
+
+.form-control:focus,
+.form-select:focus,
+.us-control:focus,
+.tc-input:focus {
+  border-color: #0f766e !important;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14) !important;
+}
+
+/* ================= DASHBOARD HERO & KPI ================= */
+.dash .hero {
+  background: linear-gradient(135deg, #0f172a 0%, #134e4a 52%, #0f766e 100%) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.28) !important;
+}
+
+.dash .kpi {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  border-radius: 14px !important;
+}
+
+.dash .kpi-ico {
+  background: #f0fdfa !important;
+  color: #0f766e !important;
+}
+
+.dash .role-chip {
+  background: #f0fdfa !important;
+  border-color: #99f6e4 !important;
+  color: #0f766e !important;
+}
+
+.dash .role-chip i {
+  background: #0f766e !important;
+}
+
+.nav-progress {
+  background: linear-gradient(90deg, #0f766e, #14b8a6) !important;
+}
+
+/* ================= AUTH & ERROR PAGES ================= */
+.auth-page {
+  background: linear-gradient(135deg, #0f172a 0%, #134e4a 55%, #0f766e 100%) !important;
+}
+
+.auth-card {
+  border-radius: 18px !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35) !important;
+}
+
+.auth-link {
+  color: #0f766e !important;
+}
+
+.auth-link:hover {
+  color: #115e59 !important;
+}

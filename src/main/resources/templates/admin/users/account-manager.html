@@ -247,7 +247,6 @@
                     <option value="">Tất cả trạng thái</option>
                     <option value="ACTIVE" th:selected="${status != null and status.name() == 'ACTIVE'}">Hiệu lực</option>
                     <option value="LOCKED" th:selected="${status != null and status.name() == 'LOCKED'}">Đã khoá</option>
-                    <option value="PENDING_EMAIL" th:selected="${status != null and status.name() == 'PENDING_EMAIL'}">Chưa xác thực email</option>
                 </select>
             </div>
             <div style="display: flex; gap: 8px;">
@@ -490,7 +489,6 @@
                             <select name="status" id="editStatus" class="form-select">
                                 <option value="ACTIVE">Hiệu lực</option>
                                 <option value="LOCKED">Đã khoá</option>
-                                <option value="PENDING_EMAIL">Chưa xác thực</option>
                             </select>
                         </div>
                     </div>
