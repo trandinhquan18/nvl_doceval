@@ -128,12 +128,19 @@ public class Nq52EvaluationController {
         // Cấp 1: Giáo viên tự chấm (Chủ sở hữu khi phiếu đang ở trạng thái DRAFT)
         boolean canEdit = isOwner && eval.getStatus() == Nq52Status.DRAFT;
 
-        // Cấp 2: Tổ trưởng đánh giá (Tổ trưởng phụ trách khi phiếu đã nộp SUBMITTED hoặc REVIEWED)
-        boolean canReview = !isAdmin && evaluationService.canReview(user, eval) && eval.getStatus() != Nq52Status.DRAFT;
+        boolean isPrincipal = evaluationService.isPrincipal(user);
+        boolean isManagementTarget = evaluationService.isManagementTarget(eval);
 
-        // Cấp 3: Ban Giám Hiệu đánh giá chính thức của Hội đồng thi đua, khen thưởng
-        // Ban Giám Hiệu là cấp duyệt cuối cùng, chỉ duyệt khi Tổ trưởng đã hoàn tất thẩm định (REVIEWED hoặc COUNCIL_REVIEWED)
-        boolean canBghReview = isAdmin && (eval.getStatus() == Nq52Status.REVIEWED || eval.getStatus() == Nq52Status.COUNCIL_REVIEWED);
+        // Cấp 2: Tổ trưởng đánh giá (hoặc Hiệu trưởng đánh giá trực tiếp đối với cán bộ quản lý)
+        boolean canReview = isManagementTarget
+                ? (isPrincipal && eval.getStatus() != Nq52Status.DRAFT)
+                : (!isAdmin && evaluationService.canReview(user, eval) && eval.getStatus() != Nq52Status.DRAFT);
+
+        // Cấp 3: Ban Giám Hiệu / Hiệu trưởng đánh giá chính thức
+        // Với cán bộ quản lý (Phó hiệu trưởng, Tổ trưởng, Tổ phó): Hiệu trưởng duyệt trực tiếp ngay từ SUBMITTED
+        boolean canBghReview = isManagementTarget
+                ? (isPrincipal && eval.getStatus() != Nq52Status.DRAFT)
+                : (isAdmin && (eval.getStatus() == Nq52Status.REVIEWED || eval.getStatus() == Nq52Status.COUNCIL_REVIEWED));
 
         Nq52EvaluationForm form = evaluationService.populateForm(eval);
 
@@ -145,6 +152,8 @@ public class Nq52EvaluationController {
         model.addAttribute("canReview", canReview);
         model.addAttribute("canBghReview", canBghReview);
         model.addAttribute("isAdmin", isAdmin);
+        model.addAttribute("isPrincipal", isPrincipal);
+        model.addAttribute("isManagementTarget", isManagementTarget);
         model.addAttribute("isDeptLeader", isDeptLeader);
         model.addAttribute("isReviewer", evaluationService.isReviewer(user));
 
@@ -181,8 +190,11 @@ public class Nq52EvaluationController {
                 auditService.log("NQ52_EVAL_SUBMIT", "NQ52_EVALUATION", saved.getId(),
                         "Nộp phiếu đánh giá (Mẫu 03) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear()
                                 + " (Điểm tự chấm: " + saved.getSelfTotalScore() + ")", request);
+                String targetRecipient = user.isManagementPositionByPositionGroup()
+                        ? "Người có thẩm quyền Quản lý"
+                        : "Tổ trưởng";
                 redirectAttributes.addFlashAttribute("successMessage",
-                        "Đã nộp phiếu đánh giá Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " đến Tổ trưởng thành công!");
+                        "Đã nộp phiếu đánh giá Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " đến " + targetRecipient + " thành công!");
             } else {
                 auditService.log("NQ52_EVAL_SAVE_DRAFT", "NQ52_EVALUATION", saved.getId(),
                         "Lưu nháp phiếu đánh giá (Mẫu 03) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear()
@@ -314,9 +326,11 @@ public class Nq52EvaluationController {
         }
 
         boolean isAdmin = evaluationService.isAdmin(user);
+        boolean isPrincipal = evaluationService.isPrincipal(user);
+        boolean canViewAllCampuses = isAdmin || isPrincipal;
 
-        // Nếu không phải Ban Giám Hiệu (là Tổ trưởng): Cố định chặt chẽ theo Campus và Department của Tổ trưởng
-        if (!isAdmin) {
+        // Nếu không phải Ban Giám Hiệu / Hiệu trưởng (là Tổ trưởng): Cố định chặt chẽ theo Campus và Department của Tổ trưởng
+        if (!canViewAllCampuses) {
             campusId = (user.getCampus() != null) ? user.getCampus().getId() : null;
             deptId = (user.getDepartment() != null) ? user.getDepartment().getId() : null;
         }
@@ -348,29 +362,39 @@ public class Nq52EvaluationController {
         // Mặc định ở site duyệt phiếu chỉ hiển thị danh sách CẦN DUYỆT:
         // - Ban Giám Hiệu duyệt cuối cùng: chỉ hiển thị các đánh giá cần duyệt khi Tổ trưởng đã duyệt (REVIEWED)
         // - Tổ trưởng: Cần duyệt là các phiếu giáo viên đã nộp (SUBMITTED)
-        String defaultStatus = isAdmin ? "REVIEWED" : "SUBMITTED";
+        String defaultStatus = canViewAllCampuses ? "REVIEWED" : "SUBMITTED";
         String selectedStatus = (statusStr != null && !statusStr.isBlank()) ? statusStr.toUpperCase() : defaultStatus;
 
-        Nq52Status filterStatus = null;
-        if ("SUBMITTED".equals(selectedStatus)) {
-            filterStatus = Nq52Status.SUBMITTED;
-        } else if ("REVIEWED".equals(selectedStatus)) {
-            filterStatus = Nq52Status.REVIEWED;
-        } else if ("COUNCIL_REVIEWED".equals(selectedStatus)) {
-            filterStatus = Nq52Status.COUNCIL_REVIEWED;
-        }
-
-        List<Nq52Evaluation> evaluations = evaluationService.getDepartmentEvaluations(user, campusId, deptId, filterStatus, filterMonth, filterYear);
-        // Khu vực duyệt phiếu chỉ quản lý hồ sơ đã nộp, loại bỏ hoàn toàn DRAFT
-        evaluations = evaluations.stream()
+        // 1. Lấy toàn bộ hồ sơ trong kỳ lọc (loại bỏ DRAFT) rồi lọc theo tab trạng thái để hỗ trợ luồng duyệt thẳng của Hiệu trưởng
+        List<Nq52Evaluation> periodDept = evaluationService.getDepartmentEvaluations(user, campusId, deptId, null, filterMonth, filterYear);
+        List<Nq52Evaluation> nonDraftPeriod = periodDept.stream()
                 .filter(e -> e.getStatus() != Nq52Status.DRAFT)
                 .toList();
+
+        List<Nq52Evaluation> evaluations;
+        if (canViewAllCampuses && "REVIEWED".equals(selectedStatus)) {
+            evaluations = nonDraftPeriod.stream()
+                    .filter(e -> isPendingForHighLevel(e, isPrincipal))
+                    .toList();
+        } else if ("SUBMITTED".equals(selectedStatus)) {
+            evaluations = nonDraftPeriod.stream()
+                    .filter(e -> e.getStatus() == Nq52Status.SUBMITTED)
+                    .toList();
+        } else if ("REVIEWED".equals(selectedStatus)) {
+            evaluations = nonDraftPeriod.stream()
+                    .filter(e -> e.getStatus() == Nq52Status.REVIEWED)
+                    .toList();
+        } else if ("COUNCIL_REVIEWED".equals(selectedStatus)) {
+            evaluations = nonDraftPeriod.stream()
+                    .filter(e -> e.getStatus() == Nq52Status.COUNCIL_REVIEWED)
+                    .toList();
+        } else {
+            evaluations = nonDraftPeriod;
+        }
 
         List<Department> departments = departmentRepository.findAll();
         List<Campus> campuses = campusRepository.findAll();
 
-        // 1. Số liệu thống kê cho kỳ đánh giá đang lọc (Tháng/Năm đang chọn hoặc tất cả)
-        List<Nq52Evaluation> periodDept = evaluationService.getDepartmentEvaluations(user, campusId, deptId, null, filterMonth, filterYear);
         long councilReviewedCount = periodDept.stream().filter(e -> e.getStatus() == Nq52Status.COUNCIL_REVIEWED).count();
         long draftReviewCount = periodDept.stream().filter(e -> e.getStatus() == Nq52Status.DRAFT).count();
 
@@ -378,19 +402,11 @@ public class Nq52EvaluationController {
         long completedReviewCount;
         long totalSubmittedCount;
 
-        if (isAdmin) {
-            // Đối với Ban Giám Hiệu:
-            // - Cần duyệt: Các đánh giá Tổ trưởng đã duyệt xong (REVIEWED)
-            // - Đã đánh giá / Hoàn thành: Các đánh giá Ban Giám Hiệu đã duyệt chính thức (COUNCIL_REVIEWED)
-            // - Tổng hồ sơ tiếp nhận: Hồ sơ đã qua cấp Tổ (REVIEWED + COUNCIL_REVIEWED)
-            pendingReviewCount = periodDept.stream().filter(e -> e.getStatus() == Nq52Status.REVIEWED).count();
+        if (canViewAllCampuses) {
+            pendingReviewCount = nonDraftPeriod.stream().filter(e -> isPendingForHighLevel(e, isPrincipal)).count();
             completedReviewCount = councilReviewedCount;
             totalSubmittedCount = pendingReviewCount + completedReviewCount;
         } else {
-            // Đối với Tổ trưởng:
-            // - Cần duyệt: Các phiếu giáo viên đã nộp chờ Tổ trưởng duyệt (SUBMITTED)
-            // - Đã đánh giá: Các phiếu Tổ trưởng đã hoàn tất (REVIEWED hoặc COUNCIL_REVIEWED)
-            // - Tổng hồ sơ: SUBMITTED + REVIEWED + COUNCIL_REVIEWED
             pendingReviewCount = periodDept.stream().filter(e -> e.getStatus() == Nq52Status.SUBMITTED).count();
             completedReviewCount = periodDept.stream().filter(e -> e.getStatus() == Nq52Status.REVIEWED || e.getStatus() == Nq52Status.COUNCIL_REVIEWED).count();
             totalSubmittedCount = pendingReviewCount + completedReviewCount;
@@ -400,8 +416,8 @@ public class Nq52EvaluationController {
         long allTimePendingCount = 0;
         if (filterMonth != null) {
             List<Nq52Evaluation> allDeptAllTime = evaluationService.getDepartmentEvaluations(user, campusId, deptId, null, null, null);
-            allTimePendingCount = isAdmin
-                    ? allDeptAllTime.stream().filter(e -> e.getStatus() == Nq52Status.REVIEWED).count()
+            allTimePendingCount = canViewAllCampuses
+                    ? allDeptAllTime.stream().filter(e -> isPendingForHighLevel(e, isPrincipal)).count()
                     : allDeptAllTime.stream().filter(e -> e.getStatus() == Nq52Status.SUBMITTED).count();
         }
 
@@ -410,7 +426,7 @@ public class Nq52EvaluationController {
         if (campusId != null) {
             final Long cid = campusId;
             currentViewingCampus = campuses.stream().filter(c -> c.getId().equals(cid)).findFirst().orElse(null);
-        } else if (!isAdmin && user.getCampus() != null) {
+        } else if (!canViewAllCampuses && user.getCampus() != null) {
             currentViewingCampus = user.getCampus();
         }
 
@@ -426,7 +442,7 @@ public class Nq52EvaluationController {
 
         boolean isViewingCurrentMonth = (filterMonth != null && filterMonth == currentRealTimeMonth && filterYear != null && filterYear == currentRealTimeYear);
 
-        model.addAttribute("pageTitle", isAdmin ? "Ban Giám Hiệu duyệt đánh giá NQ 52" : "Duyệt phiếu đánh giá NQ 52 cấp Tổ");
+        model.addAttribute("pageTitle", canViewAllCampuses ? "Ban Giám Hiệu / Hiệu trưởng duyệt đánh giá NQ 52" : "Duyệt phiếu đánh giá NQ 52 cấp Tổ");
         model.addAttribute("evaluations", evaluations);
         model.addAttribute("departments", departments);
         model.addAttribute("campuses", campuses);
@@ -451,6 +467,8 @@ public class Nq52EvaluationController {
         model.addAttribute("nextNavYear", nextNavYear);
 
         model.addAttribute("isAdmin", isAdmin);
+        model.addAttribute("isPrincipal", isPrincipal);
+        model.addAttribute("canViewAllCampuses", canViewAllCampuses);
         model.addAttribute("userDept", user.getDepartment());
         model.addAttribute("userCampus", user.getCampus());
         model.addAttribute("totalCount", totalSubmittedCount);
@@ -461,6 +479,13 @@ public class Nq52EvaluationController {
         model.addAttribute("allTimePendingCount", allTimePendingCount);
 
         return "nq52/review-list";
+    }
+
+    private boolean isPendingForHighLevel(Nq52Evaluation eval, boolean isPrincipal) {
+        if (eval.getStatus() == Nq52Status.REVIEWED) {
+            return true;
+        }
+        return isPrincipal && evaluationService.isManagementTarget(eval) && eval.getStatus() == Nq52Status.SUBMITTED;
     }
 
     /**

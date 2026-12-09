@@ -233,4 +233,29 @@ public class User {
         }
         return positionGroup.trim().toLowerCase(java.util.Locale.ROOT).contains("tổ trưởng");
     }
+
+    /**
+     * Kiểm tra người dùng giữ chức vụ quản lý nộp thẳng lên Hiệu trưởng:
+     * Phó hiệu trưởng, Tổ trưởng chuyên môn, Tổ phó chuyên môn.
+     */
+    public boolean isManagementPositionByPositionGroup() {
+        if (positionGroup == null || positionGroup.isBlank()) {
+            return false;
+        }
+        String lower = positionGroup.trim().toLowerCase(java.util.Locale.ROOT);
+        return lower.contains("phó hiệu trưởng")
+                || lower.contains("tổ trưởng")
+                || lower.contains("tổ phó");
+    }
+
+    /**
+     * Kiểm tra người dùng có Nhóm chức vụ là Hiệu trưởng (loại trừ Phó hiệu trưởng).
+     */
+    public boolean isPrincipalByPositionGroup() {
+        if (positionGroup == null || positionGroup.isBlank()) {
+            return false;
+        }
+        String lower = positionGroup.trim().toLowerCase(java.util.Locale.ROOT);
+        return lower.contains("hiệu trưởng") && !lower.contains("phó hiệu trưởng");
+    }
 }

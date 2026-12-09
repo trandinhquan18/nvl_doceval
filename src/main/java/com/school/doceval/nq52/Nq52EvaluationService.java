@@ -337,7 +337,29 @@ public class Nq52EvaluationService {
 
         // Đọc dữ liệu JSON hiện có để bảo toàn dữ liệu
         Map<String, Object> data = parseJson(eval.getCriteriaDataJson());
+        applyReviewerAssessment(eval, form, reviewer, data);
+        eval.setStatus(Nq52Status.REVIEWED);
 
+        try {
+            eval.setCriteriaDataJson(objectMapper.writeValueAsString(data));
+        } catch (Exception e) {
+            log.error("Lỗi cập nhật JSON tiêu chí reviewer", e);
+        }
+
+        log.info("Tổ trưởng/BGH {} đã đánh giá xong phiếu NQ52 ID {}", reviewer.getEmail(), eval.getId());
+        Nq52Evaluation saved = evaluationRepository.save(eval);
+
+        // Tự động lưu bản file Word hoàn tất đánh giá vào thư mục tương ứng (nq52_totruongdanhgia / nq52_bangiamhieu)
+        try {
+            exportAndSaveDocx(saved.getId(), reviewer);
+        } catch (Exception e) {
+            log.warn("Không thể tự động xuất lưu file sau khi đánh giá: {}", e.getMessage());
+        }
+
+        return saved;
+    }
+
+    private void applyReviewerAssessment(Nq52Evaluation eval, Nq52EvaluationForm form, User reviewer, Map<String, Object> data) {
         String revB1 = form.getReviewerSelectedB1();
         if ((revB1 == null || revB1.isBlank()) && data.containsKey("reviewerSelectedB1")) {
             revB1 = (String) data.get("reviewerSelectedB1");
@@ -421,7 +443,6 @@ public class Nq52EvaluationService {
         }
         eval.setReviewer(reviewer);
         eval.setReviewerNameSnapshot(reviewer.getFullName());
-        eval.setStatus(Nq52Status.REVIEWED);
         eval.setReviewedAt(Instant.now());
 
         // Cập nhật JSON
@@ -429,23 +450,6 @@ public class Nq52EvaluationService {
         data.put("reviewerSelectedB2", revB2);
         data.put("reviewerSelectedB3", revB3);
         data.put("reviewerScores", reviewerScores);
-        try {
-            eval.setCriteriaDataJson(objectMapper.writeValueAsString(data));
-        } catch (Exception e) {
-            log.error("Lỗi cập nhật JSON tiêu chí reviewer", e);
-        }
-
-        log.info("Tổ trưởng/BGH {} đã đánh giá xong phiếu NQ52 ID {}", reviewer.getEmail(), eval.getId());
-        Nq52Evaluation saved = evaluationRepository.save(eval);
-
-        // Tự động lưu bản file Word hoàn tất đánh giá vào thư mục tương ứng (nq52_totruongdanhgia / nq52_bangiamhieu)
-        try {
-            exportAndSaveDocx(saved.getId(), reviewer);
-        } catch (Exception e) {
-            log.warn("Không thể tự động xuất lưu file sau khi đánh giá: {}", e.getMessage());
-        }
-
-        return saved;
     }
 
     /**
@@ -455,20 +459,36 @@ public class Nq52EvaluationService {
         Nq52Evaluation eval = evaluationRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu đánh giá ID: " + id));
 
-        if (!isAdmin(bghAdmin)) {
-            throw new AccessDeniedException("Chỉ Ban Giám Hiệu mới có thẩm quyền đánh giá chính thức của Hội đồng thi đua, khen thưởng.");
-        }
+        boolean isManagementTarget = isManagementTarget(eval);
+        boolean isPrincipal = isPrincipal(bghAdmin);
+        if (isManagementTarget) {
+            if (!isPrincipal) {
+                throw new AccessDeniedException("Chỉ người dùng có Nhóm chức vụ Hiệu trưởng mới có thẩm quyền duyệt phiếu của cán bộ quản lý.");
+            }
+            if (eval.getStatus() == Nq52Status.DRAFT) {
+                throw new IllegalStateException("Người được đánh giá chưa nộp phiếu, Hiệu trưởng chưa thể duyệt.");
+            }
+        } else {
+            if (!isAdmin(bghAdmin)) {
+                throw new AccessDeniedException("Chỉ Ban Giám Hiệu mới có thẩm quyền đánh giá chính thức của Hội đồng thi đua, khen thưởng.");
+            }
 
-        if (eval.getStatus() == Nq52Status.DRAFT) {
-            throw new IllegalStateException("Giáo viên chưa nộp phiếu, Hội đồng thi đua khen thưởng chưa thể đánh giá.");
-        }
+            if (eval.getStatus() == Nq52Status.DRAFT) {
+                throw new IllegalStateException("Giáo viên chưa nộp phiếu, Hội đồng thi đua khen thưởng chưa thể đánh giá.");
+            }
 
-        if (eval.getStatus() == Nq52Status.SUBMITTED) {
-            throw new IllegalStateException("Hồ sơ chưa được Tổ trưởng chuyên môn thẩm định, Ban Giám Hiệu duyệt cuối cùng sau khi Tổ trưởng hoàn tất.");
+            if (eval.getStatus() == Nq52Status.SUBMITTED) {
+                throw new IllegalStateException("Hồ sơ chưa được Tổ trưởng chuyên môn thẩm định, Ban Giám Hiệu duyệt cuối cùng sau khi Tổ trưởng hoàn tất.");
+            }
         }
 
         // Đọc dữ liệu JSON hiện có để bảo toàn dữ liệu
         Map<String, Object> data = parseJson(eval.getCriteriaDataJson());
+
+        // Với cán bộ quản lý (Phó hiệu trưởng, Tổ trưởng, Tổ phó), Hiệu trưởng duyệt trực tiếp cả mục Tổ trưởng/Đơn vị trực tiếp & BGH
+        if (isManagementTarget) {
+            applyReviewerAssessment(eval, form, bghAdmin, data);
+        }
 
         String bghB1 = form.getBghSelectedB1();
         if ((bghB1 == null || bghB1.isBlank()) && data.containsKey("bghSelectedB1")) {
@@ -593,18 +613,36 @@ public class Nq52EvaluationService {
     public List<Nq52Evaluation> getDepartmentEvaluations(User reviewer, Long filterCampusId, Long filterDepartmentId, Nq52Status filterStatus,
                                                          Integer filterMonth, Integer filterYear) {
         boolean isAdmin = isAdmin(reviewer);
+        boolean isPrincipal = isPrincipal(reviewer);
         Long deptId = filterDepartmentId;
         Long campusId = filterCampusId;
 
-        if (!isAdmin) {
-            // Tổ trưởng Chuyên môn xem và duyệt được tất cả phiếu của thành viên cùng Tổ chuyên môn
+        if (!isAdmin && !isPrincipal) {
+            // Tổ trưởng Chuyên môn xem và duyệt được các phiếu của thành viên cùng Tổ chuyên môn (trừ cán bộ quản lý nộp thẳng Hiệu trưởng)
             if (!isReviewer(reviewer) || reviewer.getDepartment() == null) {
                 return Collections.emptyList();
             }
             deptId = reviewer.getDepartment().getId();
         }
 
-        return evaluationRepository.findDepartmentEvaluationsFiltered(campusId, deptId, filterStatus, filterMonth, filterYear);
+        List<Nq52Evaluation> results = evaluationRepository.findDepartmentEvaluationsFiltered(campusId, deptId, filterStatus, filterMonth, filterYear);
+        if (isPrincipal) {
+            if (isAdmin) {
+                return results;
+            }
+            // Hiệu trưởng (dù không có role ADMIN/BGH) vẫn thấy toàn bộ phiếu cán bộ quản lý ở mọi điểm trường/tổ môn
+            Long ownDeptId = reviewer.getDepartment() != null ? reviewer.getDepartment().getId() : null;
+            boolean isDeptLeader = hasRole(reviewer, "DEPT_LEADER") || hasPermission(reviewer, PERM_NQ52_REVIEW);
+            return results.stream()
+                    .filter(e -> isManagementTarget(e)
+                            || (isDeptLeader && ownDeptId != null && e.getDepartment() != null && ownDeptId.equals(e.getDepartment().getId())))
+                    .toList();
+        }
+
+        // Tổ trưởng thường và BGH không phải Hiệu trưởng: không duyệt phiếu cán bộ quản lý (chỉ Hiệu trưởng duyệt)
+        return results.stream()
+                .filter(e -> !isManagementTarget(e))
+                .toList();
     }
 
     @Transactional(readOnly = true)
@@ -717,22 +755,29 @@ public class Nq52EvaluationService {
         if (user == null || eval == null) return false;
         // Chủ sở hữu
         if (eval.getUser() != null && eval.getUser().getId().equals(user.getId())) return true;
-        // Ban Giám Hiệu toàn quyền ở cả 3 điểm trường
-        if (isAdmin(user)) return true;
-        // Tổ trưởng của đúng tổ bộ môn và đúng điểm trường / phân hiệu
+        // Hiệu trưởng & Ban Giám Hiệu toàn quyền xem ở cả 3 điểm trường
+        if (isPrincipal(user) || isAdmin(user)) return true;
+        // Tổ trưởng của đúng tổ bộ môn (không bao gồm phiếu cán bộ quản lý nộp thẳng Hiệu trưởng)
         return isDeptLeaderOf(user, eval);
     }
 
     public boolean canReview(User user, Nq52Evaluation eval) {
         if (user == null || eval == null) return false;
+        // Phiếu của Phó hiệu trưởng, Tổ trưởng chuyên môn, Tổ phó chuyên môn chỉ do Hiệu trưởng duyệt trực tiếp
+        if (isManagementTarget(eval)) {
+            return isPrincipal(user);
+        }
         // Ban Giám Hiệu toàn quyền xét duyệt ở cả 3 điểm trường
         if (isAdmin(user)) return true;
-        // Tổ trưởng chỉ xét duyệt phiếu của giáo viên cùng tổ môn và cùng điểm trường / phân hiệu
+        // Tổ trưởng chỉ xét duyệt phiếu của giáo viên/nhân viên cùng tổ môn
         return isDeptLeaderOf(user, eval);
     }
 
     public boolean canBghReview(User user, Nq52Evaluation eval) {
         if (user == null || eval == null) return false;
+        if (isManagementTarget(eval)) {
+            return isPrincipal(user) && eval.getStatus() != Nq52Status.DRAFT;
+        }
         return isAdmin(user) && (eval.getStatus() == Nq52Status.REVIEWED || eval.getStatus() == Nq52Status.COUNCIL_REVIEWED);
     }
 
@@ -740,10 +785,18 @@ public class Nq52EvaluationService {
 
     public boolean isReviewer(User user) {
         if (user == null) return false;
-        if (isAdmin(user)) return true;
+        if (isAdmin(user) || isPrincipal(user)) return true;
         return hasRole(user, "DEPT_LEADER")
                 || hasPermission(user, PERM_NQ52_REVIEW)
                 || user.isDepartmentHeadByPositionGroup();
+    }
+
+    public boolean isPrincipal(User user) {
+        return user != null && user.isPrincipalByPositionGroup();
+    }
+
+    public boolean isManagementTarget(Nq52Evaluation eval) {
+        return eval != null && eval.getUser() != null && eval.getUser().isManagementPositionByPositionGroup();
     }
 
     public boolean isAdmin(User user) {
@@ -756,10 +809,11 @@ public class Nq52EvaluationService {
     }
 
     /**
-     * Kiểm tra người dùng có phải là Tổ trưởng của đúng Tổ môn VÀ đúng Điểm trường / Phân hiệu của giáo viên không
+     * Kiểm tra người dùng có phải là Tổ trưởng của đúng Tổ môn của giáo viên không
      */
     public boolean isDeptLeaderOf(User user, Nq52Evaluation eval) {
         if (user == null || eval == null || user.getDepartment() == null) return false;
+        if (isManagementTarget(eval)) return false;
         boolean isLeader = hasRole(user, "DEPT_LEADER")
                 || hasPermission(user, PERM_NQ52_REVIEW)
                 || user.isDepartmentHeadByPositionGroup();

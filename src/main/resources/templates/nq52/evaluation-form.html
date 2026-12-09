@@ -1653,8 +1653,9 @@
                             style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: var(--radius-md); padding: 20px; margin-bottom: 28px;">
                             <div
                                 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-                                <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #166534;">
-                                    NHẬN XÉT, ĐÁNH GIÁ, XẾP LOẠI CỦA ĐƠN VỊ TRỰC TIẾP (TỔ TRƯỞNG CHUYÊN MÔN)
+                                <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: #166534;"
+                                    th:text="${isContractLabor ? 'III. NHẬN XÉT, ĐÁNH GIÁ, XẾP LOẠI CỦA ĐƠN VỊ TRỰC TIẾP SỬ DỤNG HỢP ĐỒNG LAO ĐỘNG' : 'III. NHẬN XÉT, ĐÁNH GIÁ, XẾP LOẠI CỦA ĐƠN VỊ TRỰC TIẾP SỬ DỤNG VIÊN CHỨC'}">
+                                    III. NHẬN XÉT, ĐÁNH GIÁ, XẾP LOẠI CỦA ĐƠN VỊ TRỰC TIẾP SỬ DỤNG VIÊN CHỨC
                                 </h4>
                                 <span th:if="${eval.reviewerNameSnapshot != null}"
                                     style="font-size: 12px; color: #15803d; font-weight: 600;">
@@ -1716,16 +1717,8 @@
                             <div
                                 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
                                 <h4
-                                    style="margin: 0; font-size: 15px; font-weight: 700; color: #92400e; display: flex; align-items: center; gap: 8px;">
-                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#b45309"
-                                        stroke-width="2">
-                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                                        <polyline points="14 2 14 8 20 8"></polyline>
-                                        <line x1="16" y1="13" x2="8" y2="13"></line>
-                                        <line x1="16" y1="17" x2="8" y2="17"></line>
-                                        <polyline points="10 9 9 9 8 9"></polyline>
-                                    </svg>
-                                    <span>KẾT LUẬN CỦA CƠ QUAN CÓ THẨM QUYỀN</span>
+                                    style="margin: 0; font-size: 15px; font-weight: 700; color: #92400e;">
+                                    <span>IV. KẾT LUẬN CỦA CƠ QUAN CÓ THẨM QUYỀN</span>
                                 </h4>
                                 <span th:if="${eval.bghReviewerNameSnapshot != null}"
                                     style="font-size: 12px; color: #b45309; font-weight: 600;">
@@ -1954,7 +1947,7 @@
                                         </div>
                                     </div>
 
-                                    <div th:if="${sigDeptLeader == null and canReview and !isAdmin}"
+                                    <div th:if="${sigDeptLeader == null and canReview and !canBghReview}"
                                         style="margin-top: 14px;">
                                         <button type="button" class="btn btn-success"
                                             style="font-size: 12.5px; font-weight: 600; padding: 6px 14px; border-radius: 6px; display: inline-flex; align-items: center; gap: 6px;"
@@ -1967,7 +1960,7 @@
                                             <span>Ký số cấp Tổ (SmartCA)</span>
                                         </button>
                                     </div>
-                                    <div th:if="${sigDeptLeader == null and (!canReview or isAdmin)}"
+                                    <div th:if="${sigDeptLeader == null and (!canReview or canBghReview)}"
                                         style="margin-top: 30px; font-size: 12px; color: #94a3b8; font-style: italic;">
                                         (Chờ Tổ trưởng ký duyệt)
                                     </div>
@@ -2122,7 +2115,7 @@
                                             <line x1="22" y1="2" x2="11" y2="13"></line>
                                             <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                                         </svg>
-                                        Nộp phiếu cho Tổ trưởng
+                                        <span th:text="${isManagementTarget ? 'Nộp cho Người có thẩm quyền Quản lý' : 'Nộp phiếu cho Tổ trưởng'}">Nộp phiếu cho Tổ trưởng</span>
                                     </button>
                                     <button type="button" class="btn btn-primary"
                                         sec:authorize="hasAuthority('NQ52_SIGNATURE')"
@@ -2138,7 +2131,7 @@
                                 </th:block>
 
                                 <!-- Tổ trưởng review action -->
-                                <th:block th:if="${canReview and !isAdmin}">
+                                <th:block th:if="${canReview and !canBghReview}">
                                     <button type="button" class="btn btn-success"
                                         sec:authorize="hasAuthority('NQ52_SIGNATURE')"
                                         th:onclick="'directSignEvaluation(' + ${eval.id} + ', \'DEPT_LEADER\')'"
@@ -2179,7 +2172,8 @@
                             <span th:if="${!canEdit and !canReview and !canBghReview and !(isAdmin and eval.status.name() == 'SUBMITTED')}" class="text-muted" style="font-size: 13px; font-style: italic;">
                                 Phiếu ở chế độ chỉ đọc.
                             </span>
-                            <span th:if="${isAdmin and eval.status.name() == 'SUBMITTED'}" class="badge" style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 6px;">
+                            <span th:if="${isAdmin and eval.status.name() == 'SUBMITTED' and !canBghReview}" class="badge" style="background: #fffbeb; color: #b45309; border: 1px solid #fde68a; font-size: 13px; font-weight: 600; padding: 6px 12px; border-radius: 6px;"
+                                  th:text="${isManagementTarget ? '⏳ Hồ sơ cán bộ quản lý đang chờ Hiệu trưởng duyệt trực tiếp.' : '⏳ Hồ sơ đang chờ Tổ trưởng chuyên môn thẩm định trước. Ban Giám Hiệu duyệt cuối cùng.'}">
                                 ⏳ Hồ sơ đang chờ Tổ trưởng chuyên môn thẩm định trước. Ban Giám Hiệu duyệt cuối cùng.
                             </span>
                         </div>
@@ -2892,18 +2886,20 @@
                 form.submit();
             }
 
+            const submitRecipientLabel = /*[[${isManagementTarget ? 'Người có thẩm quyền Quản lý' : 'Tổ trưởng'}]]*/ 'Tổ trưởng';
+
             function confirmSubmit() {
                 if (!validateAllScores()) return;
                 const b1 = document.querySelector('input[name="selectedB1"]:checked');
                 const b2 = document.querySelector('input[name="selectedB2"]:checked');
                 const b3 = document.querySelector('input[name="selectedB3"]:checked');
                 if (!b1 || !b2 || !b3) {
-                    alert('Vui lòng chọn đầy đủ kết quả thực hiện nhiệm vụ ở Phần B (B.1, B.2, B.3) trước khi nộp phiếu cho Tổ trưởng!');
+                    alert('Vui lòng chọn đầy đủ kết quả thực hiện nhiệm vụ ở Phần B (B.1, B.2, B.3) trước khi nộp phiếu cho ' + submitRecipientLabel + '!');
                     const firstMissing = !b1 ? document.querySelector('input[name="selectedB1"]') : (!b2 ? document.querySelector('input[name="selectedB2"]') : document.querySelector('input[name="selectedB3"]'));
                     if (firstMissing) firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     return;
                 }
-                if (confirm("Bạn có chắc chắn muốn nộp phiếu đánh giá này cho Tổ trưởng không?\n\nSau khi nộp, bạn sẽ không thể chỉnh sửa điểm tự chấm nữa.")) {
+                if (confirm("Bạn có chắc chắn muốn nộp phiếu đánh giá này cho " + submitRecipientLabel + " không?\n\nSau khi nộp, bạn sẽ không thể chỉnh sửa điểm tự chấm nữa.")) {
                     submitForm('SUBMIT');
                 }
             }

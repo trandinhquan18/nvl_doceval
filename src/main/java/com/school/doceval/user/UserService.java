@@ -345,8 +345,6 @@ public class UserService {
         User user = getById(userId);
         Department department = departmentRepository.findById(departmentId)
             .orElseThrow(() -> new BusinessException("Bộ môn không tồn tại."));
-        Campus campus = campusRepository.findById(campusId)
-            .orElseThrow(() -> new BusinessException("Phân hiệu không tồn tại."));
 
         String normalized = fullName == null ? "" : fullName.trim().replaceAll("\\s+", " ");
         int firstSpace = normalized.indexOf(' ');
@@ -359,12 +357,21 @@ public class UserService {
         }
         user.setDateOfBirth(dateOfBirth);
         user.setPositionTitle(positionTitle == null || positionTitle.isBlank() ? null : positionTitle.trim());
-        user.setJobPosition(jobPosition == null || jobPosition.isBlank() ? null : jobPosition.trim());
-        user.setPositionGroup(positionGroup == null || positionGroup.isBlank() ? null : positionGroup.trim());
+        if (currentUserHasAdminRole()) {
+            user.setJobPosition(jobPosition == null || jobPosition.isBlank() ? null : jobPosition.trim());
+            user.setPositionGroup(positionGroup == null || positionGroup.isBlank() ? null : positionGroup.trim());
+        }
         user.setContractType(contractType == null || contractType.isBlank() ? null : contractType.trim());
         user.setTeachingSubject(teachingSubject == null || teachingSubject.isBlank() ? null : teachingSubject.trim());
         user.setDepartment(department);
-        user.setCampus(campus);
+        if (currentUserHasAdminRole()) {
+            if (campusId == null) {
+                throw new FieldValidationException("campusId", "NotNull", "Vui lòng chọn điểm trường / phân hiệu.");
+            }
+            Campus campus = campusRepository.findById(campusId)
+                    .orElseThrow(() -> new BusinessException("Phân hiệu không tồn tại."));
+            user.setCampus(campus);
+        }
         user.setUpdatedAt(Instant.now());
         userRepository.save(user);
 
