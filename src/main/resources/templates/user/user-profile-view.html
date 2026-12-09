@@ -5,7 +5,36 @@
 <body>
     <div th:fragment="contentBlock">
 
-        <div style="max-width: 800px; margin: 0 auto;">
+        <div class="profile-page" style="max-width: 920px; margin: 0 auto;">
+            <style>
+                .profile-page .card {
+                    padding: 20px 24px;
+                    margin-bottom: 18px;
+                }
+                .profile-page .card-header {
+                    margin-bottom: 14px;
+                    padding-bottom: 10px;
+                }
+                .profile-page .form-group {
+                    margin-bottom: 12px;
+                }
+                .profile-page .form-grid {
+                    gap: 12px 16px;
+                    margin-bottom: 12px;
+                }
+                .profile-page .form-grid + .form-grid {
+                    margin-top: 0;
+                }
+                .profile-page .form-grid > .form-group {
+                    margin-bottom: 0;
+                }
+                .profile-page .form-label {
+                    margin-bottom: 5px;
+                }
+                .profile-page .form-actions {
+                    margin-top: 14px;
+                }
+            </style>
 
             <!-- Profile Info Card -->
             <div class="card">
@@ -52,17 +81,31 @@
                     <div class="form-grid">
                         <div class="form-group" th:classappend="${#fields.hasErrors('jobPosition')} ? 'has-error'">
                             <label class="form-label" for="jobPosition">Vị trí việc làm</label>
-                            <input type="text" id="jobPosition" th:field="*{jobPosition}" class="form-control"
-                                maxlength="200" placeholder="VD: Giáo viên THCS hạng III..."
+                            <input th:if="${#authorization.expression('hasRole(''ADMIN'')')}" type="text" id="jobPosition"
+                                th:field="*{jobPosition}" class="form-control" maxlength="200"
+                                placeholder="VD: Giáo viên THCS hạng III..."
                                 th:attr="aria-invalid=${#fields.hasErrors('jobPosition')},aria-describedby='jobPosition-error'">
+                            <input th:unless="${#authorization.expression('hasRole(''ADMIN'')')}" type="text" id="jobPosition"
+                                th:value="${user.jobPosition != null && !user.jobPosition.isBlank() ? user.jobPosition : 'Chưa cập nhật'}"
+                                class="form-control" disabled style="background: var(--surface-alt);">
+                            <div class="form-hint" th:unless="${#authorization.expression('hasRole(''ADMIN'')')}">
+                                Thông tin này được cập nhật mặc định.
+                            </div>
                             <p class="field-error" id="jobPosition-error" role="alert"
                                 th:if="${#fields.hasErrors('jobPosition')}" th:text="${#fields.errors('jobPosition')[0]}"></p>
                         </div>
                         <div class="form-group" th:classappend="${#fields.hasErrors('positionGroup')} ? 'has-error'">
                             <label class="form-label" for="positionGroup">Nhóm chức vụ</label>
-                            <input type="text" id="positionGroup" th:field="*{positionGroup}" class="form-control"
-                                maxlength="200" placeholder="VD: Viên chức giảng dạy, Hành chính..."
+                            <input th:if="${#authorization.expression('hasRole(''ADMIN'')')}" type="text" id="positionGroup"
+                                th:field="*{positionGroup}" class="form-control" maxlength="200"
+                                placeholder="VD: Viên chức giảng dạy, Hành chính..."
                                 th:attr="aria-invalid=${#fields.hasErrors('positionGroup')},aria-describedby='positionGroup-error'">
+                            <input th:unless="${#authorization.expression('hasRole(''ADMIN'')')}" type="text" id="positionGroup"
+                                th:value="${user.positionGroup != null && !user.positionGroup.isBlank() ? user.positionGroup : 'Chưa cập nhật'}"
+                                class="form-control" disabled style="background: var(--surface-alt);">
+                            <div class="form-hint" th:unless="${#authorization.expression('hasRole(''ADMIN'')')}">
+                                Thông tin này được cập nhật mặc định.
+                            </div>
                             <p class="field-error" id="positionGroup-error" role="alert"
                                 th:if="${#fields.hasErrors('positionGroup')}" th:text="${#fields.errors('positionGroup')[0]}"></p>
                         </div>
@@ -112,14 +155,23 @@
 
                         <div class="form-group" th:classappend="${#fields.hasErrors('campusId')} ? 'has-error'">
                             <label class="form-label" for="campusId">Điểm trường / Phân hiệu <span class="req"
+                                    th:if="${#authorization.expression('hasRole(''ADMIN'')')}"
                                     aria-hidden="true">*</span></label>
-                            <select id="campusId" th:field="*{campusId}" class="form-select" required
+                            <select th:if="${#authorization.expression('hasRole(''ADMIN'')')}" id="campusId"
+                                th:field="*{campusId}" class="form-select" required
                                 data-msg-required="Vui lòng chọn điểm trường/phân hiệu."
                                 th:attr="aria-invalid=${#fields.hasErrors('campusId')},aria-describedby='campusId-error'">
                                 <option value="">-- Chọn điểm trường --</option>
                                 <option th:each="c : ${campuses}" th:value="${c.id}" th:text="${c.name}"
                                     th:selected="${user.campus != null && c.id == user.campus.id}"></option>
                             </select>
+                            <select th:unless="${#authorization.expression('hasRole(''ADMIN'')')}" id="campusId"
+                                class="form-select" disabled style="background: var(--surface-alt);">
+                                <option th:text="${user.campus != null ? user.campus.name : 'Chưa cập nhật'}" selected></option>
+                            </select>
+                            <div class="form-hint" th:unless="${#authorization.expression('hasRole(''ADMIN'')')}">
+                                Thông tin này được cập nhật mặc định.
+                            </div>
                             <p class="field-error" id="campusId-error" role="alert"
                                 th:if="${#fields.hasErrors('campusId')}" th:text="${#fields.errors('campusId')[0]}"></p>
                         </div>

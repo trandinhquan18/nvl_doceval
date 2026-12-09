@@ -310,6 +310,9 @@ public class Nq52DocxExportService {
                     }
                 }
             } else if (text.contains("NHẬN XÉT, ĐÁNH GIÁ") && text.contains("ĐƠN VỊ TRỰC TIẾP SỬ DỤNG")) {
+                if (isContractLabor && text.contains("VIÊN CHỨC")) {
+                    replaceParagraphText(p, text.replace("VIÊN CHỨC", "HỢP ĐỒNG LAO ĐỘNG"), true, false, p.getAlignment());
+                }
                 String revNotes = eval.getReviewerNotes();
                 if ((revNotes == null || revNotes.isBlank()) && form != null) {
                     revNotes = form.getReviewerNotes();

@@ -41,7 +41,6 @@ public class ProfileEditForm {
     @NotNull(message = "Vui lòng chọn tổ chuyên môn.")
     private Long departmentId;
 
-    @NotNull(message = "Vui lòng chọn điểm trường / phân hiệu.")
     private Long campusId;
 
     public String getFullName() {

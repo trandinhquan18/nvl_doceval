@@ -75,7 +75,7 @@
                         <span>Tự đánh giá kết quả</span>
                     </a>
                     <a th:href="@{/nq52/reviews}" class="sidebar-link"
-                        sec:authorize="hasAnyRole('ADMIN', 'BGH', 'DEPT_LEADER') or hasAuthority('NQ52_REVIEW') or (#authentication != null and #authentication.principal != null and #authentication.principal.deptLeaderByProfile)"
+                        sec:authorize="hasAnyRole('ADMIN', 'BGH', 'DEPT_LEADER') or hasAuthority('NQ52_REVIEW') or (#authentication != null and #authentication.principal != null and (#authentication.principal.deptLeaderByProfile or #authentication.principal.principalByProfile))"
                         th:classappend="${pageTitle != null and pageTitle.contains('Duyệt') ? 'active' : ''}">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
