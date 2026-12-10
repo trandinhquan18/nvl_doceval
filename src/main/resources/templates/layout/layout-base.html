@@ -95,7 +95,7 @@
                         <span>Tổng hợp xếp loại NQ52</span>
                     </a>
                     <a th:href="@{/nq52/digital-signature}" class="sidebar-link"
-                        sec:authorize="hasRole('ADMIN') or hasAuthority('NQ52_SIGNATURE')"
+                        sec:authorize="hasAuthority('NQ52_SIGNATURE')"
                         th:classappend="${pageTitle != null and pageTitle.contains('Chữ ký số') ? 'active' : ''}">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M12 20h9"></path>

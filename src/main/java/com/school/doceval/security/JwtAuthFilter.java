@@ -124,7 +124,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             authorities.add(new SimpleGrantedAuthority(Permission.NQ52_ACCESS));
             authorities.add(new SimpleGrantedAuthority(Permission.NQ52_REVIEW));
             authorities.add(new SimpleGrantedAuthority(Permission.NQ52_SUMMARY));
-            authorities.add(new SimpleGrantedAuthority(Permission.NQ52_SIGNATURE));
             authorities.add(new SimpleGrantedAuthority(Permission.USER_VIEW));
             authorities.add(new SimpleGrantedAuthority(Permission.USER_CREATE));
             authorities.add(new SimpleGrantedAuthority(Permission.USER_UPDATE));
