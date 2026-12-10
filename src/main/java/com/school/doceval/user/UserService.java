@@ -143,8 +143,11 @@ public class UserService {
     }
 
     @Transactional
-    public User updateUser(Long id, String lastName, String givenName, Long departmentId,
-                           Long campusId, List<Long> roleIds) {
+    public User updateUser(Long id, String lastName, String givenName,
+                           java.time.LocalDate dateOfBirth, String positionTitle,
+                           String jobPosition, String positionGroup,
+                           String contractType, String teachingSubject,
+                           Long departmentId, Long campusId, List<Long> roleIds) {
         User user = getById(id);
 
         Department department = departmentRepository.findById(departmentId)
@@ -154,6 +157,14 @@ public class UserService {
 
         user.setLastName(lastName.trim());
         user.setGivenName(givenName.trim());
+        user.setDateOfBirth(dateOfBirth);
+        if (currentUserHasAdminRole()) {
+            user.setPositionTitle(trimToNull(positionTitle));
+            user.setJobPosition(trimToNull(jobPosition));
+            user.setPositionGroup(trimToNull(positionGroup));
+        }
+        user.setContractType(trimToNull(contractType));
+        user.setTeachingSubject(trimToNull(teachingSubject));
         user.setDepartment(department);
         user.setCampus(campus);
 

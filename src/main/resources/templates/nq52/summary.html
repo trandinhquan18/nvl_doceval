@@ -621,22 +621,6 @@
                 </div>
             </div>
 
-            <!-- 6. Đã ký số BGH -->
-            <div class="kpi-card kpi-card-signed">
-                <div class="kpi-icon">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
-                        <path d="m9 12 2 2 4-4"></path>
-                    </svg>
-                </div>
-                <div class="kpi-info">
-                    <span class="kpi-label" style="color: #7e22ce;">Ký số BGH</span>
-                    <div class="kpi-row">
-                        <span class="kpi-val" th:text="${summary.bghSignedCount}">0</span>
-                        <span class="kpi-pill" th:text="${summary.bghSignedCount > 0 ? 'Đã ký ' + summary.bghSignedCount : 'Chưa ký'}">Chưa ký</span>
-                    </div>
-                </div>
-            </div>
         </div>
 
         <!-- Mini Distribution Bar -->
@@ -666,7 +650,6 @@
                             Mức độ xếp loại chất lượng (BGH quyết định cuối cùng)
                         </th>
                         <th rowspan="2" style="min-width: 130px;">Ghi chú</th>
-                        <th rowspan="2" style="width: 120px;">Ký số BGH</th>
                         <th rowspan="2" style="width: 80px;">Thao tác</th>
                     </tr>
                     <tr>
@@ -678,63 +661,58 @@
                 </thead>
                 <tbody>
                     <tr th:if="${#lists.isEmpty(summary.items)}">
-                        <td colspan="11" style="text-align: center; padding: 30px; color: #94a3b8;">
+                        <td colspan="10" style="text-align: center; padding: 30px; color: #94a3b8;">
                             Không tìm thấy nhân sự hoặc phiếu đánh giá nào trong tiêu chí lọc.
                         </td>
                     </tr>
-                    <tr th:each="item : ${summary.items}">
-                        <td style="text-align: center; font-weight: 600;" th:text="${item.stt}">1</td>
-                        <td>
-                            <strong th:text="${item.fullName}">Nguyễn Văn A</strong>
-                            <div th:if="${item.departmentName != null}" style="font-size: 11.5px; color: #64748b;" th:text="${item.departmentName}">Tổ Toán - Tin</div>
-                        </td>
-                        <td style="text-align: center;" th:text="${item.birthYear != null and !item.birthYear.isEmpty() ? item.birthYear : '-'}">1985</td>
-                        <td th:text="${item.positionTitle}">Giáo viên Toán – Tin</td>
+                    <th:block th:unless="${#lists.isEmpty(summary.items)}"
+                              th:with="groups=${ {{'I. Biên chế', summary.permanentItems}, {'II. Lao động hợp đồng', summary.contractItems}} }">
+                        <th:block th:each="grp : ${groups}">
+                            <tr style="background: #f8fafc;">
+                                <td colspan="10" style="font-weight: 700; color: #0f172a; padding: 9px 14px;" th:text="${grp[0]}">I. Biên chế</td>
+                            </tr>
+                            <tr th:each="item : ${grp[1]}">
+                                <td style="text-align: center; font-weight: 600;" th:text="${item.stt}">1</td>
+                                <td>
+                                    <strong th:text="${item.fullName}">Nguyễn Văn A</strong>
+                                    <div th:if="${item.departmentName != null}" style="font-size: 11.5px; color: #64748b;" th:text="${item.departmentName}">Tổ Toán - Tin</div>
+                                </td>
+                                <td style="text-align: center;" th:text="${item.birthYear != null and !item.birthYear.isEmpty() ? item.birthYear : '-'}">1985</td>
+                                <td th:text="${item.positionTitle}">Giáo viên Toán – Tin</td>
 
-                        <!-- 4 Cột xếp loại BGH -->
-                        <td style="text-align: center;">
-                            <span th:if="${item.isExcellent()}" class="mark-x mark-x-exc" title="Hoàn thành Xuất sắc nhiệm vụ">x</span>
-                        </td>
-                        <td style="text-align: center;">
-                            <span th:if="${item.isGood()}" class="mark-x mark-x-good" title="Hoàn thành tốt nhiệm vụ">x</span>
-                        </td>
-                        <td style="text-align: center;">
-                            <span th:if="${item.isSatisfactory()}" class="mark-x mark-x-sat" title="Hoàn thành nhiệm vụ">x</span>
-                        </td>
-                        <td style="text-align: center;">
-                            <span th:if="${item.isUnsatisfactory()}" class="mark-x mark-x-unsat" title="Không hoàn thành nhiệm vụ">x</span>
-                        </td>
+                                <!-- 4 Cột xếp loại BGH -->
+                                <td style="text-align: center;">
+                                    <span th:if="${item.isExcellent()}" class="mark-x mark-x-exc" title="Hoàn thành Xuất sắc nhiệm vụ">x</span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span th:if="${item.isGood()}" class="mark-x mark-x-good" title="Hoàn thành tốt nhiệm vụ">x</span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span th:if="${item.isSatisfactory()}" class="mark-x mark-x-sat" title="Hoàn thành nhiệm vụ">x</span>
+                                </td>
+                                <td style="text-align: center;">
+                                    <span th:if="${item.isUnsatisfactory()}" class="mark-x mark-x-unsat" title="Không hoàn thành nhiệm vụ">x</span>
+                                </td>
 
-                        <!-- Ghi chú -->
-                        <td style="font-size: 12.5px; color: #475569;" th:text="${item.bghNotes != null ? item.bghNotes : ''}"></td>
+                                <!-- Ghi chú (để trống theo yêu cầu) -->
+                                <td style="font-size: 12.5px; color: #475569;"></td>
 
-                        <!-- Trạng thái ký số BGH -->
-                        <td style="text-align: center;">
-                            <span th:if="${item.bghSigned}" class="sig-badge" th:title="'Ký bởi: ' + ${item.bghSignerName} + ' (' + ${item.bghSignedAtFormatted} + ')'">
-                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                                    <polyline points="20 6 9 17 4 12"></polyline>
-                                </svg>
-                                Đã ký số BGH
-                            </span>
-                            <span th:unless="${item.bghSigned}" class="unsig-badge">
-                                Chưa ký số
-                            </span>
-                        </td>
-
-                        <!-- Thao tác xem chi tiết -->
-                        <td style="text-align: center;">
-                            <a th:if="${item.evaluationId != null}"
-                               th:href="@{/nq52/evaluations/{id}(id=${item.evaluationId})}"
-                               class="btn btn-sm btn-outline-primary"
-                               style="font-size: 11.5px; padding: 4px 8px;"
-                               title="Xem chi tiết phiếu đánh giá">
-                                Xem
-                            </a>
-                            <span th:unless="${item.evaluationId != null}" style="font-size: 11.5px; color: #94a3b8;">
-                                -
-                            </span>
-                        </td>
-                    </tr>
+                                <!-- Thao tác xem chi tiết -->
+                                <td style="text-align: center;">
+                                    <a th:if="${item.evaluationId != null}"
+                                       th:href="@{/nq52/evaluations/{id}(id=${item.evaluationId})}"
+                                       class="btn btn-sm btn-outline-primary"
+                                       style="font-size: 11.5px; padding: 4px 8px;"
+                                       title="Xem chi tiết phiếu đánh giá">
+                                        Xem
+                                    </a>
+                                    <span th:unless="${item.evaluationId != null}" style="font-size: 11.5px; color: #94a3b8;">
+                                        -
+                                    </span>
+                                </td>
+                            </tr>
+                        </th:block>
+                    </th:block>
                 </tbody>
                 <tfoot>
                     <tr class="summary-row-total">
@@ -745,7 +723,7 @@
                         <td style="text-align: center; font-weight: 800; color: #1d4ed8;" th:text="${summary.goodCount}">0</td>
                         <td style="text-align: center; font-weight: 800; color: #b45309;" th:text="${summary.satisfactoryCount}">0</td>
                         <td style="text-align: center; font-weight: 800; color: #b91c1c;" th:text="${summary.unsatisfactoryCount}">0</td>
-                        <td colspan="3"></td>
+                        <td colspan="2"></td>
                     </tr>
                 </tfoot>
             </table>

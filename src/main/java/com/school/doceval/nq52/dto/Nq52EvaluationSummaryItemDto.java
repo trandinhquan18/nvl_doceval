@@ -33,6 +33,7 @@ public class Nq52EvaluationSummaryItemDto {
     private boolean bghSigned;
     private String bghSignerName;
     private String bghSignedAtFormatted;
+    private boolean contractLabor;
 
     public Nq52EvaluationSummaryItemDto() {}
 
@@ -95,6 +96,9 @@ public class Nq52EvaluationSummaryItemDto {
 
     public String getBghSignedAtFormatted() { return bghSignedAtFormatted; }
     public void setBghSignedAtFormatted(String bghSignedAtFormatted) { this.bghSignedAtFormatted = bghSignedAtFormatted; }
+
+    public boolean isContractLabor() { return contractLabor; }
+    public void setContractLabor(boolean contractLabor) { this.contractLabor = contractLabor; }
 
     // === Helpers xác định mức độ xếp loại cuối cùng của Ban Giám Hiệu ===
 

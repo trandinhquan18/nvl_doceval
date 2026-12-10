@@ -1436,16 +1436,17 @@ public class Nq52SignatureService {
     }
 
     private boolean isAdmin(User user) {
-        if (user == null || user.getRoles() == null)
+        if (user == null)
             return false;
-        boolean isBgh = user.getRoles().stream()
-                .anyMatch(r -> "BGH".equalsIgnoreCase(r.getCode()) || "ROLE_BGH".equalsIgnoreCase(r.getCode()));
-        if (isBgh) return true;
-        boolean isAdmin = user.getRoles().stream()
-                .anyMatch(r -> "ADMIN".equalsIgnoreCase(r.getCode()) || "ROLE_ADMIN".equalsIgnoreCase(r.getCode()));
-        boolean isStaffOrLeader = user.getRoles().stream()
-                .anyMatch(r -> "TEACHER".equalsIgnoreCase(r.getCode()) || "DEPT_LEADER".equalsIgnoreCase(r.getCode()));
-        return isAdmin && !isStaffOrLeader;
+        if (user.isBghByPositionGroup())
+            return true;
+        if (user.getRoles() == null)
+            return false;
+        return user.getRoles().stream()
+                .anyMatch(r -> "ADMIN".equalsIgnoreCase(r.getCode())
+                        || "ROLE_ADMIN".equalsIgnoreCase(r.getCode())
+                        || "BGH".equalsIgnoreCase(r.getCode())
+                        || "ROLE_BGH".equalsIgnoreCase(r.getCode()));
     }
 
     private String formatProviderName(String provider) {

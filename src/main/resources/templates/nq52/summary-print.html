@@ -229,27 +229,35 @@
                         Không tìm thấy viên chức nào theo tiêu chí lọc đã chọn.
                     </td>
                 </tr>
-                <tr th:each="item : ${summary.items}">
-                    <td class="text-center" th:text="${item.stt}">1</td>
-                    <td class="text-left" th:text="${item.fullName}">Nguyễn Văn A</td>
-                    <td class="text-center" th:text="${item.birthYear != null and !item.birthYear.isEmpty() ? item.birthYear : ''}">1985</td>
-                    <td class="text-left" th:text="${item.positionTitle}">Giáo viên Toán – Tin</td>
+                <th:block th:unless="${#lists.isEmpty(summary.items)}"
+                          th:with="groups=${ {{'I. Biên chế', summary.permanentItems}, {'II. Lao động hợp đồng', summary.contractItems}} }">
+                    <th:block th:each="grp : ${groups}">
+                        <tr>
+                            <td colspan="9" class="text-left text-bold" style="font-weight: bold;" th:text="${grp[0]}">I. Biên chế</td>
+                        </tr>
+                        <tr th:each="item : ${grp[1]}">
+                            <td class="text-center" th:text="${item.stt}">1</td>
+                            <td class="text-left" th:text="${item.fullName}">Nguyễn Văn A</td>
+                            <td class="text-center" th:text="${item.birthYear != null and !item.birthYear.isEmpty() ? item.birthYear : ''}">1985</td>
+                            <td class="text-left" th:text="${item.positionTitle}">Giáo viên Toán – Tin</td>
 
-                    <td class="text-center">
-                        <span th:if="${item.isExcellent()}" class="mark-x">x</span>
-                    </td>
-                    <td class="text-center">
-                        <span th:if="${item.isGood()}" class="mark-x">x</span>
-                    </td>
-                    <td class="text-center">
-                        <span th:if="${item.isSatisfactory()}" class="mark-x">x</span>
-                    </td>
-                    <td class="text-center">
-                        <span th:if="${item.isUnsatisfactory()}" class="mark-x">x</span>
-                    </td>
+                            <td class="text-center">
+                                <span th:if="${item.isExcellent()}" class="mark-x">x</span>
+                            </td>
+                            <td class="text-center">
+                                <span th:if="${item.isGood()}" class="mark-x">x</span>
+                            </td>
+                            <td class="text-center">
+                                <span th:if="${item.isSatisfactory()}" class="mark-x">x</span>
+                            </td>
+                            <td class="text-center">
+                                <span th:if="${item.isUnsatisfactory()}" class="mark-x">x</span>
+                            </td>
 
-                    <td class="text-left" style="font-size: 9pt;"></td>
-                </tr>
+                            <td class="text-left" style="font-size: 9pt;"></td>
+                        </tr>
+                    </th:block>
+                </th:block>
             </tbody>
             <tfoot>
                 <tr style="font-weight: bold; background-color: #f9f9f9;">

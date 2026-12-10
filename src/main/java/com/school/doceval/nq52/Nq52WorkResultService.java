@@ -550,8 +550,8 @@ public class Nq52WorkResultService {
     }
 
     public boolean isAdmin(User user) {
-        return hasRole(user, "BGH")
-                || (hasRole(user, "ADMIN") && !hasRole(user, "TEACHER") && !hasRole(user, "DEPT_LEADER"));
+        if (user == null) return false;
+        return hasRole(user, "ADMIN") || hasRole(user, "BGH") || user.isBghByPositionGroup();
     }
 
     public boolean isReviewer(User user) {

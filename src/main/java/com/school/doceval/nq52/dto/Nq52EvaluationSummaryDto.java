@@ -89,6 +89,16 @@ public class Nq52EvaluationSummaryDto {
     public List<Nq52EvaluationSummaryItemDto> getItems() { return items; }
     public void setItems(List<Nq52EvaluationSummaryItemDto> items) { this.items = items; }
 
+    public List<Nq52EvaluationSummaryItemDto> getPermanentItems() {
+        if (items == null) return List.of();
+        return items.stream().filter(i -> !i.isContractLabor()).toList();
+    }
+
+    public List<Nq52EvaluationSummaryItemDto> getContractItems() {
+        if (items == null) return List.of();
+        return items.stream().filter(Nq52EvaluationSummaryItemDto::isContractLabor).toList();
+    }
+
     public double getExcellentPercent() {
         return totalCount > 0 ? (double) excellentCount * 100.0 / totalCount : 0.0;
     }

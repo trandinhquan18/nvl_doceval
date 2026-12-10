@@ -243,13 +243,7 @@
         }
     </style>
 
-    <!-- Flash message -->
-    <div th:if="${successMessage}" class="alert alert-success alert-dismissible" role="alert">
-        <span th:text="${successMessage}">Thao tác thành công!</span>
-    </div>
-    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible" role="alert">
-        <span th:text="${errorMessage}">Đã xảy ra lỗi!</span>
-    </div>
+
 
     <!-- Reviewer Quick Banner -->
     <div th:if="${isReviewer}" class="reviewer-banner">

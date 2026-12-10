@@ -4,6 +4,8 @@ import com.school.doceval.campus.CampusRepository;
 import com.school.doceval.common.exception.BusinessException;
 import com.school.doceval.department.DepartmentRepository;
 import com.school.doceval.role.RoleRepository;
+import com.school.doceval.security.CurrentUser;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
@@ -38,17 +40,20 @@ public class AdminAccountController {
     private final CampusRepository campusRepository;
     private final RoleRepository roleRepository;
     private final AdminAccountService adminAccountService;
+    private final UserService userService;
 
     public AdminAccountController(UserRepository userRepository,
                                   DepartmentRepository departmentRepository,
                                   CampusRepository campusRepository,
                                   RoleRepository roleRepository,
-                                  AdminAccountService adminAccountService) {
+                                  AdminAccountService adminAccountService,
+                                  UserService userService) {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
         this.campusRepository = campusRepository;
         this.roleRepository = roleRepository;
         this.adminAccountService = adminAccountService;
+        this.userService = userService;
     }
 
     @GetMapping
@@ -173,6 +178,52 @@ public class AdminAccountController {
                 msg += " và đã gửi thông báo qua email.";
             }
             redirectAttributes.addFlashAttribute("successMessage", msg);
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/accounts";
+    }
+
+    @PostMapping("/{id}/lock")
+    public String lockAccount(
+            @PathVariable("id") Long id,
+            @RequestParam(name = "lockReason", required = false) String lockReason,
+            RedirectAttributes redirectAttributes) {
+        try {
+            if (lockReason == null || lockReason.trim().length() < 5) {
+                throw new BusinessException("Vui lòng nhập lý do khoá tài khoản tối thiểu 5 ký tự.");
+            }
+            userService.lockUser(id, lockReason);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã khoá tài khoản thành công!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/accounts";
+    }
+
+    @PostMapping("/{id}/unlock")
+    public String unlockAccount(
+            @PathVariable("id") Long id,
+            RedirectAttributes redirectAttributes) {
+        try {
+            userService.unlockUser(id);
+            redirectAttributes.addFlashAttribute("successMessage", "Đã mở khoá tài khoản thành công!");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/accounts";
+    }
+
+    @PostMapping("/{id}/delete")
+    public String deleteAccount(
+            @PathVariable("id") Long id,
+            @RequestParam(name = "confirmEmail", required = false) String confirmEmail,
+            @AuthenticationPrincipal CurrentUser currentUser,
+            RedirectAttributes redirectAttributes) {
+        try {
+            userService.deleteUser(id, confirmEmail, currentUser);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Đã xoá tài khoản thành công. Toàn bộ hồ sơ đánh giá NQ52 của người dùng vẫn được bảo toàn lưu trữ.");
         } catch (BusinessException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
