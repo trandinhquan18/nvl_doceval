@@ -82,8 +82,8 @@ public class SecurityConfig {
                         .requestMatchers("/admin/accounts/**").hasRole("ADMIN")
                         .requestMatchers("/admin/feedbacks/**").hasRole("ADMIN")
                         .requestMatchers("/admin/**").authenticated()
-                        // NQ52 module routes (chỉ mở cho ADMIN hoặc tài khoản có quyền NQ52_ACCESS được tick)
-                        .requestMatchers("/nq52/**", "/api/nq52/**").hasAnyAuthority("ROLE_ADMIN", "NQ52_ACCESS")
+                        // NQ52 module routes (tuân theo đúng quyền NQ52_ACCESS được tick, kể cả ADMIN)
+                        .requestMatchers("/nq52/**", "/api/nq52/**").hasAuthority("NQ52_ACCESS")
                         // API endpoints
                         .requestMatchers("/api/dashboard/**").authenticated()
                         // Everything else requires authentication
