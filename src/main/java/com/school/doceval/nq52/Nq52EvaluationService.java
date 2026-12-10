@@ -462,7 +462,7 @@ public class Nq52EvaluationService {
         boolean isManagementTarget = isManagementTarget(eval);
         boolean isPrincipal = isPrincipal(bghAdmin);
         boolean isSysAdmin = isSystemAdmin(bghAdmin);
-        if (!isSysAdmin && !hasPermission(bghAdmin, PERM_NQ52_REVIEW)) {
+        if (!hasPermission(bghAdmin, PERM_NQ52_REVIEW)) {
             throw new AccessDeniedException("Tài khoản chưa được cấp quyền duyệt & thẩm định Nghị quyết 52 (NQ52_REVIEW).");
         }
         if (isManagementTarget) {
@@ -625,10 +625,11 @@ public class Nq52EvaluationService {
         Long deptId = filterDepartmentId;
         Long campusId = filterCampusId;
 
+        if (!hasPermission(reviewer, PERM_NQ52_REVIEW)) {
+            return Collections.emptyList();
+        }
         if (isSysAdmin) {
             // Quản trị viên xem toàn bộ
-        } else if (!hasPermission(reviewer, PERM_NQ52_REVIEW)) {
-            return Collections.emptyList();
         } else if (isPrincipal) {
             // Hiệu trưởng xem phiếu cán bộ quản lý ở tất cả các điểm trường / phân hiệu
         } else if (isAdmin) {
@@ -785,9 +786,9 @@ public class Nq52EvaluationService {
 
     public boolean canReview(User user, Nq52Evaluation eval) {
         if (user == null || eval == null) return false;
-        // Quản trị (Admin) sử dụng được tất cả các tính năng
-        if (isSystemAdmin(user)) return true;
         if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
+        // Quản trị (Admin) sử dụng được tất cả các tính năng khi được bật quyền
+        if (isSystemAdmin(user)) return true;
         // Phiếu của Phó hiệu trưởng, Tổ trưởng chuyên môn, Tổ phó chuyên môn chỉ do Hiệu trưởng duyệt trực tiếp
         if (isManagementTarget(eval)) {
             return isPrincipal(user);
@@ -798,10 +799,10 @@ public class Nq52EvaluationService {
 
     public boolean canBghReview(User user, Nq52Evaluation eval) {
         if (user == null || eval == null) return false;
+        if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
         if (isSystemAdmin(user)) {
             return eval.getStatus() != Nq52Status.DRAFT;
         }
-        if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
         if (isManagementTarget(eval)) {
             return isPrincipal(user) && eval.getStatus() != Nq52Status.DRAFT;
         }
@@ -815,7 +816,6 @@ public class Nq52EvaluationService {
 
     public boolean isReviewer(User user) {
         if (user == null) return false;
-        if (isSystemAdmin(user)) return true;
         return hasPermission(user, PERM_NQ52_REVIEW);
     }
 
@@ -845,7 +845,7 @@ public class Nq52EvaluationService {
     }
 
     public boolean canViewSummary(User user) {
-        return isSystemAdmin(user) || hasPermission(user, com.school.doceval.role.Permission.NQ52_SUMMARY);
+        return hasPermission(user, com.school.doceval.role.Permission.NQ52_SUMMARY);
     }
 
     /**

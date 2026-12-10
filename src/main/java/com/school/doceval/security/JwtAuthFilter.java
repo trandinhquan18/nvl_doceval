@@ -103,36 +103,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
      */
     private Set<GrantedAuthority> loadAuthorities(User user) {
         Set<GrantedAuthority> authorities = new HashSet<>();
-        boolean hasAdminRole = false;
 
         for (Role role : user.getRoles()) {
-            if ("ADMIN".equalsIgnoreCase(role.getCode())) {
-                hasAdminRole = true;
-            }
             // Thêm role code dạng ROLE_ADMIN, ROLE_TEACHER
             authorities.add(new SimpleGrantedAuthority("ROLE_" + role.getCode()));
-            // Thêm tất cả permission codes
+            // Nạp đúng các permission codes đang được tick cho vai trò (kể cả vai trò ADMIN)
             for (Permission permission : role.getPermissions()) {
                 authorities.add(new SimpleGrantedAuthority(permission.getCode()));
             }
-        }
-
-        // Quản trị (Admin) sử dụng được tất cả các tính năng
-        if (hasAdminRole) {
-            authorities.add(new SimpleGrantedAuthority("ROLE_BGH"));
-            authorities.add(new SimpleGrantedAuthority("ROLE_DEPT_LEADER"));
-            authorities.add(new SimpleGrantedAuthority(Permission.NQ52_ACCESS));
-            authorities.add(new SimpleGrantedAuthority(Permission.NQ52_REVIEW));
-            authorities.add(new SimpleGrantedAuthority(Permission.NQ52_SUMMARY));
-            authorities.add(new SimpleGrantedAuthority(Permission.USER_VIEW));
-            authorities.add(new SimpleGrantedAuthority(Permission.USER_CREATE));
-            authorities.add(new SimpleGrantedAuthority(Permission.USER_UPDATE));
-            authorities.add(new SimpleGrantedAuthority(Permission.USER_DELETE));
-            authorities.add(new SimpleGrantedAuthority(Permission.USER_LOCK));
-            authorities.add(new SimpleGrantedAuthority(Permission.ROLE_MANAGE));
-            authorities.add(new SimpleGrantedAuthority(Permission.DEPARTMENT_MANAGE));
-            authorities.add(new SimpleGrantedAuthority(Permission.CAMPUS_MANAGE));
-            authorities.add(new SimpleGrantedAuthority(Permission.AUDIT_VIEW));
         }
 
         return authorities;
