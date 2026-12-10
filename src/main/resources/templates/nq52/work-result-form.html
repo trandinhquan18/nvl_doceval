@@ -175,13 +175,7 @@
                 </div>
             </div>
 
-            <!-- Flash message -->
-            <div th:if="${successMessage}" class="alert alert-success alert-dismissible" role="alert">
-                <span th:text="${successMessage}">Thao tác thành công!</span>
-            </div>
-            <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible" role="alert">
-                <span th:text="${errorMessage}">Đã xảy ra lỗi!</span>
-            </div>
+
 
             <!-- Banner cảnh báo Ban Giám Hiệu khi hồ sơ chưa qua thẩm định cấp Tổ -->
             <div th:if="${isWaitingDeptReview}" class="alert" style="background: #fffbeb; border: 1.5px solid #fde68a; border-left: 5px solid #d97706; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; color: #92400e;">

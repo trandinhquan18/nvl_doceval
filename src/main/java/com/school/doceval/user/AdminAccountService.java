@@ -195,7 +195,6 @@ public class AdminAccountService {
                 "Email",
                 "Ngày sinh",
                 "Chức vụ/ Chức danh",
-                "Tổ Chuyên Môn",
                 "Điểm trường/Phân hiệu",
                 "Vị trí việc làm",
                 "Nhóm chức vụ",
@@ -215,12 +214,11 @@ public class AdminAccountService {
             sampleRow.createCell(1).setCellValue("xuanai262@gmail.com");
             sampleRow.createCell(2).setCellValue("26/02/1992");
             sampleRow.createCell(3).setCellValue("Giáo viên");
-            sampleRow.createCell(4).setCellValue("Tổ Toán-Tin");
-            sampleRow.createCell(5).setCellValue("Phân hiệu 2");
-            sampleRow.createCell(6).setCellValue("Giáo viên THCS hạng III");
-            sampleRow.createCell(7).setCellValue("Viên chức giảng dạy");
-            sampleRow.createCell(8).setCellValue("Hợp đồng làm việc không xác định thời hạn");
-            sampleRow.createCell(9).setCellValue("Toán - Tin");
+            sampleRow.createCell(4).setCellValue("Phân hiệu 2");
+            sampleRow.createCell(5).setCellValue("Giáo viên THCS hạng III");
+            sampleRow.createCell(6).setCellValue("Viên chức giảng dạy");
+            sampleRow.createCell(7).setCellValue("Hợp đồng làm việc không xác định thời hạn");
+            sampleRow.createCell(8).setCellValue("Toán - Tin");
 
             for (int i = 0; i < headers.length; i++) {
                 sheet.autoSizeColumn(i);
@@ -274,12 +272,11 @@ public class AdminAccountService {
                 String emailRaw = getCellText(row.getCell(1), formatter);
                 LocalDate dob = parseDateCell(row.getCell(2), formatter);
                 String positionTitle = getCellText(row.getCell(3), formatter);
-                String deptName = getCellText(row.getCell(4), formatter);
-                String campusName = getCellText(row.getCell(5), formatter);
-                String jobPosition = getCellText(row.getCell(6), formatter);
-                String positionGroup = getCellText(row.getCell(7), formatter);
-                String contractType = getCellText(row.getCell(8), formatter);
-                String teachingSubject = getCellText(row.getCell(9), formatter);
+                String campusName = getCellText(row.getCell(4), formatter);
+                String jobPosition = getCellText(row.getCell(5), formatter);
+                String positionGroup = getCellText(row.getCell(6), formatter);
+                String contractType = getCellText(row.getCell(7), formatter);
+                String teachingSubject = getCellText(row.getCell(8), formatter);
 
                 if (fullName == null || fullName.isBlank()) {
                     result.incrementSkipped();
@@ -304,10 +301,8 @@ public class AdminAccountService {
                     continue;
                 }
 
-                Department matchedDept = matchDepartment(deptName, allDepartments);
-                if (matchedDept == null && !allDepartments.isEmpty()) {
-                    matchedDept = allDepartments.get(0);
-                }
+                Department matchedDept = resolveDepartmentBySubjectOrRole(
+                        teachingSubject, positionTitle, jobPosition, positionGroup, allDepartments);
 
                 Campus matchedCampus = matchCampus(campusName, allCampuses);
                 if (matchedCampus == null) {
@@ -382,6 +377,38 @@ public class AdminAccountService {
             sb.append(all.charAt(RANDOM.nextInt(all.length())));
         }
         return sb.toString();
+    }
+
+    private Department resolveDepartmentBySubjectOrRole(String teachingSubject, String positionTitle,
+                                                        String jobPosition, String positionGroup,
+                                                        List<Department> departments) {
+        String targetDeptName = "Tổ Văn Phòng";
+        if (teachingSubject != null && !teachingSubject.isBlank()) {
+            String s = teachingSubject.trim().toLowerCase(Locale.ROOT);
+            if (s.contains("tiếng anh") || s.contains("anh văn") || s.contains("ngoại ngữ")) {
+                targetDeptName = "Tổ Tiếng Anh";
+            } else if (s.contains("toán") || s.contains("tin học") || s.matches(".*\\btin\\b.*")) {
+                targetDeptName = "Tổ Toán-Tin";
+            } else if (s.contains("ngữ văn") || s.contains("gdcd") || s.contains("giáo dục công dân")
+                    || s.contains("công dân") || (s.matches(".*\\bvăn\\b.*") && !s.contains("văn phòng") && !s.contains("văn thư"))) {
+                targetDeptName = "Tổ Ngữ Văn-GDCD";
+            } else if (s.contains("khtn") || s.contains("khoa học tự nhiên") || s.contains("công nghệ")
+                    || s.contains("vật l") || s.contains("hóa") || s.contains("hoá") || s.contains("sinh")) {
+                targetDeptName = "Tổ KHTN-Công Nghệ";
+            } else if (s.contains("lịch sử") || s.contains("địa l") || s.contains("gdđp")
+                    || s.contains("giáo dục địa phương") || s.matches(".*\\bsử\\b.*") || s.matches(".*\\bđịa\\b.*")) {
+                targetDeptName = "Tổ Lịch Sử-Địa Lí";
+            } else if (s.contains("nghệ thuật") || s.contains("gdtc") || s.contains("thể dục")
+                    || s.contains("giáo dục thể chất") || s.contains("âm nhạc") || s.contains("mỹ thuật")
+                    || s.contains("mĩ thuật") || s.contains("hđtn") || s.contains("trải nghiệm")) {
+                targetDeptName = "Tổ Nghệ Thuật-GDTC";
+            }
+        }
+        Department matched = matchDepartment(targetDeptName, departments);
+        if (matched != null) {
+            return matched;
+        }
+        return departments.isEmpty() ? null : departments.get(0);
     }
 
     private Department matchDepartment(String input, List<Department> departments) {

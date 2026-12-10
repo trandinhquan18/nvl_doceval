@@ -80,10 +80,10 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**").permitAll()
                         // Admin routes (kiểm tra chi tiết qua @PreAuthorize từng controller để Admin phân quyền linh hoạt)
                         .requestMatchers("/admin/accounts/**").hasRole("ADMIN")
-                        .requestMatchers("/admin/feedbacks/**").hasAnyRole("ADMIN", "BGH")
+                        .requestMatchers("/admin/feedbacks/**").hasRole("ADMIN")
                         .requestMatchers("/admin/**").authenticated()
-                        // NQ52 module routes (chỉ mở cho ADMIN, BGH hoặc tài khoản có quyền NQ52_ACCESS)
-                        .requestMatchers("/nq52/**", "/api/nq52/**").hasAnyAuthority("ROLE_ADMIN", "ROLE_BGH", "NQ52_ACCESS")
+                        // NQ52 module routes (chỉ mở cho ADMIN hoặc tài khoản có quyền NQ52_ACCESS được tick)
+                        .requestMatchers("/nq52/**", "/api/nq52/**").hasAnyAuthority("ROLE_ADMIN", "NQ52_ACCESS")
                         // API endpoints
                         .requestMatchers("/api/dashboard/**").authenticated()
                         // Everything else requires authentication

@@ -149,6 +149,12 @@ public class AdminUserController {
             AdminUserUpdateForm form = new AdminUserUpdateForm();
             form.setLastName(user.getLastName());
             form.setGivenName(user.getGivenName());
+            form.setDateOfBirth(user.getDateOfBirth());
+            form.setPositionTitle(user.getPositionTitle());
+            form.setJobPosition(user.getJobPosition());
+            form.setPositionGroup(user.getPositionGroup());
+            form.setContractType(user.getContractType());
+            form.setTeachingSubject(user.getTeachingSubject());
             if (user.getDepartment() != null) form.setDepartmentId(user.getDepartment().getId());
             if (user.getCampus() != null) form.setCampusId(user.getCampus().getId());
             List<Long> roleIds = user.getRoles().stream().map(r -> r.getId()).toList();
@@ -177,9 +183,15 @@ public class AdminUserController {
                         id,
                         userForm.getLastName(),
                         userForm.getGivenName(),
+                        userForm.getDateOfBirth(),
+                        userForm.getPositionTitle(),
+                        userForm.getJobPosition(),
+                        userForm.getPositionGroup(),
+                        userForm.getContractType(),
+                        userForm.getTeachingSubject(),
                         userForm.getDepartmentId(),
                         userForm.getCampusId(),
-                        userForm.getRoleIds()
+                        null
                 );
                 redirectAttributes.addFlashAttribute("successMessage", "Cập nhật tài khoản thành công!");
                 return "redirect:/admin/users/" + id;

@@ -128,19 +128,17 @@ public class Nq52EvaluationController {
         // Cấp 1: Giáo viên tự chấm (Chủ sở hữu khi phiếu đang ở trạng thái DRAFT)
         boolean canEdit = isOwner && eval.getStatus() == Nq52Status.DRAFT;
 
+        boolean isSysAdmin = evaluationService.isSystemAdmin(user);
         boolean isPrincipal = evaluationService.isPrincipal(user);
         boolean isManagementTarget = evaluationService.isManagementTarget(eval);
 
-        // Cấp 2: Tổ trưởng đánh giá (hoặc Hiệu trưởng đánh giá trực tiếp đối với cán bộ quản lý)
+        // Cấp 2: Tổ trưởng/Tổ phó đánh giá (hoặc Hiệu trưởng/Admin đánh giá trực tiếp đối với cán bộ quản lý)
         boolean canReview = isManagementTarget
-                ? (isPrincipal && eval.getStatus() != Nq52Status.DRAFT)
-                : (!isAdmin && evaluationService.canReview(user, eval) && eval.getStatus() != Nq52Status.DRAFT);
+                ? ((isPrincipal || isSysAdmin) && eval.getStatus() != Nq52Status.DRAFT)
+                : ((isSysAdmin || !isAdmin) && evaluationService.canReview(user, eval) && eval.getStatus() != Nq52Status.DRAFT);
 
-        // Cấp 3: Ban Giám Hiệu / Hiệu trưởng đánh giá chính thức
-        // Với cán bộ quản lý (Phó hiệu trưởng, Tổ trưởng, Tổ phó): Hiệu trưởng duyệt trực tiếp ngay từ SUBMITTED
-        boolean canBghReview = isManagementTarget
-                ? (isPrincipal && eval.getStatus() != Nq52Status.DRAFT)
-                : (isAdmin && (eval.getStatus() == Nq52Status.REVIEWED || eval.getStatus() == Nq52Status.COUNCIL_REVIEWED));
+        // Cấp 3: Ban Giám Hiệu / Hiệu trưởng / Admin đánh giá chính thức
+        boolean canBghReview = evaluationService.canBghReview(user, eval);
 
         Nq52EvaluationForm form = evaluationService.populateForm(eval);
 
@@ -326,12 +324,17 @@ public class Nq52EvaluationController {
         }
 
         boolean isAdmin = evaluationService.isAdmin(user);
-        boolean isPrincipal = evaluationService.isPrincipal(user);
+        boolean isSysAdmin = evaluationService.isSystemAdmin(user);
+        boolean isPrincipal = evaluationService.isPrincipal(user) || isSysAdmin;
         boolean canViewAllCampuses = isAdmin || isPrincipal;
+        boolean canFilterCampus = isSysAdmin || evaluationService.isPrincipal(user);
 
-        // Nếu không phải Ban Giám Hiệu / Hiệu trưởng (là Tổ trưởng): Cố định chặt chẽ theo Campus và Department của Tổ trưởng
-        if (!canViewAllCampuses) {
+        // Nếu không phải Hiệu trưởng hoặc Admin: Cố định theo Điểm trường / Phân hiệu của mình
+        if (!canFilterCampus) {
             campusId = (user.getCampus() != null) ? user.getCampus().getId() : null;
+        }
+        // Nếu là Tổ trưởng / Tổ phó: Cố định theo Tổ chuyên môn của mình
+        if (!canViewAllCampuses) {
             deptId = (user.getDepartment() != null) ? user.getDepartment().getId() : null;
         }
 
@@ -469,6 +472,7 @@ public class Nq52EvaluationController {
         model.addAttribute("isAdmin", isAdmin);
         model.addAttribute("isPrincipal", isPrincipal);
         model.addAttribute("canViewAllCampuses", canViewAllCampuses);
+        model.addAttribute("canFilterCampus", canFilterCampus);
         model.addAttribute("userDept", user.getDepartment());
         model.addAttribute("userCampus", user.getCampus());
         model.addAttribute("totalCount", totalSubmittedCount);

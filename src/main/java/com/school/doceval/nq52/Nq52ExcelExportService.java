@@ -1050,16 +1050,37 @@ public class Nq52ExcelExportService {
             sheet.addMergedRegion(new CellRangeAddress(headerRow1Idx, headerRow2Idx, 8, 8));
 
             // =========================================================================
-            // DỮ LIỆU CÁC DÒNG NHÂN SỰ
+            // DỮ LIỆU CÁC DÒNG NHÂN SỰ (I. Biên chế & II. Lao động hợp đồng)
             // =========================================================================
+            CellStyle groupHeaderStyle = workbook.createCellStyle();
+            groupHeaderStyle.setFont(fontBold);
+            groupHeaderStyle.setAlignment(HorizontalAlignment.LEFT);
+            groupHeaderStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+            setBorders(groupHeaderStyle);
+
             int countExcellent = 0;
             int countGood = 0;
             int countSatisfactory = 0;
             int countUnsatisfactory = 0;
 
-            List<Nq52EvaluationSummaryItemDto> items = summary.getItems();
-            if (items != null) {
-                for (Nq52EvaluationSummaryItemDto item : items) {
+            String[] groupTitles = { "I. Biên chế", "II. Lao động hợp đồng" };
+            List<List<Nq52EvaluationSummaryItemDto>> groupLists = List.of(
+                    summary.getPermanentItems(),
+                    summary.getContractItems()
+            );
+
+            for (int g = 0; g < groupTitles.length; g++) {
+                int gRowIdx = rowIdx++;
+                Row gRow = sheet.createRow(gRowIdx);
+                gRow.setHeightInPoints(22);
+                for (int c = 0; c <= 8; c++) {
+                    Cell gc = gRow.createCell(c);
+                    gc.setCellStyle(groupHeaderStyle);
+                }
+                gRow.getCell(0).setCellValue(groupTitles[g]);
+                sheet.addMergedRegion(new CellRangeAddress(gRowIdx, gRowIdx, 0, 8));
+
+                for (Nq52EvaluationSummaryItemDto item : groupLists.get(g)) {
                     Row dRow = sheet.createRow(rowIdx++);
                     dRow.setHeightInPoints(24);
 

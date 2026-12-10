@@ -225,13 +225,24 @@ public class User {
     }
 
     /**
-     * Kiểm tra người dùng có thông tin Nhóm chức vụ là Tổ trưởng (VD: "Tổ trưởng Chuyên môn") không
+     * Kiểm tra người dùng có thông tin Nhóm chức vụ là Tổ trưởng hoặc Tổ phó chuyên môn không
      */
     public boolean isDepartmentHeadByPositionGroup() {
         if (positionGroup == null || positionGroup.isBlank()) {
             return false;
         }
-        return positionGroup.trim().toLowerCase(java.util.Locale.ROOT).contains("tổ trưởng");
+        String lower = positionGroup.trim().toLowerCase(java.util.Locale.ROOT);
+        return lower.contains("tổ trưởng") || lower.contains("tổ phó");
+    }
+
+    /**
+     * Kiểm tra người dùng thuộc Ban Giám Hiệu theo Nhóm chức vụ (Hiệu trưởng, Phó hiệu trưởng).
+     */
+    public boolean isBghByPositionGroup() {
+        if (positionGroup == null || positionGroup.isBlank()) {
+            return false;
+        }
+        return positionGroup.trim().toLowerCase(java.util.Locale.ROOT).contains("hiệu trưởng");
     }
 
     /**
@@ -257,5 +268,15 @@ public class User {
         }
         String lower = positionGroup.trim().toLowerCase(java.util.Locale.ROOT);
         return lower.contains("hiệu trưởng") && !lower.contains("phó hiệu trưởng");
+    }
+
+    /**
+     * Kiểm tra người dùng có Nhóm chức vụ là Phó hiệu trưởng không.
+     */
+    public boolean isVicePrincipalByPositionGroup() {
+        if (positionGroup == null || positionGroup.isBlank()) {
+            return false;
+        }
+        return positionGroup.trim().toLowerCase(java.util.Locale.ROOT).contains("phó hiệu trưởng");
     }
 }

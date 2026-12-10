@@ -157,6 +157,8 @@ public class Nq52DocxExportService {
 
     private void fillHeaderAndSummaryParagraphs(XWPFDocument doc, Nq52Evaluation eval, Nq52EvaluationForm form, List<Nq52DigitalSignature> signatures) {
         boolean isContractLabor = eval.getUser() != null && eval.getUser().isContractLabor();
+        boolean isManagementRole = eval.getUser() != null
+                && (eval.getUser().isManagementPositionByPositionGroup() || eval.getUser().isBghByPositionGroup());
         String evalPeriod = "Kỳ đánh giá: Tháng " + eval.getEvaluationMonth() + " / Năm " + eval.getEvaluationYear();
         String teacherName = (isContractLabor ? "Họ và tên hợp đồng lao động: " : "Họ và tên viên chức: ") + eval.getTeacherNameSnapshot();
         String rawPosition = (eval.getUser() != null && eval.getUser().getPositionTitle() != null && !eval.getUser().getPositionTitle().isBlank())
@@ -259,6 +261,8 @@ public class Nq52DocxExportService {
                     replaceParagraphText(p, "", false, false, p.getAlignment());
                 }
                 continue;
+            } else if (!isContractLabor && isManagementRole && text.contains("không giữ chức vụ quản lý")) {
+                replaceParagraphText(p, "(Dành cho viên chức giữ chức vụ quản lý)", false, true, p.getAlignment());
             } else if (isContractLabor && text.contains("PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC")) {
                 replaceParagraphText(p, text.replace("VIÊN CHỨC", "HỢP ĐỒNG LAO ĐỘNG"), true, false, p.getAlignment());
             } else if (isContractLabor && text.contains("TỔNG HỢP KẾT QUẢ THEO DÕI, ĐÁNH GIÁ VIÊN CHỨC")) {
