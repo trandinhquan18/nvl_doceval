@@ -161,8 +161,8 @@ public class Nq52DocxExportService {
                 && (eval.getUser().isManagementPositionByPositionGroup() || eval.getUser().isBghByPositionGroup());
         String evalPeriod = "Kỳ đánh giá: Tháng " + eval.getEvaluationMonth() + " / Năm " + eval.getEvaluationYear();
         String teacherName = (isContractLabor ? "Họ và tên hợp đồng lao động: " : "Họ và tên viên chức: ") + eval.getTeacherNameSnapshot();
-        String rawPosition = (eval.getUser() != null && eval.getUser().getPositionTitle() != null && !eval.getUser().getPositionTitle().isBlank())
-                ? eval.getUser().getPositionTitle().trim()
+        String rawPosition = eval.getUser() != null
+                ? eval.getUser().resolveDisplayPositionTitle()
                 : (eval.getPositionTitle() != null && !eval.getPositionTitle().isBlank() ? eval.getPositionTitle().trim() : "Giáo viên");
         String position = "Chức vụ, chức danh: " + rawPosition;
         String professionalPosition = "Chức danh nghề nghiệp / Chức vụ: " + rawPosition;

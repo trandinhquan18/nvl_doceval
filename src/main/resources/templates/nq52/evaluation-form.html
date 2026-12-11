@@ -341,7 +341,7 @@
                     <div class="meta-item">
                         <span class="meta-label">Chức vụ, chức danh:</span>
                         <span class="meta-value"
-                            th:text="${eval.user != null and eval.user.positionTitle != null and !#strings.isEmpty(eval.user.positionTitle) ? eval.user.positionTitle : (eval.positionTitle != null ? eval.positionTitle : 'Giáo viên/ Nhân viên')}">Giáo viên/ Nhân viên</span>
+                            th:text="${eval.user != null ? eval.user.resolveDisplayPositionTitle() : (eval.positionTitle != null ? eval.positionTitle : 'Giáo viên/ Nhân viên')}">Giáo viên/ Nhân viên</span>
                     </div>
                     <div class="meta-item">
                         <span class="meta-label">Tổ bộ môn:</span>

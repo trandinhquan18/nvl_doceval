@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/layout-base :: layout(${pageTitle}, ~{::contentBlock})}">
+<body>
+<div th:fragment="contentBlock">
+    <style>
+        .arc-header-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 18px 22px;
+            margin-bottom: 18px;
+        }
+        .arc-pill-tag {
+            display: inline-flex;
+            align-items: center;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary, #0f766e);
+            background: var(--primary-light, #f0fdfa);
+            border: 1px solid var(--primary-border, #99f6e4);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+        .arc-title {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-main, #0f172a);
+        }
+        .arc-subtitle {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: var(--text-muted, #475569);
+        }
+        .arc-btn-zip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary, #0f766e);
+            color: #ffffff;
+            border: 1px solid var(--primary-hover, #115e59);
+            font-weight: 600;
+            font-size: 13.5px;
+            padding: 10px 18px;
+            border-radius: 9px;
+            text-decoration: none;
+        }
+        .arc-btn-zip:hover {
+            background: var(--primary-hover, #115e59);
+            color: #ffffff;
+        }
+        .arc-filter-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+        }
+        .arc-field {
+            flex: 0 1 auto;
+        }
+        .arc-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 5px;
+            white-space: nowrap;
+        }
+        .arc-field select {
+            width: auto;
+            max-width: 100%;
+            height: 38px;
+            padding: 6px 28px 6px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 9px;
+            font-size: 13px;
+            color: #0f172a;
+            background: #ffffff;
+            box-sizing: border-box;
+        }
+        .arc-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .arc-kpi-card {
+            padding: 16px 18px;
+        }
+        .arc-kpi-label {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+        .arc-kpi-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.15;
+        }
+        .arc-kpi-sub {
+            margin-top: 6px;
+            font-size: 12px;
+            color: #64748b;
+        }
+        .arc-breakdowns-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .arc-panel-header {
+            padding: 13px 18px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .arc-panel-title {
+            margin: 0;
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .arc-table-wrap {
+            overflow-x: auto;
+        }
+        .arc-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+        .arc-table th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            white-space: nowrap;
+        }
+        .arc-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #0f172a;
+            vertical-align: middle;
+        }
+        .arc-num {
+            text-align: center !important;
+            font-variant-numeric: tabular-nums;
+        }
+        .arc-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+        @media (max-width: 640px) {
+            .arc-breakdowns-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <!-- Header -->
+    <div class="arc-header-card card">
+        <div>
+            <div class="arc-pill-tag">Quản trị Hệ thống • Lưu trữ hồ sơ thanh kiểm tra</div>
+            <h1 class="arc-title" th:text="'Thống kê & Xuất nén hồ sơ NQ 52 - Tháng ' + ${selectedMonth} + '/' + ${selectedYear}">
+                Thống kê &amp; Xuất nén hồ sơ NQ 52
+            </h1>
+            <p class="arc-subtitle">
+                Tổng hợp toàn bộ file Word (Mẫu 03) và Excel (Mẫu 01TKNV) theo Điểm trường / Tổ chuyên môn vào 1 file nén (.zip — mở trực tiếp bằng WinRAR / Windows) để lưu trữ hồ sơ giấy.
+            </p>
+        </div>
+        <div>
+            <a class="arc-btn-zip"
+               th:href="@{/admin/nq52-archive/download(month=${selectedMonth}, year=${selectedYear}, campusId=${selectedCampusId}, departmentId=${selectedDepartmentId}, statusScope=${selectedScope}, docType=${selectedDocType})}">
+                <span>Tải file nén toàn bộ hồ sơ (.zip)</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Bộ lọc -->
+    <div class="card" style="padding: 16px 20px; margin-bottom: 18px;">
+        <form method="get" th:action="@{/admin/nq52-archive}" class="arc-filter-grid">
+            <div class="arc-field">
+                <label for="month">Tháng đánh giá</label>
+                <select id="month" name="month" onchange="this.form.submit()">
+                    <option th:each="m : ${#numbers.sequence(1, 12)}"
+                            th:value="${m}"
+                            th:text="'Tháng ' + ${m}"
+                            th:selected="${m == selectedMonth}">Tháng 12</option>
+                </select>
+            </div>
+            <div class="arc-field">
+                <label for="year">Năm</label>
+                <select id="year" name="year" onchange="this.form.submit()">
+                    <option th:each="y : ${#numbers.sequence(2024, 2028)}"
+                            th:value="${y}"
+                            th:text="'Năm ' + ${y}"
+                            th:selected="${y == selectedYear}">Năm 2026</option>
+                </select>
+            </div>
+            <div class="arc-field">
+                <label for="campusId">Điểm trường / Phân hiệu</label>
+                <select id="campusId" name="campusId" onchange="this.form.submit()">
+                    <option value="">-- Tất cả điểm trường --</option>
+                    <option th:each="c : ${campuses}"
+                            th:value="${c.id}"
+                            th:text="${c.name}"
+                            th:selected="${selectedCampusId != null and selectedCampusId == c.id}">Điểm trường</option>
+                </select>
+            </div>
+            <div class="arc-field">
+                <label for="departmentId">Tổ chuyên môn</label>
+                <select id="departmentId" name="departmentId" onchange="this.form.submit()">
+                    <option value="">-- Tất cả tổ chuyên môn --</option>
+                    <option th:each="d : ${departments}"
+                            th:value="${d.id}"
+                            th:text="${d.name}"
+                            th:selected="${selectedDepartmentId != null and selectedDepartmentId == d.id}">Tổ</option>
+                </select>
+            </div>
+            <div class="arc-field">
+                <label for="docType">Loại hồ sơ xuất</label>
+                <select id="docType" name="docType" onchange="this.form.submit()">
+                    <option value="BOTH" th:selected="${selectedDocType == 'BOTH'}">Cả 2 loại (.docx &amp; .xlsx)</option>
+                    <option value="EVALUATION" th:selected="${selectedDocType == 'EVALUATION'}">Chỉ Phiếu đánh giá NQ52 (.docx)</option>
+                    <option value="WORK_RESULT" th:selected="${selectedDocType == 'WORK_RESULT'}">Chỉ Tự đánh giá kết quả (.xlsx)</option>
+                </select>
+            </div>
+            <div class="arc-field">
+                <label for="statusScope">Phạm vi trạng thái</label>
+                <select id="statusScope" name="statusScope" onchange="this.form.submit()">
+                    <option value="SUBMITTED_PLUS" th:selected="${selectedScope == 'SUBMITTED_PLUS'}">Đã nộp trở lên (Chờ duyệt &amp; Hoàn tất)</option>
+                    <option value="COUNCIL_REVIEWED" th:selected="${selectedScope == 'COUNCIL_REVIEWED'}">Chỉ hồ sơ đã hoàn tất (BGH kết luận)</option>
+                    <option value="ALL" th:selected="${selectedScope == 'ALL'}">Tất cả (Bao gồm bản nháp)</option>
+                </select>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;">
+                <button type="submit" class="btn btn-primary" style="height: 38px; padding: 0 16px;">Lọc dữ liệu</button>
+                <a th:href="@{/admin/nq52-archive}" class="btn btn-secondary" style="height: 38px; padding: 0 14px; display: inline-flex; align-items: center; text-decoration: none;">Đặt lại</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="arc-kpi-grid">
+        <div class="card arc-kpi-card" style="border-left: 4px solid var(--primary, #0f766e) !important;">
+            <div class="arc-kpi-label">Tổng số tệp sẽ đóng gói</div>
+            <div class="arc-kpi-value" style="color: var(--primary, #0f766e);" th:text="${summary.totalFiles}">0</div>
+            <div class="arc-kpi-sub">Chia thư mục theo Điểm trường / Tổ chuyên môn</div>
+        </div>
+        <div class="card arc-kpi-card">
+            <div class="arc-kpi-label">Phiếu đánh giá NQ 52 (Mẫu 03 - .docx)</div>
+            <div class="arc-kpi-value" th:text="${summary.evalCount}">0</div>
+            <div class="arc-kpi-sub">File Word chuẩn mẫu kèm chữ ký số</div>
+        </div>
+        <div class="card arc-kpi-card">
+            <div class="arc-kpi-label">Bảng tự đánh giá kết quả (Mẫu 01TKNV - .xlsx)</div>
+            <div class="arc-kpi-value" th:text="${summary.workResultCount}">0</div>
+            <div class="arc-kpi-sub">File Excel thống kê công việc &amp; tiến độ</div>
+        </div>
+    </div>
+
+    <!-- Thống kê theo Điểm trường & Tổ chuyên môn -->
+    <div class="arc-breakdowns-grid">
+        <div class="card" style="overflow: hidden;">
+            <div class="arc-panel-header">
+                <h2 class="arc-panel-title">Thống kê hồ sơ theo Điểm trường / Phân hiệu</h2>
+            </div>
+            <div class="arc-table-wrap">
+                <table class="arc-table">
+                    <thead>
+                    <tr>
+                        <th>Điểm trường / Phân hiệu</th>
+                        <th class="arc-num">Mẫu 03 (.docx)</th>
+                        <th class="arc-num">Mẫu 01TKNV (.xlsx)</th>
+                        <th class="arc-num">Tổng tệp</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(summary.campusStats)}">
+                        <td colspan="4" style="text-align: center; color: #64748b; padding: 18px;">Không có dữ liệu</td>
+                    </tr>
+                    <tr th:each="c : ${summary.campusStats}">
+                        <td style="font-weight: 600;" th:text="${c.groupName}">Điểm trường chính</td>
+                        <td class="arc-num" th:text="${c.evalCount}">0</td>
+                        <td class="arc-num" th:text="${c.workResultCount}">0</td>
+                        <td class="arc-num" style="font-weight: 700; color: var(--primary, #0f766e);" th:text="${c.totalFiles}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card" style="overflow: hidden;">
+            <div class="arc-panel-header">
+                <h2 class="arc-panel-title">Thống kê hồ sơ theo Tổ chuyên môn</h2>
+            </div>
+            <div class="arc-table-wrap">
+                <table class="arc-table">
+                    <thead>
+                    <tr>
+                        <th>Tổ chuyên môn</th>
+                        <th class="arc-num">Mẫu 03 (.docx)</th>
+                        <th class="arc-num">Mẫu 01TKNV (.xlsx)</th>
+                        <th class="arc-num">Tổng tệp</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(summary.departmentStats)}">
+                        <td colspan="4" style="text-align: center; color: #64748b; padding: 18px;">Không có dữ liệu</td>
+                    </tr>
+                    <tr th:each="d : ${summary.departmentStats}">
+                        <td style="font-weight: 600;" th:text="${d.groupName}">Tổ Văn Phòng</td>
+                        <td class="arc-num" th:text="${d.evalCount}">0</td>
+                        <td class="arc-num" th:text="${d.workResultCount}">0</td>
+                        <td class="arc-num" style="font-weight: 700; color: var(--primary, #0f766e);" th:text="${d.totalFiles}">0</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách file trong gói nén -->
+    <div class="card" style="overflow: hidden;">
+        <div class="arc-panel-header">
+            <h2 class="arc-panel-title">Danh sách tệp hồ sơ sẽ xuất</h2>
+            <span style="font-size: 12.5px; color: #64748b; font-weight: 600;"
+                  th:text="'Tổng cộng ' + ${#lists.size(summary.items)} + ' tệp'">Tổng cộng 0 tệp</span>
+        </div>
+        <div class="arc-table-wrap">
+            <table class="arc-table">
+                <thead>
+                <tr>
+                    <th class="arc-num">STT</th>
+                    <th>Họ và tên</th>
+                    <th>Điểm trường / Tổ</th>
+                    <th>Loại hồ sơ</th>
+                    <th>Trạng thái</th>
+                    <th>Đường dẫn trong file nén</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(summary.items)}">
+                    <td colspan="6" style="text-align: center; color: #64748b; padding: 26px;">
+                        Không có hồ sơ nào phù hợp với bộ lọc hiện tại.
+                    </td>
+                </tr>
+                <tr th:each="item, iter : ${summary.items}">
+                    <td class="arc-num" th:text="${iter.count}">1</td>
+                    <td style="font-weight: 700;" th:text="${item.teacherName}">Nguyễn Văn A</td>
+                    <td>
+                        <div style="font-weight: 600;" th:text="${item.campusName}">Điểm trường chính</div>
+                        <div style="font-size: 12px; color: #64748b;" th:text="${item.departmentName}">Tổ Văn Phòng</div>
+                    </td>
+                    <td>
+                        <span class="arc-badge"
+                              th:style="${item.docType == 'EVALUATION'} ? 'background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;' : 'background:#f0fdf4;color:#15803d;border-color:#bbf7d0;'"
+                              th:text="${item.docType == 'EVALUATION' ? 'Phiếu NQ52 (.docx)' : 'Tự ĐG Kết quả (.xlsx)'}">Phiếu NQ52</span>
+                    </td>
+                    <td>
+                        <span class="arc-badge"
+                              style="background:#f8fafc;color:#334155;border-color:#cbd5e1;"
+                              th:text="${item.status.displayName}">Trạng thái</span>
+                    </td>
+                    <td style="font-family: ui-monospace, SFMono-Regular, monospace; font-size: 12px; color: #475569;"
+                        th:text="${item.zipPath}">Ho_so_NQ52/file.docx</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

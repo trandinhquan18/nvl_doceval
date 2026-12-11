@@ -3,7 +3,8 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="'Phieu_Danh_Gia_NQ52_' + ${eval.teacherNameSnapshot} + '_T' + ${eval.evaluationMonth} + '_' + ${eval.evaluationYear}">
+    <title
+        th:text="'Phieu_Danh_Gia_NQ52_' + ${eval.teacherNameSnapshot} + '_T' + ${eval.evaluationMonth} + '_' + ${eval.evaluationYear}">
         Bản in phiếu đánh giá NQ 52
     </title>
     <style>
@@ -313,7 +314,8 @@
 
         <!-- Tiêu đề -->
         <div class="title-block">
-            <h1 th:text="${isContractLabor ? 'PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG HỢP ĐỒNG LAO ĐỘNG' : 'PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC'}">
+            <h1
+                th:text="${isContractLabor ? 'PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG HỢP ĐỒNG LAO ĐỘNG' : 'PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC'}">
                 PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC
             </h1>
             <div class="sub-type" th:if="${!isContractLabor}"
@@ -333,7 +335,9 @@
             </div>
             <div class="info-row">
                 2. Chức vụ, chức danh:
-                <span th:text="${eval.user != null and eval.user.positionTitle != null and !#strings.isEmpty(eval.user.positionTitle) ? eval.user.positionTitle : (eval.positionTitle != null ? eval.positionTitle : 'Giáo viên/ Nhân viên')}">Giáo viên</span>
+                <span
+                    th:text="${eval.user != null ? eval.user.resolveDisplayPositionTitle() : (eval.positionTitle != null ? eval.positionTitle : 'Giáo viên/ Nhân viên')}">Giáo
+                    viên</span>
             </div>
             <div class="info-row">
                 3. Đơn vị công tác: Trường THCS Nguyễn Văn Linh — Tổ chuyên môn:
@@ -383,8 +387,12 @@
                     <td colspan="2" style="text-align: right;">TỔNG CỘNG ĐIỂM (A + B + C.I - C.II):</td>
                     <td class="text-center">100</td>
                     <td class="text-center" th:text="${#numbers.formatDecimal(form.selfTotalScore, 1, 2)}">100.00</td>
-                    <td class="text-center" th:text="${form.reviewerTotalScore != null ? #numbers.formatDecimal(form.reviewerTotalScore, 1, 2) : '-'}">-</td>
-                    <td class="text-center" th:text="${form.bghTotalScore != null ? #numbers.formatDecimal(form.bghTotalScore, 1, 2) : '-'}">-</td>
+                    <td class="text-center"
+                        th:text="${form.reviewerTotalScore != null ? #numbers.formatDecimal(form.reviewerTotalScore, 1, 2) : '-'}">
+                        -</td>
+                    <td class="text-center"
+                        th:text="${form.bghTotalScore != null ? #numbers.formatDecimal(form.bghTotalScore, 1, 2) : '-'}">
+                        -</td>
                     <td></td>
                 </tr>
             </tbody>
@@ -393,26 +401,33 @@
         <!-- Bảng quy đổi xếp loại chuẩn Mẫu 03 -->
         <table class="scale-table">
             <tr>
-                <td><strong>Hoàn thành xuất sắc nhiệm vụ</strong><br/>Từ 90 điểm trở lên</td>
-                <td><strong>Hoàn thành tốt nhiệm vụ</strong><br/>Từ 70 điểm đến dưới 90 điểm</td>
-                <td><strong>Hoàn thành nhiệm vụ</strong><br/>Từ 50 điểm đến dưới 70 điểm</td>
-                <td><strong>Không hoàn thành nhiệm vụ</strong><br/>Dưới 50 điểm</td>
+                <td><strong>Hoàn thành xuất sắc nhiệm vụ</strong><br />Từ 90 điểm trở lên</td>
+                <td><strong>Hoàn thành tốt nhiệm vụ</strong><br />Từ 70 điểm đến dưới 90 điểm</td>
+                <td><strong>Hoàn thành nhiệm vụ</strong><br />Từ 50 điểm đến dưới 70 điểm</td>
+                <td><strong>Không hoàn thành nhiệm vụ</strong><br />Dưới 50 điểm</td>
             </tr>
         </table>
 
         <!-- Mục II -->
         <div class="block-box">
             <div class="section-heading">II. TỰ ĐÁNH GIÁ KẾT QUẢ THỰC HIỆN NHIỆM VỤ</div>
-            <div><strong>1. Ưu điểm:</strong> <span th:text="${eval.strengths != null and !#strings.isEmpty(eval.strengths) ? eval.strengths : '................................................................'}"></span></div>
-            <div style="margin-top: 4px;"><strong>2. Hạn chế, khuyết điểm:</strong> <span th:text="${eval.weaknesses != null and !#strings.isEmpty(eval.weaknesses) ? eval.weaknesses : 'Không'}"></span></div>
+            <div><strong>1. Ưu điểm:</strong> <span
+                    th:text="${eval.strengths != null and !#strings.isEmpty(eval.strengths) ? eval.strengths : '................................................................'}"></span>
+            </div>
+            <div style="margin-top: 4px;"><strong>2. Hạn chế, khuyết điểm:</strong> <span
+                    th:text="${eval.weaknesses != null and !#strings.isEmpty(eval.weaknesses) ? eval.weaknesses : 'Không'}"></span>
+            </div>
             <div style="margin-top: 4px;">
                 <strong>* Tự đánh giá, xếp loại chất lượng:</strong>
-                <span th:text="${eval.selfClassification != null and !#strings.isEmpty(eval.selfClassification) ? eval.selfClassification : '................................'}"></span>
+                <span
+                    th:text="${eval.selfClassification != null and !#strings.isEmpty(eval.selfClassification) ? eval.selfClassification : '................................'}"></span>
             </div>
         </div>
         <div class="sign-right-wrap">
             <div class="sign-right-box">
-                <div class="sign-date" th:text="'Cẩm Lệ, ngày ' + ${#temporals.format(#temporals.createNow(), 'dd')} + ' tháng ' + ${eval.evaluationMonth} + ' năm ' + ${eval.evaluationYear}"></div>
+                <div class="sign-date"
+                    th:text="'Cẩm Lệ, ngày ' + ${#temporals.format(#temporals.createNow(), 'dd')} + ' tháng ' + ${eval.evaluationMonth} + ' năm ' + ${eval.evaluationYear}">
+                </div>
                 <div class="sign-title">NGƯỜI TỰ ĐÁNH GIÁ</div>
                 <div class="sign-note">(Ký, ghi rõ họ tên)</div>
                 <div th:if="${sigTeacher != null}" class="sig-stamp">
@@ -437,15 +452,19 @@
                 III. NHẬN XÉT, ĐÁNH GIÁ, XẾP LOẠI CỦA ĐƠN VỊ TRỰC TIẾP SỬ DỤNG VIÊN CHỨC
             </div>
             <div style="min-height: 36px; font-style: italic;"
-                th:text="${eval.reviewerNotes != null and !#strings.isEmpty(eval.reviewerNotes) ? eval.reviewerNotes : '....................................................................................................................................'}"></div>
+                th:text="${eval.reviewerNotes != null and !#strings.isEmpty(eval.reviewerNotes) ? eval.reviewerNotes : '....................................................................................................................................'}">
+            </div>
             <div style="margin-top: 4px;">
                 <strong>* Đề xuất mức xếp loại chất lượng:</strong>
-                <span th:text="${eval.reviewerClassification != null and !#strings.isEmpty(eval.reviewerClassification) ? eval.reviewerClassification : '................................................'}"></span>
+                <span
+                    th:text="${eval.reviewerClassification != null and !#strings.isEmpty(eval.reviewerClassification) ? eval.reviewerClassification : '................................................'}"></span>
             </div>
         </div>
         <div class="sign-right-wrap">
             <div class="sign-right-box">
-                <div class="sign-date" th:text="'Cẩm Lệ, ngày ' + ${#temporals.format(#temporals.createNow(), 'dd')} + ' tháng ' + ${eval.evaluationMonth} + ' năm ' + ${eval.evaluationYear}"></div>
+                <div class="sign-date"
+                    th:text="'Cẩm Lệ, ngày ' + ${#temporals.format(#temporals.createNow(), 'dd')} + ' tháng ' + ${eval.evaluationMonth} + ' năm ' + ${eval.evaluationYear}">
+                </div>
                 <div class="sign-title">NGƯỜI CÓ THẨM QUYỀN QUẢN LÝ TRỰC TIẾP ĐÁNH GIÁ</div>
                 <div class="sign-note">(Ký, ghi rõ họ tên)</div>
                 <div th:if="${sigDeptLeader != null}" class="sig-stamp dept">
@@ -459,7 +478,8 @@
                 <div th:unless="${sigDeptLeader != null}">
                     <div class="sign-gap"></div>
                     <div class="sign-name"
-                        th:text="${eval.reviewerNameSnapshot != null and !#strings.isEmpty(eval.reviewerNameSnapshot) ? eval.reviewerNameSnapshot : (eval.reviewer != null ? eval.reviewer.fullName : '')}"></div>
+                        th:text="${eval.reviewerNameSnapshot != null and !#strings.isEmpty(eval.reviewerNameSnapshot) ? eval.reviewerNameSnapshot : (eval.reviewer != null ? eval.reviewer.fullName : '')}">
+                    </div>
                 </div>
             </div>
         </div>
@@ -475,7 +495,9 @@
         </div>
         <div class="sign-right-wrap">
             <div class="sign-right-box">
-                <div class="sign-date" th:text="'Cẩm Lệ, ngày ' + ${#temporals.format(#temporals.createNow(), 'dd')} + ' tháng ' + ${eval.evaluationMonth} + ' năm ' + ${eval.evaluationYear}"></div>
+                <div class="sign-date"
+                    th:text="'Cẩm Lệ, ngày ' + ${#temporals.format(#temporals.createNow(), 'dd')} + ' tháng ' + ${eval.evaluationMonth} + ' năm ' + ${eval.evaluationYear}">
+                </div>
                 <div class="sign-title">THỦ TRƯỞNG ĐƠN VỊ</div>
                 <div class="sign-note">(Ký, đóng dấu cơ quan)</div>
                 <div th:if="${sigPrincipal != null}" class="sig-stamp bgh">
@@ -489,11 +511,13 @@
                 <div th:unless="${sigPrincipal != null}">
                     <div class="sign-gap"></div>
                     <div class="sign-name"
-                        th:text="${eval.bghReviewerNameSnapshot != null and !#strings.isEmpty(eval.bghReviewerNameSnapshot) ? eval.bghReviewerNameSnapshot : (eval.bghReviewer != null ? eval.bghReviewer.fullName : '')}"></div>
+                        th:text="${eval.bghReviewerNameSnapshot != null and !#strings.isEmpty(eval.bghReviewerNameSnapshot) ? eval.bghReviewerNameSnapshot : (eval.bghReviewer != null ? eval.bghReviewer.fullName : '')}">
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 
 </body>
+
 </html>

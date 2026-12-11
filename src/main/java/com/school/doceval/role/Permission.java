@@ -24,6 +24,7 @@ public class Permission {
     public static final String NQ52_SIGNATURE = "NQ52_SIGNATURE";
     public static final String NQ52_SUMMARY = "NQ52_SUMMARY";
     public static final String NQ52_TRACKING = "NQ52_TRACKING";
+    public static final String NQ52_ARCHIVE_EXPORT = "NQ52_ARCHIVE_EXPORT";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -79,6 +80,7 @@ public class Permission {
             case NQ52_SIGNATURE -> "Bật/tắt tính năng Tài khoản chữ ký số & Ký số";
             case NQ52_SUMMARY -> "Xem & xuất Tổng hợp xếp loại NQ52";
             case NQ52_TRACKING -> "Theo dõi & thống kê tiến độ nộp phiếu NQ52";
+            case NQ52_ARCHIVE_EXPORT -> "Thống kê & xuất nén toàn bộ hồ sơ NQ52 (.zip)";
             default -> code;
         };
     }

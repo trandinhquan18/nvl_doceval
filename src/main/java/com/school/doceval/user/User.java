@@ -279,4 +279,33 @@ public class User {
         }
         return positionGroup.trim().toLowerCase(java.util.Locale.ROOT).contains("phó hiệu trưởng");
     }
+
+    /**
+     * Xác định nội dung hiển thị cho mục "Chức vụ, chức danh" từ dữ liệu hồ sơ thật:
+     * - Vị trí việc làm là Nhân viên hoặc Cán bộ quản lý -> hiển thị Nhóm chức vụ.
+     * - Vị trí việc làm là Giáo viên -> hiển thị "Giáo viên " + Môn dạy (nếu có).
+     */
+    public String resolveDisplayPositionTitle() {
+        String jp = jobPosition != null ? jobPosition.trim().toLowerCase(java.util.Locale.ROOT) : "";
+        String pg = positionGroup != null ? positionGroup.trim() : "";
+        String ts = teachingSubject != null ? teachingSubject.trim() : "";
+        String pt = positionTitle != null ? positionTitle.trim() : "";
+
+        if (jp.contains("nhân viên") || jp.contains("quản lý")) {
+            if (!pg.isEmpty()) return pg;
+            if (!pt.isEmpty()) return pt;
+            return jobPosition.trim();
+        }
+        if (jp.contains("giáo viên")) {
+            if (!ts.isEmpty()) {
+                return ts.toLowerCase(java.util.Locale.ROOT).startsWith("giáo viên")
+                        ? ts
+                        : "Giáo viên " + ts;
+            }
+            return !pt.isEmpty() ? pt : "Giáo viên";
+        }
+        if (!pg.isEmpty()) return pg;
+        if (!pt.isEmpty()) return pt;
+        return (jobPosition != null && !jobPosition.isBlank()) ? jobPosition.trim() : "Giáo viên/ Nhân viên";
+    }
 }
