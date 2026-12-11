@@ -65,6 +65,7 @@ public class AdminUserController {
         );
 
         model.addAttribute("usersPage", usersPage);
+        model.addAttribute("staffStats", userService.getNonAdminStaffDirectoryStats());
         model.addAttribute("search", search);
         model.addAttribute("status", status);
         model.addAttribute("departmentId", departmentId);

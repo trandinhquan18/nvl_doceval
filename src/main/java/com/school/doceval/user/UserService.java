@@ -82,6 +82,35 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    public record CampusStaffSummary(Long campusId, String campusName, long count) {}
+    public record StaffDirectoryStats(long totalStaff, List<CampusStaffSummary> campusCounts) {}
+
+    @Transactional(readOnly = true)
+    public StaffDirectoryStats getNonAdminStaffDirectoryStats() {
+        List<Object[]> rows = userRepository.countNonAdminUsersByCampusId();
+        Map<Long, Long> countByCampusId = new HashMap<>();
+        long total = 0L;
+        long unassigned = 0L;
+        for (Object[] row : rows) {
+            Long cId = (Long) row[0];
+            long cnt = ((Number) row[1]).longValue();
+            total += cnt;
+            if (cId == null) {
+                unassigned += cnt;
+            } else {
+                countByCampusId.put(cId, cnt);
+            }
+        }
+        List<CampusStaffSummary> campusCounts = new java.util.ArrayList<>();
+        for (Campus c : campusRepository.findAll()) {
+            campusCounts.add(new CampusStaffSummary(c.getId(), c.getName(), countByCampusId.getOrDefault(c.getId(), 0L)));
+        }
+        if (unassigned > 0) {
+            campusCounts.add(new CampusStaffSummary(null, "Chưa phân điểm trường", unassigned));
+        }
+        return new StaffDirectoryStats(total, campusCounts);
+    }
+
     public Page<User> searchUsers(String search, UserStatus status, Long departmentId, Long campusId, Pageable pageable) {
         String cleanSearch = (search != null && !search.trim().isEmpty()) ? search.trim() : null;
         return userRepository.searchUsers(cleanSearch, status, departmentId, campusId, pageable);

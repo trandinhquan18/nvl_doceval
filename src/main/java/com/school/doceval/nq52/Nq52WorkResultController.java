@@ -66,6 +66,10 @@ public class Nq52WorkResultController {
         User user = getUser(currentUser);
         boolean isReviewer = workResultService.isReviewer(user);
         boolean isAdmin = workResultService.isAdmin(user);
+        boolean isSysAdmin = workResultService.isSystemAdmin(user);
+        boolean isPrincipal = workResultService.isPrincipal(user) || isSysAdmin;
+        boolean canViewAllCampuses = isAdmin || isPrincipal;
+        boolean canFilterCampus = isSysAdmin || workResultService.isPrincipal(user);
 
         String activeTab = tab;
         if (activeTab == null || activeTab.isBlank()) {
@@ -81,9 +85,12 @@ public class Nq52WorkResultController {
         var campuses = campusRepository.findAll();
         var departments = departmentRepository.findAll();
 
-        // Nếu là Tổ trưởng (không phải Admin): Cố định campusId và deptId theo tài khoản của Tổ trưởng
-        if (isReviewer && !isAdmin) {
+        // Nếu không phải Hiệu trưởng hoặc Admin: cố định Điểm trường / Phân hiệu theo tài khoản
+        if (isReviewer && !canFilterCampus) {
             campusId = (user.getCampus() != null) ? user.getCampus().getId() : null;
+        }
+        // Nếu là Tổ trưởng / Tổ phó: cố định Tổ chuyên môn theo tài khoản
+        if (isReviewer && !canViewAllCampuses) {
             deptId = (user.getDepartment() != null) ? user.getDepartment().getId() : null;
         }
 
@@ -112,42 +119,38 @@ public class Nq52WorkResultController {
         String selectedStatus = (statusStr != null && !statusStr.isBlank()) ? statusStr.toUpperCase() : defaultStatus;
 
         if (isReviewer) {
-            Nq52Status filterStatus = null;
-            if ("SUBMITTED".equals(selectedStatus)) {
-                filterStatus = Nq52Status.SUBMITTED;
-            } else if ("REVIEWED".equals(selectedStatus)) {
-                filterStatus = Nq52Status.REVIEWED;
-            } else if ("COUNCIL_REVIEWED".equals(selectedStatus)) {
-                filterStatus = Nq52Status.COUNCIL_REVIEWED;
-            }
-
-            List<Nq52WorkResult> allDept = workResultService.getDepartmentWorkResults(user, campusId, deptId, null, null, null);
-            if (isAdmin) {
-                // Đối với Ban Giám Hiệu:
-                // - Cần duyệt: Các bảng kết quả Tổ trưởng đã duyệt xong (REVIEWED)
-                // - Đã đánh giá / Hoàn thành: Ban Giám Hiệu đã duyệt chính thức (COUNCIL_REVIEWED)
-                // - Tổng hồ sơ tiếp nhận: Hồ sơ đã qua cấp Tổ (REVIEWED + COUNCIL_REVIEWED)
-                pendingReviewCount = allDept.stream().filter(r -> r.getStatus() == Nq52Status.REVIEWED).count();
+            List<Nq52WorkResult> allDept = workResultService.getDepartmentWorkResults(user, campusId, deptId, null, month, year)
+                    .stream().filter(r -> r.getStatus() != Nq52Status.DRAFT).toList();
+            if (canViewAllCampuses) {
+                pendingReviewCount = allDept.stream().filter(r -> isPendingForHighLevel(r, isPrincipal)).count();
                 completedReviewCount = allDept.stream().filter(r -> r.getStatus() == Nq52Status.COUNCIL_REVIEWED).count();
                 totalReviewCount = pendingReviewCount + completedReviewCount;
             } else {
-                // Đối với Tổ trưởng:
-                // - Cần duyệt: Các bảng kết quả giáo viên đã nộp chờ Tổ trưởng duyệt (SUBMITTED)
-                // - Đã đánh giá: Các bảng kết quả Tổ trưởng đã hoàn tất (REVIEWED hoặc COUNCIL_REVIEWED)
-                // - Tổng hồ sơ: SUBMITTED + REVIEWED + COUNCIL_REVIEWED
                 pendingReviewCount = allDept.stream().filter(r -> r.getStatus() == Nq52Status.SUBMITTED).count();
                 completedReviewCount = allDept.stream().filter(r -> r.getStatus() == Nq52Status.REVIEWED || r.getStatus() == Nq52Status.COUNCIL_REVIEWED).count();
                 totalReviewCount = pendingReviewCount + completedReviewCount;
             }
 
-            reviewWorkResults = workResultService.getDepartmentWorkResults(user, campusId, deptId, filterStatus, month, year);
-            reviewWorkResults = reviewWorkResults.stream().filter(r -> r.getStatus() != Nq52Status.DRAFT).toList();
+            if (canViewAllCampuses && "REVIEWED".equals(selectedStatus)) {
+                reviewWorkResults = allDept.stream().filter(r -> isPendingForHighLevel(r, isPrincipal)).toList();
+            } else if ("SUBMITTED".equals(selectedStatus)) {
+                reviewWorkResults = allDept.stream().filter(r -> r.getStatus() == Nq52Status.SUBMITTED).toList();
+            } else if ("REVIEWED".equals(selectedStatus)) {
+                reviewWorkResults = allDept.stream().filter(r -> r.getStatus() == Nq52Status.REVIEWED).toList();
+            } else if ("COUNCIL_REVIEWED".equals(selectedStatus)) {
+                reviewWorkResults = allDept.stream().filter(r -> r.getStatus() == Nq52Status.COUNCIL_REVIEWED).toList();
+            } else {
+                reviewWorkResults = allDept;
+            }
         }
 
         model.addAttribute("pageTitle", "Tự đánh giá kết quả thực hiện nhiệm vụ (Mẫu 01TKNV)");
         model.addAttribute("activeTab", activeTab);
         model.addAttribute("isReviewer", isReviewer);
         model.addAttribute("isAdmin", isAdmin);
+        model.addAttribute("isPrincipal", isPrincipal);
+        model.addAttribute("canFilterCampus", canFilterCampus);
+        model.addAttribute("canViewAllCampuses", canViewAllCampuses);
         model.addAttribute("user", user);
         model.addAttribute("userCampus", user.getCampus());
         model.addAttribute("userDept", user.getDepartment());
@@ -213,12 +216,13 @@ public class Nq52WorkResultController {
         model.addAttribute("isContractLabor", wr.getUser() != null && wr.getUser().isContractLabor());
         boolean isAdmin = workResultService.isAdmin(user);
         boolean isDeptLeader = workResultService.isDeptLeaderOf(user, wr);
+        boolean isManagementTarget = workResultService.isManagementTarget(wr);
 
         boolean canEdit = isOwner && wr.getStatus() == Nq52Status.DRAFT;
         boolean canDeptReview = !isAdmin && workResultService.canDeptReview(user, wr);
         boolean canBghReview = isAdmin && workResultService.canBghReview(user, wr);
         boolean canReview = canDeptReview || canBghReview;
-        boolean isWaitingDeptReview = isAdmin && wr.getStatus() == Nq52Status.SUBMITTED;
+        boolean isWaitingDeptReview = isAdmin && !isManagementTarget && wr.getStatus() == Nq52Status.SUBMITTED;
 
         Nq52WorkResultForm form = workResultService.populateForm(wr);
 
@@ -231,9 +235,11 @@ public class Nq52WorkResultController {
         model.addAttribute("canDeptReview", canDeptReview);
         model.addAttribute("canBghReview", canBghReview);
         model.addAttribute("isWaitingDeptReview", isWaitingDeptReview);
+        model.addAttribute("isManagementTarget", isManagementTarget);
         model.addAttribute("isDeptLeader", isDeptLeader);
         model.addAttribute("isReviewer", workResultService.isReviewer(user));
         model.addAttribute("isAdmin", isAdmin);
+        model.addAttribute("user", user);
 
         List<com.school.doceval.nq52.signature.dto.SignatureItemDto> signatures = signatureService.getSignaturesForDocument("WORK_RESULT", id);
         model.addAttribute("signatures", signatures);
@@ -267,8 +273,11 @@ public class Nq52WorkResultController {
             if (isSubmit) {
                 auditService.log("NQ52_WR_SUBMIT", "NQ52_WORK_RESULT", saved.getId(),
                         "Nộp bảng tự đánh giá kết quả (Mẫu 01TKNV) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear(), request);
+                String targetRecipient = user.isManagementPositionByPositionGroup()
+                        ? "Người có thẩm quyền Quản lý"
+                        : "Tổ trưởng";
                 redirectAttributes.addFlashAttribute("successMessage",
-                        "Đã nộp Bảng tự đánh giá kết quả Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " thành công!");
+                        "Đã nộp Bảng tự đánh giá kết quả Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " đến " + targetRecipient + " thành công!");
             } else {
                 auditService.log("NQ52_WR_SAVE_DRAFT", "NQ52_WORK_RESULT", saved.getId(),
                         "Lưu nháp bảng tự đánh giá kết quả (Mẫu 01TKNV) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear(), request);
@@ -397,6 +406,15 @@ public class Nq52WorkResultController {
                 .filter(s -> role.equalsIgnoreCase(s.getSigningRole()) && s.isValid())
                 .reduce((first, second) -> second)
                 .orElse(null);
+    }
+
+    private boolean isPendingForHighLevel(Nq52WorkResult wr, boolean isPrincipal) {
+        if (wr.getStatus() == Nq52Status.REVIEWED) {
+            return true;
+        }
+        return isPrincipal
+                && wr.getStatus() == Nq52Status.SUBMITTED
+                && workResultService.isManagementTarget(wr);
     }
 
     private User getUser(CurrentUser currentUser) {

@@ -36,6 +36,7 @@ public class Nq52EvaluationController {
     private final CampusRepository campusRepository;
     private final com.school.doceval.nq52.signature.Nq52SignatureService signatureService;
     private final Nq52ExcelExportService excelExportService;
+    private final Nq52DocxExportService docxExportService;
     private final AuditService auditService;
 
     public Nq52EvaluationController(Nq52EvaluationService evaluationService,
@@ -44,6 +45,7 @@ public class Nq52EvaluationController {
                                     CampusRepository campusRepository,
                                     com.school.doceval.nq52.signature.Nq52SignatureService signatureService,
                                     Nq52ExcelExportService excelExportService,
+                                    Nq52DocxExportService docxExportService,
                                     AuditService auditService) {
         this.evaluationService = evaluationService;
         this.userRepository = userRepository;
@@ -51,6 +53,7 @@ public class Nq52EvaluationController {
         this.campusRepository = campusRepository;
         this.signatureService = signatureService;
         this.excelExportService = excelExportService;
+        this.docxExportService = docxExportService;
         this.auditService = auditService;
     }
 
@@ -514,6 +517,8 @@ public class Nq52EvaluationController {
         model.addAttribute("docType", "EVALUATION");
         model.addAttribute("docId", id);
         model.addAttribute("isContractLabor", eval.getUser() != null && eval.getUser().isContractLabor());
+        model.addAttribute("isManagementTarget", eval.getUser() != null && eval.getUser().isManagementPositionByPositionGroup());
+        model.addAttribute("printRows", docxExportService.buildPrintTableRows(eval, form));
 
         return "nq52/evaluation-print";
     }

@@ -1251,19 +1251,6 @@
                                             title="Xem chi tiết đánh giá">
                                             Xem chi tiết
                                         </a>
-                                        <!-- Nút Tải file đã lưu trong CSDL -->
-                                        <a th:if="${eval.exportedFileName != null}"
-                                            th:href="@{'/nq52/evaluations/' + ${eval.id} + '/download'}"
-                                            class="btn btn-outline btn-sm"
-                                            style="padding: 5px 8px; color: #15803d; border-color: #86efac; background: #f0fdf4;"
-                                            th:title="'Tải file đã lưu trong CSDL: ' + ${eval.exportedFileName}">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
-                                                stroke="currentColor" stroke-width="2">
-                                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                                <polyline points="7 10 12 15 17 10"></polyline>
-                                                <line x1="12" y1="15" x2="12" y2="3"></line>
-                                            </svg>
-                                        </a>
                                         <!-- Nút Xuất file Word Mẫu 03 & Lưu vào DB -->
                                         <a th:href="@{'/nq52/evaluations/' + ${eval.id} + '/export'}"
                                             class="btn btn-outline btn-sm"

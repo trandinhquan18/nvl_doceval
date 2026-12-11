@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/layout-base :: layout(${pageTitle}, ~{::contentBlock})}">
+<body>
+<div th:fragment="contentBlock">
+    <style>
+        .trk-header-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 18px 22px;
+            margin-bottom: 18px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .trk-pill-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary, #0f766e);
+            background: var(--primary-light, #f0fdfa);
+            border: 1px solid var(--primary-border, #99f6e4);
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-bottom: 6px;
+        }
+        .trk-title {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+            color: var(--text-main, #0f172a);
+        }
+        .trk-subtitle {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: var(--text-muted, #475569);
+        }
+        .trk-btn-excel {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--primary, #0f766e);
+            color: #ffffff;
+            border: 1px solid var(--primary-hover, #115e59);
+            font-weight: 600;
+            font-size: 13.5px;
+            padding: 9px 16px;
+            border-radius: var(--radius-sm, 8px);
+            text-decoration: none;
+            box-shadow: var(--shadow-sm, 0 1px 2px rgba(15, 23, 42, 0.04));
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .trk-btn-excel:hover {
+            background: var(--primary-hover, #115e59);
+            border-color: #134e4a;
+            color: #ffffff;
+        }
+        .trk-filter-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .trk-filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+        .trk-field label {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 5px;
+        }
+        .trk-field select,
+        .trk-field input {
+            width: 100%;
+            height: 38px;
+            padding: 6px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13.5px;
+            color: #0f172a;
+            background: #ffffff;
+            box-sizing: border-box;
+        }
+        .trk-filter-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .trk-btn-primary {
+            height: 38px;
+            padding: 0 16px;
+            border: 1px solid var(--primary-hover, #115e59);
+            border-radius: var(--radius-sm, 8px);
+            background: var(--primary, #0f766e);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 13.5px;
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+        .trk-btn-primary:hover {
+            background: var(--primary-hover, #115e59);
+        }
+        .trk-btn-reset {
+            height: 38px;
+            padding: 0 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #f8fafc;
+            color: #334155;
+            font-weight: 600;
+            font-size: 13.5px;
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+        }
+        .trk-kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .trk-kpi-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px 18px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .trk-kpi-label {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+        .trk-kpi-value {
+            font-size: 28px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.15;
+        }
+        .trk-kpi-sub {
+            margin-top: 6px;
+            font-size: 12px;
+            color: #64748b;
+        }
+        .trk-progress-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 14px 20px;
+            margin-bottom: 18px;
+        }
+        .trk-progress-track {
+            width: 100%;
+            height: 12px;
+            background: #f1f5f9;
+            border-radius: 999px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+        .trk-progress-fill {
+            height: 100%;
+            background: var(--primary, #0f766e);
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+        .trk-breakdowns-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+        .trk-panel {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .trk-panel-header {
+            padding: 13px 18px;
+            border-bottom: 1px solid #e2e8f0;
+            background: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+        .trk-panel-title {
+            margin: 0;
+            font-size: 14.5px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .trk-table-wrap {
+            overflow-x: auto;
+        }
+        .trk-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+        .trk-table th {
+            background: #f8fafc;
+            color: #475569;
+            font-weight: 700;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            padding: 10px 12px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            white-space: nowrap;
+        }
+        .trk-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #f1f5f9;
+            color: #0f172a;
+            vertical-align: middle;
+        }
+        .trk-table tbody tr:hover {
+            background: #f8fafc;
+        }
+        .trk-num {
+            text-align: center !important;
+            font-variant-numeric: tabular-nums;
+        }
+        .trk-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid transparent;
+            white-space: nowrap;
+        }
+        .bg-slate-100 { background: #f1f5f9; }
+        .text-slate-700 { color: #334155; }
+        .border-slate-300 { border-color: #cbd5e1; }
+        .bg-amber-50 { background: #fffbeb; }
+        .text-amber-800 { color: #92400e; }
+        .border-amber-300 { border-color: #fcd34d; }
+        .bg-sky-50 { background: #f0f9ff; }
+        .text-sky-800 { color: #075985; }
+        .border-sky-300 { border-color: #7dd3fc; }
+        .bg-indigo-50 { background: #eef2ff; }
+        .text-indigo-800 { color: #3730a3; }
+        .border-indigo-300 { border-color: #a5b4fc; }
+        .bg-emerald-50 { background: #ecfdf5; }
+        .text-emerald-800 { color: #065f46; }
+        .border-emerald-300 { border-color: #6ee7b7; }
+        .trk-view-link {
+            display: inline-flex;
+            align-items: center;
+            padding: 5px 10px;
+            border-radius: 7px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #1e293b;
+            font-size: 12.5px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .trk-view-link:hover {
+            background: #f1f5f9;
+        }
+        .trk-tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+        }
+        .trk-tab {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            font-size: 13.5px;
+            font-weight: 700;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .trk-tab:hover {
+            background: var(--primary-light, #f0fdfa);
+            border-color: var(--primary-border, #99f6e4);
+            color: var(--primary, #0f766e);
+        }
+        .trk-tab.active {
+            background: var(--primary, #0f766e);
+            border-color: var(--primary, #0f766e);
+            color: #ffffff;
+        }
+        @media (max-width: 640px) {
+            .trk-breakdowns-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+    <!-- Chuyển đổi loại báo cáo: Phiếu đánh giá NQ 52 / Bảng tự đánh giá kết quả -->
+    <div class="trk-tabs">
+        <a class="trk-tab" th:classappend="${!isWorkResult ? 'active' : ''}"
+           th:href="@{/admin/nq52-tracking(docType='EVALUATION', month=${selectedMonth}, year=${selectedYear}, campusId=${selectedCampusId}, departmentId=${selectedDepartmentId}, submissionStatus=${selectedStatus}, search=${search})}">
+            <span>Phiếu đánh giá NQ 52 (Mẫu 03)</span>
+        </a>
+        <a class="trk-tab" th:classappend="${isWorkResult ? 'active' : ''}"
+           th:href="@{/admin/nq52-tracking(docType='WORK_RESULT', month=${selectedMonth}, year=${selectedYear}, campusId=${selectedCampusId}, departmentId=${selectedDepartmentId}, submissionStatus=${selectedStatus}, search=${search})}">
+            <span>Bảng tự đánh giá kết quả (Mẫu 01TKNV)</span>
+        </a>
+    </div>
+
+    <!-- Header -->
+    <div class="trk-header-card">
+        <div>
+            <div class="trk-pill-tag"
+                 th:text="${isWorkResult ? 'Quản trị Hệ thống • Báo cáo tiến độ Mẫu 01TKNV' : 'Quản trị Hệ thống • Báo cáo tiến độ NQ 52'}">
+                Quản trị Hệ thống • Báo cáo tiến độ NQ 52
+            </div>
+            <h1 class="trk-title"
+                th:text="${(isWorkResult ? 'Theo dõi nộp bảng tự đánh giá kết quả - Tháng ' : 'Theo dõi nộp phiếu NQ 52 - Tháng ') + selectedMonth + '/' + selectedYear}">
+                Theo dõi nộp phiếu NQ 52
+            </h1>
+            <p class="trk-subtitle">
+                Thống kê số lượng đã nộp và còn thiếu trên tổng số tài khoản đang hoạt động.
+            </p>
+        </div>
+        <div>
+            <a class="trk-btn-excel"
+               th:href="@{/admin/nq52-tracking/export-excel(docType=${selectedDocType}, month=${selectedMonth}, year=${selectedYear}, campusId=${selectedCampusId}, departmentId=${selectedDepartmentId}, submissionStatus=${selectedStatus}, search=${search})}">
+                <span>Xuất báo cáo Excel</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Bộ lọc -->
+    <div class="trk-filter-card">
+        <form method="get" th:action="@{/admin/nq52-tracking}" class="trk-filter-grid">
+            <input type="hidden" name="docType" th:value="${selectedDocType}">
+            <div class="trk-field">
+                <label for="month">Tháng đánh giá</label>
+                <select id="month" name="month">
+                    <option th:each="m : ${#numbers.sequence(1, 12)}"
+                            th:value="${m}"
+                            th:text="'Tháng ' + ${m}"
+                            th:selected="${m == selectedMonth}">Tháng 1</option>
+                </select>
+            </div>
+            <div class="trk-field">
+                <label for="year">Năm</label>
+                <select id="year" name="year">
+                    <option th:each="y : ${#numbers.sequence(2024, 2028)}"
+                            th:value="${y}"
+                            th:text="'Năm ' + ${y}"
+                            th:selected="${y == selectedYear}">Năm 2026</option>
+                </select>
+            </div>
+            <div class="trk-field">
+                <label for="campusId">Điểm trường / Phân hiệu</label>
+                <select id="campusId" name="campusId">
+                    <option value="">-- Tất cả điểm trường --</option>
+                    <option th:each="c : ${campuses}"
+                            th:value="${c.id}"
+                            th:text="${c.name}"
+                            th:selected="${selectedCampusId != null and selectedCampusId == c.id}">Điểm trường</option>
+                </select>
+            </div>
+            <div class="trk-field">
+                <label for="departmentId">Tổ chuyên môn</label>
+                <select id="departmentId" name="departmentId">
+                    <option value="">-- Tất cả tổ chuyên môn --</option>
+                    <option th:each="d : ${departments}"
+                            th:value="${d.id}"
+                            th:text="${d.name}"
+                            th:selected="${selectedDepartmentId != null and selectedDepartmentId == d.id}">Tổ</option>
+                </select>
+            </div>
+            <div class="trk-field">
+                <label for="submissionStatus">Trạng thái nộp phiếu</label>
+                <select id="submissionStatus" name="submissionStatus">
+                    <option value="ALL" th:selected="${selectedStatus == 'ALL'}">Tất cả trạng thái</option>
+                    <option value="MISSING" th:selected="${selectedStatus == 'MISSING'}">Còn thiếu / Chưa nộp</option>
+                    <option value="NOT_CREATED" th:selected="${selectedStatus == 'NOT_CREATED'}">Chưa tạo phiếu</option>
+                    <option value="DRAFT" th:selected="${selectedStatus == 'DRAFT'}">Đang lưu bản nháp</option>
+                    <option value="SUBMITTED" th:selected="${selectedStatus == 'SUBMITTED'}">Đã nộp (Chờ duyệt & Hoàn tất)</option>
+                    <option value="COUNCIL_REVIEWED" th:selected="${selectedStatus == 'COUNCIL_REVIEWED'}">Đã hoàn tất (BGH kết luận)</option>
+                </select>
+            </div>
+            <div class="trk-field">
+                <label for="search">Tìm họ tên / email / chức vụ</label>
+                <input id="search" type="text" name="search" th:value="${search}" placeholder="Nhập từ khoá...">
+            </div>
+            <div class="trk-filter-actions">
+                <button type="submit" class="trk-btn-primary">Lọc dữ liệu</button>
+                <a th:href="@{/admin/nq52-tracking(docType=${selectedDocType})}" class="trk-btn-reset">Đặt lại</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="trk-kpi-grid">
+        <div class="trk-kpi-card">
+            <div class="trk-kpi-label">Tổng nhân sự cần nộp</div>
+            <div class="trk-kpi-value" th:text="${report.totalUsers}">0</div>
+            <div class="trk-kpi-sub">Tài khoản đang hoạt động theo bộ lọc</div>
+        </div>
+        <div class="trk-kpi-card" style="border-left: 4px solid var(--primary, #0f766e);">
+            <div class="trk-kpi-label">Đã nộp phiếu</div>
+            <div class="trk-kpi-value" style="color: var(--primary, #0f766e);" th:text="${report.submittedCount}">0</div>
+            <div class="trk-kpi-sub" th:text="'Đạt ' + ${#numbers.formatDecimal(report.submittedRate, 1, 1)} + '% tổng nhân sự'">0.0%</div>
+        </div>
+        <div class="trk-kpi-card" style="border-left: 4px solid #dc2626;">
+            <div class="trk-kpi-label">Còn thiếu / Chưa nộp</div>
+            <div class="trk-kpi-value" style="color: #b91c1c;" th:text="${report.missingCount}">0</div>
+            <div class="trk-kpi-sub" th:text="${report.notCreatedCount} + ' chưa tạo • ' + ${report.draftCount} + ' bản nháp'">0 chưa tạo • 0 bản nháp</div>
+        </div>
+        <div class="trk-kpi-card" style="border-left: 4px solid #0284c7;">
+            <div class="trk-kpi-label">Đã hoàn tất (BGH kết luận)</div>
+            <div class="trk-kpi-value" style="color: #0369a1;" th:text="${report.councilReviewedCount}">0</div>
+            <div class="trk-kpi-sub" th:text="${report.inReviewCount} + ' phiếu đang chờ Tổ / BGH duyệt'">0 phiếu đang chờ duyệt</div>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="trk-progress-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 700; color: #334155;">
+            <span>Tỷ lệ hoàn thành nộp phiếu tháng <span th:text="${selectedMonth + '/' + selectedYear}">12/2026</span></span>
+            <span th:text="${report.submittedCount + ' / ' + report.totalUsers + ' (' + #numbers.formatDecimal(report.submittedRate, 1, 1) + '%)'}">0 / 0 (0.0%)</span>
+        </div>
+        <div class="trk-progress-track">
+            <div class="trk-progress-fill" th:style="'width: ' + ${report.submittedRate} + '%'"></div>
+        </div>
+    </div>
+
+    <!-- Thống kê theo Điểm trường & Tổ chuyên môn -->
+    <div class="trk-breakdowns-grid">
+        <div class="trk-panel">
+            <div class="trk-panel-header">
+                <h2 class="trk-panel-title">Thống kê theo Điểm trường / Phân hiệu</h2>
+            </div>
+            <div class="trk-table-wrap">
+                <table class="trk-table">
+                    <thead>
+                    <tr>
+                        <th>Điểm trường / Phân hiệu</th>
+                        <th class="trk-num">Tổng</th>
+                        <th class="trk-num">Đã nộp</th>
+                        <th class="trk-num">Còn thiếu</th>
+                        <th class="trk-num">Tỷ lệ</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(report.campusBreakdowns)}">
+                        <td colspan="5" style="text-align: center; color: #64748b; padding: 18px;">Không có dữ liệu</td>
+                    </tr>
+                    <tr th:each="c : ${report.campusBreakdowns}">
+                        <td style="font-weight: 600;" th:text="${c.groupName}">Điểm trường chính</td>
+                        <td class="trk-num" th:text="${c.totalUsers}">0</td>
+                        <td class="trk-num" style="color: #15803d; font-weight: 700;" th:text="${c.submittedCount}">0</td>
+                        <td class="trk-num" style="color: #b91c1c; font-weight: 700;" th:text="${c.missingCount}">0</td>
+                        <td class="trk-num" th:text="${#numbers.formatDecimal(c.submittedRate, 1, 1)} + '%'">0%</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="trk-panel">
+            <div class="trk-panel-header">
+                <h2 class="trk-panel-title">Thống kê theo Tổ chuyên môn</h2>
+            </div>
+            <div class="trk-table-wrap">
+                <table class="trk-table">
+                    <thead>
+                    <tr>
+                        <th>Tổ chuyên môn</th>
+                        <th class="trk-num">Tổng</th>
+                        <th class="trk-num">Đã nộp</th>
+                        <th class="trk-num">Còn thiếu</th>
+                        <th class="trk-num">Tỷ lệ</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(report.departmentBreakdowns)}">
+                        <td colspan="5" style="text-align: center; color: #64748b; padding: 18px;">Không có dữ liệu</td>
+                    </tr>
+                    <tr th:each="d : ${report.departmentBreakdowns}">
+                        <td style="font-weight: 600;" th:text="${d.groupName}">Tổ Văn Phòng</td>
+                        <td class="trk-num" th:text="${d.totalUsers}">0</td>
+                        <td class="trk-num" style="color: #15803d; font-weight: 700;" th:text="${d.submittedCount}">0</td>
+                        <td class="trk-num" style="color: #b91c1c; font-weight: 700;" th:text="${d.missingCount}">0</td>
+                        <td class="trk-num" th:text="${#numbers.formatDecimal(d.submittedRate, 1, 1)} + '%'">0%</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách chi tiết -->
+    <div class="trk-panel">
+        <div class="trk-panel-header">
+            <h2 class="trk-panel-title">Danh sách chi tiết nhân sự</h2>
+            <span style="font-size: 12.5px; color: #64748b; font-weight: 600;"
+                  th:text="'Hiển thị ' + ${#lists.size(report.items)} + ' người dùng'">Hiển thị 0 người dùng</span>
+        </div>
+        <div class="trk-table-wrap">
+            <table class="trk-table">
+                <thead>
+                <tr>
+                    <th class="trk-num">STT</th>
+                    <th>Họ và tên</th>
+                    <th>Điểm trường / Tổ</th>
+                    <th>Chức vụ / Hợp đồng</th>
+                    <th>Trạng thái nộp phiếu</th>
+                    <th>Thời gian nộp</th>
+                    <th th:text="${isWorkResult ? 'Kết quả tự đánh giá' : 'Kết quả BGH'}">Kết quả BGH</th>
+                    <th class="trk-num">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(report.items)}">
+                    <td colspan="8" style="text-align: center; color: #64748b; padding: 26px;">
+                        Không có nhân sự nào phù hợp với bộ lọc hiện tại.
+                    </td>
+                </tr>
+                <tr th:each="item, iter : ${report.items}">
+                    <td class="trk-num" th:text="${iter.count}">1</td>
+                    <td>
+                        <div style="font-weight: 700; color: #0f172a;" th:text="${item.fullName}">Nguyễn Văn A</div>
+                        <div style="font-size: 12px; color: #64748b;" th:text="${item.email}">email@nvl.edu.vn</div>
+                    </td>
+                    <td>
+                        <div style="font-weight: 600;" th:text="${item.campusName}">Điểm trường chính</div>
+                        <div style="font-size: 12px; color: #64748b;" th:text="${item.departmentName}">Tổ Văn Phòng</div>
+                    </td>
+                    <td>
+                        <div th:text="${#strings.isEmpty(item.positionTitle) ? '-' : item.positionTitle}">Giáo viên</div>
+                        <div style="font-size: 12px; color: #64748b;"
+                             th:text="${#strings.isEmpty(item.contractType) ? '-' : item.contractType}">Viên chức</div>
+                    </td>
+                    <td>
+                        <span class="trk-badge"
+                              th:classappend="${item.badgeClass}"
+                              th:text="${item.statusLabel}">Chưa tạo phiếu</span>
+                    </td>
+                    <td style="font-size: 12.5px; color: #475569;"
+                        th:text="${item.submittedAt != null ? #dates.format(T(java.util.Date).from(item.submittedAt), 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+                    <td>
+                        <div th:if="${item.resultPrimary != null and !#strings.isEmpty(item.resultPrimary)}"
+                             style="font-weight: 700; color: #0f172a;"
+                             th:text="${item.resultPrimary}">90 điểm</div>
+                        <div th:if="${item.resultSecondary != null and !#strings.isEmpty(item.resultSecondary)}"
+                             style="font-size: 12px; color: #065f46;"
+                             th:text="${item.resultSecondary}">Hoàn thành xuất sắc</div>
+                        <span th:if="${#strings.isEmpty(item.resultPrimary) and #strings.isEmpty(item.resultSecondary)}" style="color: #94a3b8;">-</span>
+                    </td>
+                    <td class="trk-num">
+                        <a th:if="${item.evaluationId != null and !isWorkResult}"
+                           th:href="@{/nq52/evaluations/{id}(id=${item.evaluationId})}"
+                           class="trk-view-link">Xem phiếu</a>
+                        <a th:if="${item.evaluationId != null and isWorkResult}"
+                           th:href="@{/nq52/work-results/{id}(id=${item.evaluationId})}"
+                           class="trk-view-link">Xem bảng</a>
+                        <span th:if="${item.evaluationId == null}" style="color: #94a3b8; font-size: 12px;">Chưa có</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

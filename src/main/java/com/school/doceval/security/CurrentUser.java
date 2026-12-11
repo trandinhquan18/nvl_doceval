@@ -20,6 +20,7 @@ public class CurrentUser implements UserDetails {
     private final boolean deptLeaderByProfile;
     private final boolean principalByProfile;
     private final boolean bghByProfile;
+    private final boolean passwordChanged;
     private final String passwordHash;
     private final boolean enabled;
     private final Set<GrantedAuthority> authorities;
@@ -32,6 +33,7 @@ public class CurrentUser implements UserDetails {
         this.deptLeaderByProfile = user.isDepartmentHeadByPositionGroup();
         this.principalByProfile = user.isPrincipalByPositionGroup();
         this.bghByProfile = user.isBghByPositionGroup();
+        this.passwordChanged = user.isPasswordChanged();
         this.passwordHash = user.getPasswordHash();
         this.enabled = user.getStatus() == com.school.doceval.user.UserStatus.ACTIVE;
         this.authorities = authorities;
@@ -43,6 +45,7 @@ public class CurrentUser implements UserDetails {
     public boolean isDeptLeaderByProfile() { return deptLeaderByProfile; }
     public boolean isPrincipalByProfile() { return principalByProfile; }
     public boolean isBghByProfile() { return bghByProfile; }
+    public boolean isPasswordChanged() { return passwordChanged; }
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() { return authorities; }

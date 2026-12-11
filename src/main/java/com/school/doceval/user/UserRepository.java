@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificationExecutor<User> {
@@ -63,4 +64,23 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
         @Param("campusId") Long campusId,
         Pageable pageable
     );
+
+    @Query("""
+        SELECT DISTINCT u FROM User u
+        LEFT JOIN FETCH u.roles r
+        LEFT JOIN FETCH u.department d
+        LEFT JOIN FETCH u.campus c
+        WHERE u.status = :status
+        ORDER BY u.givenName ASC, u.lastName ASC
+    """)
+    List<User> findAllByStatusWithDetails(@Param("status") UserStatus status);
+
+    @Query("""
+        SELECT c.id, COUNT(DISTINCT u)
+        FROM User u
+        LEFT JOIN u.campus c
+        WHERE NOT EXISTS (SELECT 1 FROM u.roles r WHERE r.code = 'ADMIN')
+        GROUP BY c.id
+    """)
+    List<Object[]> countNonAdminUsersByCampusId();
 }

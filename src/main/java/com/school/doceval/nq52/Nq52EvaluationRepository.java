@@ -46,5 +46,9 @@ public interface Nq52EvaluationRepository extends JpaRepository<Nq52Evaluation, 
 
     @Query("SELECT e FROM Nq52Evaluation e JOIN FETCH e.user u LEFT JOIN FETCH u.campus c JOIN FETCH e.department d WHERE e.id = :id")
     Optional<Nq52Evaluation> findByIdWithDetails(@Param("id") Long id);
+
+    @Query("SELECT e FROM Nq52Evaluation e JOIN FETCH e.user u LEFT JOIN FETCH e.department d " +
+           "WHERE e.evaluationMonth = :month AND e.evaluationYear = :year")
+    List<Nq52Evaluation> findAllByMonthAndYearWithDetails(@Param("month") int month, @Param("year") int year);
 }
 

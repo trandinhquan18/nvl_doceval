@@ -15,12 +15,15 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.Map;
 
 @Controller
 public class AuthController {
@@ -446,5 +449,28 @@ public class AuthController {
         form.setNewPassword(null);
         form.setConfirmPassword(null);
         return "user/user-profile-view";
+    }
+
+    @PostMapping("/change-password/ajax")
+    @ResponseBody
+    public ResponseEntity<Map<String, Object>> changePasswordAjax(
+            @AuthenticationPrincipal CurrentUser currentUser,
+            @RequestParam("currentPassword") String currentPassword,
+            @RequestParam("newPassword") String newPassword,
+            @RequestParam("confirmPassword") String confirmPassword,
+            HttpServletRequest request,
+            HttpServletResponse response) {
+        if (currentUser == null) {
+            return ResponseEntity.status(401).body(Map.of("success", false, "message", "Phiên đăng nhập đã hết hạn."));
+        }
+        try {
+            if (newPassword == null || newPassword.length() < 8 || newPassword.length() > 72) {
+                throw new BusinessException("Mật khẩu mới phải từ 8 đến 72 ký tự.");
+            }
+            authService.changePassword(currentUser.getId(), currentPassword, newPassword, confirmPassword, request, response);
+            return ResponseEntity.ok(Map.of("success", true, "message", "Đổi mật khẩu thành công!"));
+        } catch (BusinessException e) {
+            return ResponseEntity.badRequest().body(Map.of("success", false, "message", e.getMessage()));
+        }
     }
 }
