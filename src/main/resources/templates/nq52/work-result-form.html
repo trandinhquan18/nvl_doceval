@@ -213,7 +213,7 @@
                         <div>
                             <div class="wr-meta-label">Chức vụ, chức danh</div>
                             <input type="text" name="positionTitle" class="form-control"
-                                th:value="${wr.user != null and wr.user.positionTitle != null and !#strings.isEmpty(wr.user.positionTitle) ? wr.user.positionTitle : wr.positionTitle}"
+                                th:value="${wr.user != null ? wr.user.resolveDisplayPositionTitle() : wr.positionTitle}"
                                 th:readonly="${!canEdit}" style="height: 34px; font-size: 13.5px; font-weight: 600;">
                         </div>
                         <div>

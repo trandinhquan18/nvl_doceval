@@ -73,10 +73,13 @@
             box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
         }
         .trk-filter-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+            display: flex;
+            flex-wrap: wrap;
             gap: 12px;
-            align-items: end;
+            align-items: flex-end;
+        }
+        .trk-field {
+            flex: 0 1 auto;
         }
         .trk-field label {
             display: block;
@@ -84,15 +87,28 @@
             font-weight: 700;
             color: #475569;
             margin-bottom: 5px;
+            white-space: nowrap;
         }
-        .trk-field select,
+        .trk-field select {
+            width: auto;
+            max-width: 100%;
+            height: 38px;
+            padding: 6px 26px 6px 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #0f172a;
+            background: #ffffff;
+            box-sizing: border-box;
+        }
         .trk-field input {
-            width: 100%;
+            width: 210px;
+            max-width: 100%;
             height: 38px;
             padding: 6px 10px;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
-            font-size: 13.5px;
+            font-size: 13px;
             color: #0f172a;
             background: #ffffff;
             box-sizing: border-box;
@@ -360,7 +376,7 @@
             <input type="hidden" name="docType" th:value="${selectedDocType}">
             <div class="trk-field">
                 <label for="month">Tháng đánh giá</label>
-                <select id="month" name="month">
+                <select id="month" name="month" onchange="this.form.submit()">
                     <option th:each="m : ${#numbers.sequence(1, 12)}"
                             th:value="${m}"
                             th:text="'Tháng ' + ${m}"
@@ -369,7 +385,7 @@
             </div>
             <div class="trk-field">
                 <label for="year">Năm</label>
-                <select id="year" name="year">
+                <select id="year" name="year" onchange="this.form.submit()">
                     <option th:each="y : ${#numbers.sequence(2024, 2028)}"
                             th:value="${y}"
                             th:text="'Năm ' + ${y}"
@@ -378,7 +394,7 @@
             </div>
             <div class="trk-field">
                 <label for="campusId">Điểm trường / Phân hiệu</label>
-                <select id="campusId" name="campusId">
+                <select id="campusId" name="campusId" onchange="this.form.submit()">
                     <option value="">-- Tất cả điểm trường --</option>
                     <option th:each="c : ${campuses}"
                             th:value="${c.id}"
@@ -388,7 +404,7 @@
             </div>
             <div class="trk-field">
                 <label for="departmentId">Tổ chuyên môn</label>
-                <select id="departmentId" name="departmentId">
+                <select id="departmentId" name="departmentId" onchange="this.form.submit()">
                     <option value="">-- Tất cả tổ chuyên môn --</option>
                     <option th:each="d : ${departments}"
                             th:value="${d.id}"
@@ -398,7 +414,7 @@
             </div>
             <div class="trk-field">
                 <label for="submissionStatus">Trạng thái nộp phiếu</label>
-                <select id="submissionStatus" name="submissionStatus">
+                <select id="submissionStatus" name="submissionStatus" onchange="this.form.submit()">
                     <option value="ALL" th:selected="${selectedStatus == 'ALL'}">Tất cả trạng thái</option>
                     <option value="MISSING" th:selected="${selectedStatus == 'MISSING'}">Còn thiếu / Chưa nộp</option>
                     <option value="NOT_CREATED" th:selected="${selectedStatus == 'NOT_CREATED'}">Chưa tạo phiếu</option>

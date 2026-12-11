@@ -116,7 +116,7 @@
                 </div>
 
                 <!-- Quản trị Hệ thống & Phân quyền -->
-                <div sec:authorize="hasRole('ADMIN') or hasAnyAuthority('USER_VIEW', 'ROLE_MANAGE', 'AUDIT_VIEW', 'NQ52_TRACKING')">
+                <div sec:authorize="hasRole('ADMIN') or hasAnyAuthority('USER_VIEW', 'ROLE_MANAGE', 'AUDIT_VIEW', 'NQ52_TRACKING', 'NQ52_ARCHIVE_EXPORT')">
                     <div class="sidebar-section-title">Quản trị Hệ thống</div>
                     
                     <a th:href="@{/admin/users}" class="sidebar-link"
@@ -169,6 +169,17 @@
                             <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path>
                         </svg>
                         <span>Theo dõi nộp phiếu NQ52</span>
+                    </a>
+                    <a th:href="@{/admin/nq52-archive}" class="sidebar-link"
+                        sec:authorize="hasAuthority('NQ52_ARCHIVE_EXPORT')"
+                        th:classappend="${pageTitle != null and pageTitle.contains('Xuất hồ sơ NQ52') ? 'active' : ''}">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2">
+                            <path d="M21 8v13H3V8"></path>
+                            <path d="M1 3h22v5H1z"></path>
+                            <path d="M10 12h4"></path>
+                        </svg>
+                        <span>Xuất hồ sơ NQ52 (.zip)</span>
                     </a>
                     <a th:href="@{/admin/feedbacks}" class="sidebar-link"
                         sec:authorize="hasRole('ADMIN')"
