@@ -72,19 +72,44 @@ public class Nq52WorkResultService {
     @Transactional
     public List<Nq52WorkResult> getDepartmentWorkResults(User reviewer, Long filterCampusId, Long filterDepartmentId,
                                                          Nq52Status filterStatus, Integer filterMonth, Integer filterYear) {
-        boolean isAdmin = isAdmin(reviewer);
+        if (!isReviewer(reviewer)) {
+            return Collections.emptyList();
+        }
+
+        boolean isSysAdmin = isSystemAdmin(reviewer);
+        boolean isPrincipal = isPrincipal(reviewer);
+        boolean isVicePrincipalOrBgh = isVicePrincipalOrBgh(reviewer);
+
         Long deptId = filterDepartmentId;
         Long campusId = filterCampusId;
 
-        if (!isAdmin) {
-            // Tổ trưởng Chuyên môn xem và duyệt được tất cả bảng kết quả của thành viên cùng Tổ chuyên môn
-            if (!isReviewer(reviewer) || reviewer.getDepartment() == null) {
+        if (!isSysAdmin && !isPrincipal && !isVicePrincipalOrBgh) {
+            // Tổ trưởng / Tổ phó chuyên môn chỉ xem và duyệt đúng Tổ chuyên môn và đúng Điểm trường / Phân hiệu
+            if (reviewer.getDepartment() == null || reviewer.getCampus() == null) {
                 return Collections.emptyList();
             }
             deptId = reviewer.getDepartment().getId();
+            campusId = reviewer.getCampus().getId();
+        } else if (isVicePrincipalOrBgh) {
+            // Phó hiệu trưởng chỉ duyệt hồ sơ không giữ chức vụ quản lý ở đúng Điểm trường / Phân hiệu mình phụ trách
+            if (reviewer.getCampus() == null) {
+                return Collections.emptyList();
+            }
+            campusId = reviewer.getCampus().getId();
         }
 
         List<Nq52WorkResult> list = workResultRepository.findDepartmentWorkResultsFiltered(campusId, deptId, filterStatus, filterMonth, filterYear);
+
+        if (!isSysAdmin) {
+            if (isPrincipal) {
+                // Hiệu trưởng duyệt trực tiếp hồ sơ của các chức vụ quản lý (Phó hiệu trưởng, Tổ trưởng, Tổ phó) toàn trường
+                list = list.stream().filter(this::isManagementTarget).toList();
+            } else {
+                // Phó hiệu trưởng và Tổ trưởng / Tổ phó không duyệt hồ sơ của nhóm chức vụ quản lý
+                list = list.stream().filter(wr -> !isManagementTarget(wr)).toList();
+            }
+        }
+
         for (Nq52WorkResult wr : list) {
             ensureDefaultTasksIfEmpty(wr);
         }
@@ -260,8 +285,26 @@ public class Nq52WorkResultService {
         Nq52WorkResult wr = workResultRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bảng kết quả ID: " + id));
 
-        boolean admin = isAdmin(reviewer);
-        if (admin) {
+        if (!canReview(reviewer, wr) && !canBghReview(reviewer, wr)) {
+            throw new AccessDeniedException("Bạn không có quyền thẩm định bảng kết quả của giáo viên này.");
+        }
+
+        boolean directPrincipalOrSysAdmin = isSystemAdmin(reviewer) || (isManagementTarget(wr) && isPrincipal(reviewer));
+        if (directPrincipalOrSysAdmin) {
+            if (wr.getStatus() == Nq52Status.DRAFT) {
+                throw new IllegalStateException("Người dùng chưa nộp bảng tự đánh giá kết quả.");
+            }
+            wr.setBghReviewer(reviewer);
+            wr.setBghReviewerNameSnapshot(reviewer.getFullName());
+            if (notes != null && !notes.isBlank()) {
+                wr.setBghNotes(notes.trim());
+            }
+            wr.setStatus(Nq52Status.COUNCIL_REVIEWED);
+            wr.setBghReviewedAt(Instant.now());
+        } else if (isVicePrincipalOrBgh(reviewer)) {
+            if (isManagementTarget(wr) || !sameCampus(reviewer, wr)) {
+                throw new AccessDeniedException("Phó hiệu trưởng chỉ duyệt hồ sơ không giữ chức vụ quản lý thuộc điểm trường mình phụ trách.");
+            }
             if (wr.getStatus() == Nq52Status.DRAFT || wr.getStatus() == Nq52Status.SUBMITTED) {
                 throw new IllegalStateException("Hồ sơ chưa được Tổ trưởng chuyên môn thẩm định, Ban Giám Hiệu duyệt cuối cùng sau khi Tổ trưởng hoàn tất.");
             }
@@ -303,11 +346,11 @@ public class Nq52WorkResultService {
         Nq52WorkResult wr = workResultRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bảng kết quả ID: " + id));
 
-        if (!canReview(reviewer, wr)) {
+        if (!canReview(reviewer, wr) && !canBghReview(reviewer, wr)) {
             throw new AccessDeniedException("Bạn không có quyền đánh giá bảng kết quả của giáo viên này.");
         }
 
-        if (isAdmin(reviewer)) {
+        if (isSystemAdmin(reviewer) || isPrincipal(reviewer) || isVicePrincipalOrBgh(reviewer)) {
             wr.setBghNotes(notes != null ? notes.trim() : null);
         } else {
             wr.setReviewerNotes(notes != null ? notes.trim() : null);
@@ -319,12 +362,12 @@ public class Nq52WorkResultService {
         Nq52WorkResult wr = workResultRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bảng kết quả ID: " + id));
 
-        if (!canReview(reviewer, wr)) {
+        if (!canReview(reviewer, wr) && !canBghReview(reviewer, wr)) {
             throw new AccessDeniedException("Bạn không có quyền thao tác trên bảng kết quả này.");
         }
 
         wr.setStatus(Nq52Status.DRAFT);
-        if (isAdmin(reviewer)) {
+        if (isSystemAdmin(reviewer) || isPrincipal(reviewer) || isVicePrincipalOrBgh(reviewer)) {
             wr.setBghNotes(reason != null && !reason.isBlank() ? "BGH yêu cầu chỉnh sửa: " + reason : wr.getBghNotes());
         } else {
             wr.setReviewerNotes(reason != null && !reason.isBlank() ? "Yêu cầu chỉnh sửa: " + reason : wr.getReviewerNotes());
@@ -517,49 +560,90 @@ public class Nq52WorkResultService {
     public boolean canView(User user, Nq52WorkResult wr) {
         if (user == null || wr == null) return false;
         if (wr.getUser() != null && wr.getUser().getId().equals(user.getId())) return true;
-        if (isAdmin(user)) return true;
+        if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
+        if (isSystemAdmin(user)) return true;
+        if (isPrincipal(user)) return isManagementTarget(wr);
+        if (isVicePrincipalOrBgh(user)) return !isManagementTarget(wr) && sameCampus(user, wr);
         return isDeptLeaderOf(user, wr);
     }
 
     public boolean canReview(User user, Nq52WorkResult wr) {
         if (user == null || wr == null) return false;
-        if (isAdmin(user)) return canBghReview(user, wr);
+        if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
+        if (isSystemAdmin(user)) return wr.getStatus() != Nq52Status.DRAFT;
+        if (isManagementTarget(wr)) {
+            return isPrincipal(user) && wr.getStatus() != Nq52Status.DRAFT;
+        }
         return canDeptReview(user, wr);
     }
 
     public boolean canDeptReview(User user, Nq52WorkResult wr) {
         if (user == null || wr == null) return false;
+        if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
         return isDeptLeaderOf(user, wr) && (wr.getStatus() == Nq52Status.SUBMITTED || wr.getStatus() == Nq52Status.REVIEWED);
     }
 
     public boolean canBghReview(User user, Nq52WorkResult wr) {
         if (user == null || wr == null) return false;
-        return isAdmin(user) && (wr.getStatus() == Nq52Status.REVIEWED || wr.getStatus() == Nq52Status.COUNCIL_REVIEWED);
+        if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
+        if (isSystemAdmin(user)) {
+            return wr.getStatus() != Nq52Status.DRAFT;
+        }
+        if (isManagementTarget(wr)) {
+            return isPrincipal(user) && wr.getStatus() != Nq52Status.DRAFT;
+        }
+        return isVicePrincipalOrBgh(user)
+                && sameCampus(user, wr)
+                && (wr.getStatus() == Nq52Status.REVIEWED || wr.getStatus() == Nq52Status.COUNCIL_REVIEWED);
     }
 
     private static final String PERM_NQ52_REVIEW = "NQ52_REVIEW";
 
+    public boolean isSystemAdmin(User user) {
+        return hasRole(user, "ADMIN");
+    }
+
+    public boolean isPrincipal(User user) {
+        return user != null && user.isPrincipalByPositionGroup();
+    }
+
+    public boolean isVicePrincipalOrBgh(User user) {
+        if (user == null || isPrincipal(user)) return false;
+        return user.isVicePrincipalByPositionGroup() || hasRole(user, "BGH");
+    }
+
+    public boolean isManagementTarget(Nq52WorkResult wr) {
+        return wr != null && wr.getUser() != null && wr.getUser().isManagementPositionByPositionGroup();
+    }
+
     public boolean isDeptLeaderOf(User user, Nq52WorkResult wr) {
-        if (user == null || wr == null || user.getDepartment() == null) return false;
+        if (user == null || wr == null || user.getDepartment() == null || user.getCampus() == null) return false;
+        if (isManagementTarget(wr)) return false;
         boolean isLeader = hasRole(user, "DEPT_LEADER")
                 || hasPermission(user, PERM_NQ52_REVIEW)
                 || user.isDepartmentHeadByPositionGroup();
         if (!isLeader) return false;
 
-        return wr.getDepartment() != null && user.getDepartment().getId().equals(wr.getDepartment().getId());
+        return sameCampus(user, wr)
+                && wr.getDepartment() != null
+                && user.getDepartment().getId().equals(wr.getDepartment().getId());
+    }
+
+    private boolean sameCampus(User user, Nq52WorkResult wr) {
+        return user != null && wr != null
+                && user.getCampus() != null
+                && wr.getUser() != null && wr.getUser().getCampus() != null
+                && user.getCampus().getId().equals(wr.getUser().getCampus().getId());
     }
 
     public boolean isAdmin(User user) {
         if (user == null) return false;
-        return hasRole(user, "ADMIN") || hasRole(user, "BGH") || user.isBghByPositionGroup();
+        return isSystemAdmin(user) || hasRole(user, "BGH") || user.isBghByPositionGroup();
     }
 
     public boolean isReviewer(User user) {
         if (user == null) return false;
-        if (isAdmin(user)) return true;
-        return hasRole(user, "DEPT_LEADER")
-                || hasPermission(user, PERM_NQ52_REVIEW)
-                || user.isDepartmentHeadByPositionGroup();
+        return hasPermission(user, PERM_NQ52_REVIEW);
     }
 
     private boolean hasRole(User user, String roleCode) {

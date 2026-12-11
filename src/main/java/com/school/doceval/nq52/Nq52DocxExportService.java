@@ -265,7 +265,7 @@ public class Nq52DocxExportService {
                 replaceParagraphText(p, "(Dành cho viên chức giữ chức vụ quản lý)", false, true, p.getAlignment());
             } else if (isContractLabor && text.contains("PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC")) {
                 replaceParagraphText(p, text.replace("VIÊN CHỨC", "HỢP ĐỒNG LAO ĐỘNG"), true, false, p.getAlignment());
-            } else if (isContractLabor && text.contains("TỔNG HỢP KẾT QUẢ THEO DÕI, ĐÁNH GIÁ VIÊN CHỨC")) {
+            } else if (isContractLabor && text.contains("KẾT QUẢ THEO DÕI, ĐÁNH GIÁ VIÊN CHỨC")) {
                 replaceParagraphText(p, text.replace("VIÊN CHỨC", "HỢP ĐỒNG LAO ĐỘNG"), true, false, p.getAlignment());
             } else if (text.contains("Kỳ đánh giá: Tháng")) {
                 replaceParagraphText(p, evalPeriod, false, false, ParagraphAlignment.CENTER);
@@ -353,7 +353,10 @@ public class Nq52DocxExportService {
             } else if (text.contains("NGƯỜI CÓ THẨM QUYỀN QUẢN LÝ TRỰC TIẾP ĐÁNH GIÁ")) {
                 insertReviewerSignatureBlock(doc, i, eval.getReviewerNameSnapshot(), sigDeptLeader);
             } else if (text.contains("THỦ TRƯỞNG ĐƠN VỊ")) {
-                insertPrincipalSignatureBlock(doc, i, sigPrincipal);
+                String bghSignerName = (eval.getBghReviewerNameSnapshot() != null && !eval.getBghReviewerNameSnapshot().isBlank())
+                        ? eval.getBghReviewerNameSnapshot()
+                        : (eval.getBghReviewer() != null ? eval.getBghReviewer().getFullName() : null);
+                insertPrincipalSignatureBlock(doc, i, bghSignerName, sigPrincipal);
             }
         }
     }
@@ -969,7 +972,7 @@ public class Nq52DocxExportService {
         }
     }
 
-    private void insertPrincipalSignatureBlock(XWPFDocument doc, int afterParaIdx, Nq52DigitalSignature sig) {
+    private void insertPrincipalSignatureBlock(XWPFDocument doc, int afterParaIdx, String bghName, Nq52DigitalSignature sig) {
         // Căn giữa tiêu đề Thủ trưởng đơn vị đồng bộ
         if (afterParaIdx < doc.getParagraphs().size()) {
             XWPFParagraph pTitle = doc.getParagraphs().get(afterParaIdx);
@@ -981,17 +984,30 @@ public class Nq52DocxExportService {
         XWPFParagraph pNote = doc.createParagraph();
         replaceParagraphRun(pNote, "(Ký, đóng dấu cơ quan)", false, true, 11, "64748b", ParagraphAlignment.CENTER, 4845, 0);
 
+        String displayName = (bghName != null && !bghName.isBlank())
+                ? bghName.trim()
+                : (sig != null && sig.getSignerNameSnapshot() != null && !sig.getSignerNameSnapshot().isBlank()
+                        ? sig.getSignerNameSnapshot().trim()
+                        : "Ban Giám Hiệu");
+
         if (sig != null) {
-            byte[] img = Nq52SignatureImageHelper.getSignaturePngBytes(sig, "Ban Giám Hiệu", "BGH", true, false);
+            byte[] img = Nq52SignatureImageHelper.getSignaturePngBytes(sig, displayName, "BGH", true, false);
             if (img != null) {
                 XWPFParagraph pImg = doc.createParagraph();
                 insertPictureToParagraph(pImg, img, 140, 48, 4845, 0);
+            } else {
+                for (int k = 0; k < 4; k++) {
+                    doc.createParagraph();
+                }
             }
             XWPFParagraph pName = doc.createParagraph();
-            replaceParagraphRun(pName, "Ban Giám Hiệu", true, false, 12, "000000", ParagraphAlignment.CENTER, 4845, 0);
+            replaceParagraphRun(pName, displayName, true, false, 12, "000000", ParagraphAlignment.CENTER, 4845, 0);
         } else {
+            for (int k = 0; k < 4; k++) {
+                doc.createParagraph();
+            }
             XWPFParagraph pName = doc.createParagraph();
-            replaceParagraphRun(pName, "Ban Giám Hiệu", true, false, 12, "000000", ParagraphAlignment.CENTER, 4845, 0);
+            replaceParagraphRun(pName, displayName, true, false, 12, "000000", ParagraphAlignment.CENTER, 4845, 0);
         }
     }
 
@@ -1089,6 +1105,67 @@ public class Nq52DocxExportService {
             return String.valueOf(Math.round(score));
         }
         return SCORE_FMT.format(score);
+    }
+
+    public record PrintRow(
+            String tt,
+            String criteria,
+            String maxScore,
+            String selfScore,
+            String reviewerScore,
+            String bghScore,
+            String note,
+            boolean bold,
+            boolean groupHeader
+    ) {}
+
+    /**
+     * Trích xuất toàn bộ 70+ dòng tiêu chí đã điền điểm từ template Mẫu 03 (.docx)
+     * để bản in A4 hiển thị đầy đủ và đồng nhất 100% với file Word xuất ra.
+     */
+    public List<PrintRow> buildPrintTableRows(Nq52Evaluation eval, Nq52EvaluationForm form) {
+        List<PrintRow> rows = new ArrayList<>();
+        try {
+            ClassPathResource templateResource = new ClassPathResource("templates/nq52/template_mau_03.docx");
+            try (InputStream is = templateResource.getInputStream();
+                 XWPFDocument doc = new XWPFDocument(is)) {
+                fillCriteriaTables(doc, eval, form);
+                List<XWPFTable> tables = doc.getTables();
+                int maxTable = Math.min(tables.size(), 5);
+                for (int ti = 0; ti < maxTable; ti++) {
+                    XWPFTable tbl = tables.get(ti);
+                    int startRow = (ti == 0) ? 1 : 0; // Bỏ qua dòng tiêu đề bảng 0
+                    for (int ri = startRow; ri < tbl.getRows().size(); ri++) {
+                        XWPFTableRow r = tbl.getRow(ri);
+                        List<XWPFTableCell> cells = r.getTableCells();
+                        if (cells.size() < 4) continue;
+                        String tt = cells.get(0).getText() != null ? cells.get(0).getText().trim() : "";
+                        String criteria = cells.get(1).getText() != null ? cells.get(1).getText().trim() : "";
+                        String maxS = cells.get(2).getText() != null ? cells.get(2).getText().trim() : "";
+                        String selfS = cells.get(3).getText() != null ? cells.get(3).getText().trim() : "";
+                        String revS = cells.size() > 4 && cells.get(4).getText() != null ? cells.get(4).getText().trim() : "";
+                        String bghS = cells.size() > 5 && cells.get(5).getText() != null ? cells.get(5).getText().trim() : "";
+                        String note = cells.size() > 6 && cells.get(6).getText() != null ? cells.get(6).getText().trim() : "";
+
+                        final int fTi = ti;
+                        final int fRi = ri;
+                        RowMapping rm = ROW_MAPPINGS.stream()
+                                .filter(m -> m.tableIdx() == fTi && m.rowIdx() == fRi)
+                                .findFirst()
+                                .orElse(null);
+                        boolean bold = rm != null && (rm.type() == RowType.SUBTOTAL || rm.type() == RowType.SECTION_EMPTY);
+                        boolean groupHeader = rm != null && (
+                                "A".equals(rm.key()) || "B".equals(rm.key())
+                                || "C".equals(rm.key()) || "A_PLUS_B".equals(rm.key())
+                        );
+                        rows.add(new PrintRow(tt, criteria, maxS, selfS, revS, bghS, note, bold, groupHeader));
+                    }
+                }
+            }
+        } catch (Exception e) {
+            log.warn("Không thể đọc bảng tiêu chí từ template Mẫu 03 cho bản in: {}", e.getMessage());
+        }
+        return rows;
     }
 
     private String formatScore(BigDecimal score) {

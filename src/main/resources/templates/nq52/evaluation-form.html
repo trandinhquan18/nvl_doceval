@@ -208,18 +208,6 @@
                 Quay lại danh sách phiếu
             </a>
             <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                <!-- Nút Tải file đã lưu trong CSDL -->
-                <a th:if="${eval.exportedFileName != null}" th:href="@{'/nq52/evaluations/' + ${eval.id} + '/download'}"
-                    class="btn btn-outline btn-sm" style="color: #15803d; border-color: #86efac; background: #f0fdf4;"
-                    th:title="'Tải file đã lưu trong CSDL (Xuất lúc: ' + ${#temporals.format(eval.exportedAt, 'HH:mm dd/MM/yyyy')} + ')'">
-                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                        style="margin-right: 4px;">
-                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                        <polyline points="7 10 12 15 17 10"></polyline>
-                        <line x1="12" y1="15" x2="12" y2="3"></line>
-                    </svg>
-                    Tải file (CSDL)
-                </a>
                 <!-- Nút Xuất file Word Mẫu 03 & Lưu vào DB -->
                 <th:block th:if="${canEdit}">
                     <button type="button" onclick="submitForm('SAVE_AND_EXPORT')" class="btn btn-outline btn-sm"
@@ -2047,19 +2035,6 @@
                             </div>
 
                             <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                                <!-- Nút Tải file đã lưu trong CSDL (nếu đã từng xuất) -->
-                                <a th:if="${eval.exportedFileName != null}"
-                                    th:href="@{'/nq52/evaluations/' + ${eval.id} + '/download'}" class="btn btn-outline"
-                                    style="color: #15803d; border-color: #86efac; font-size: 13px; background: #f0fdf4;">
-                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2" style="margin-right: 4px;">
-                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                        <polyline points="7 10 12 15 17 10"></polyline>
-                                        <line x1="12" y1="15" x2="12" y2="3"></line>
-                                    </svg>
-                                    Tải file đã lưu (CSDL)
-                                </a>
-
                                 <!-- Nút Lưu & Xuất file Word (Lưu DB & Tải về) -->
                                 <th:block th:if="${canEdit}">
                                     <button type="button" class="btn btn-outline"

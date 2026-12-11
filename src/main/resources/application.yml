@@ -1,6 +1,12 @@
 server:
   port: ${SERVER_PORT:8080}
   forward-headers-strategy: framework
+  tomcat:
+    threads:
+      max: ${SERVER_TOMCAT_THREADS_MAX:300}
+      min-spare: ${SERVER_TOMCAT_THREADS_MIN:25}
+    accept-count: ${SERVER_TOMCAT_ACCEPT_COUNT:200}
+    max-connections: 8192
   servlet:
     context-path: ${SERVER_CONTEXT_PATH:}
     session:
@@ -22,6 +28,13 @@ spring:
     username: ${DB_USERNAME:nq52_user}
     password: ${DB_PASSWORD:StrongPassword!123}
     driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX:35}
+      minimum-idle: ${DB_POOL_MIN_IDLE:10}
+      connection-timeout: 15000
+      idle-timeout: 300000
+      max-lifetime: 1800000
+      keepalive-time: 60000
 
   autoconfigure:
     exclude:
@@ -90,7 +103,7 @@ app:
     max-mb: ${APP_UPLOAD_MAX_MB:25}
     allowed-extensions: pdf,doc,docx,xlsx,png
     allowed-content-types: application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/png
-    max-concurrent: ${APP_UPLOAD_MAX_CONCURRENT:3}
+    max-concurrent: ${APP_UPLOAD_MAX_CONCURRENT:20}
     min-disk-mb: ${APP_UPLOAD_MIN_DISK_MB:500}
   keep-versions: ${APP_KEEP_VERSIONS:3}
   version-delete-days: ${APP_VERSION_DELETE_DAYS:30}

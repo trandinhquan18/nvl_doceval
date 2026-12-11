@@ -750,7 +750,7 @@
                                 <line x1="22" y1="2" x2="11" y2="13"></line>
                                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                             </svg>
-                            <span>Nộp phiếu cho Tổ trưởng</span>
+                            <span th:text="${(wr.user != null and wr.user.managementPositionByPositionGroup) or (user != null and user.managementPositionByPositionGroup) ? 'Nộp cho Người có thẩm quyền Quản lý' : 'Nộp phiếu cho Tổ trưởng'}">Nộp phiếu cho Tổ trưởng</span>
                         </button>
                         <a th:href="@{'/nq52/work-results/' + ${wr.id} + '/print'}" target="_blank" class="btn btn-outline"
                             style="font-weight: 600; padding: 8px 16px; display: inline-flex; align-items: center; gap: 6px;">

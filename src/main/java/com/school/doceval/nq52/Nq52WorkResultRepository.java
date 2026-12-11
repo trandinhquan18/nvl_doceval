@@ -40,5 +40,9 @@ public interface Nq52WorkResultRepository extends JpaRepository<Nq52WorkResult, 
 
     @Query("SELECT r FROM Nq52WorkResult r JOIN FETCH r.user u LEFT JOIN FETCH u.campus c JOIN FETCH r.department d WHERE r.id = :id")
     Optional<Nq52WorkResult> findByIdWithDetails(@Param("id") Long id);
+
+    @Query("SELECT r FROM Nq52WorkResult r JOIN FETCH r.user u LEFT JOIN FETCH r.department d " +
+           "WHERE r.evaluationMonth = :month AND r.evaluationYear = :year")
+    List<Nq52WorkResult> findAllByMonthAndYearWithDetails(@Param("month") int month, @Param("year") int year);
 }
 

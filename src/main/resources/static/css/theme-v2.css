@@ -82,7 +82,7 @@ html, body {
 }
 
 .sidebar-menu {
-  padding: 16px 12px !important;
+  padding: 14px 10px !important;
 }
 
 .sidebar-section-title {
@@ -90,21 +90,32 @@ html, body {
   font-size: 10.5px !important;
   font-weight: 700 !important;
   letter-spacing: 0.08em !important;
-  padding: 14px 12px 6px !important;
+  padding: 14px 10px 6px !important;
 }
 
 .sidebar-link {
   color: #cbd5e1 !important;
   border-radius: 10px !important;
+  font-size: 13px !important;
   font-weight: 500;
-  padding: 10px 12px !important;
+  gap: 9px !important;
+  padding: 9px 10px !important;
+  white-space: nowrap !important;
   position: relative;
   transition: all 0.16s ease !important;
 }
 
 .sidebar-link svg {
+  width: 17px !important;
+  height: 17px !important;
+  flex-shrink: 0 !important;
   color: #94a3b8;
   transition: color 0.16s ease;
+}
+
+.sidebar-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .sidebar-link:hover {
@@ -191,12 +202,71 @@ html, body {
 .acc-filter,
 .acc-table-wrap,
 .us-panel,
+.us-head,
 .rl-card,
-.fb-card {
+.fb-card,
+.trk-header-card,
+.trk-filter-card,
+.trk-kpi-card,
+.trk-progress-card,
+.trk-panel,
+.summary-header-bar,
+.summary-filter-card,
+.summary-table-card,
+.summary-kpi-card,
+.panel,
+.section-card,
+.form-card,
+.detail-card,
+.audit-card,
+.notif-card {
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
   border-radius: 14px !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+}
+
+.acc-table-wrap,
+.us-panel,
+.trk-panel,
+.summary-table-card {
+  overflow: hidden;
+}
+
+.us-head {
+  padding: 18px 22px !important;
+  align-items: center !important;
+}
+
+.usr .us-table th,
+.usr .us-table td {
+  padding: 12px 14px !important;
+}
+
+.usr .us-person {
+  min-width: 200px !important;
+}
+
+.usr .us-tab {
+  border-radius: 8px !important;
+  margin-bottom: 8px;
+}
+
+.usr .us-tab::after {
+  display: none !important;
+}
+
+.form-control,
+.form-select,
+.us-control,
+.us-select,
+.us-input,
+.tc-input,
+.btn,
+.us-btn,
+.rl-btn,
+.acc-btn {
+  border-radius: 9px !important;
 }
 
 table thead th {
