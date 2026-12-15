@@ -39,46 +39,46 @@ html, body {
   color: #0f172a;
 }
 
-/* ================= DEEP DARK-GREEN (XANH ĐEN ĐẬM) SIDEBAR ================= */
+/* ================= LIGHT TEAL-SLATE SIDEBAR ================= */
 .sidebar {
-  background: linear-gradient(180deg, #071b19 0%, #0d2f2b 60%, #092320 100%) !important;
-  color: #d1fae5 !important;
-  border-right: 1px solid #134e4a;
-  box-shadow: 4px 0 24px rgba(2, 12, 11, 0.25);
+  background: linear-gradient(180deg, #e6f4f1 0%, #d8ece7 100%) !important;
+  color: #0b3b36 !important;
+  border-right: 1px solid #99d5c9 !important;
+  box-shadow: 2px 0 12px rgba(15, 118, 110, 0.08) !important;
 }
 
 .sidebar-header {
-  background: rgba(0, 0, 0, 0.28);
-  border-bottom: 1px solid rgba(94, 234, 212, 0.14) !important;
+  background: #cde7e1 !important;
+  border-bottom: 1px solid #99d5c9 !important;
   padding: 18px 16px;
 }
 
 .sidebar-logo {
-  background: #ecfdf5;
-  border: 1px solid rgba(94, 234, 212, 0.35);
+  background: #ffffff;
+  border: 1px solid #5eead4;
   border-radius: 10px;
   padding: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 1px 3px rgba(15, 118, 110, 0.15);
 }
 
 .sidebar-title h1 {
-  color: #f1f5f9 !important;
+  color: #0f172a !important;
   font-size: 14px !important;
   font-weight: 700 !important;
 }
 
 .sidebar-title span {
-  color: #94a3b8 !important;
+  color: #1e293b !important;
   font-weight: 500;
 }
 
 .sidebar-close-btn {
-  background: rgba(255, 255, 255, 0.1) !important;
-  color: #e2e8f0 !important;
-  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  background: #f0fdfa !important;
+  color: #0f172a !important;
+  border: 1px solid #99d5c9 !important;
 }
 
 .sidebar-menu {
@@ -86,7 +86,7 @@ html, body {
 }
 
 .sidebar-section-title {
-  color: #94a3b8 !important;
+  color: #0f172a !important;
   font-size: 10.5px !important;
   font-weight: 700 !important;
   letter-spacing: 0.08em !important;
@@ -94,10 +94,10 @@ html, body {
 }
 
 .sidebar-link {
-  color: #cbd5e1 !important;
+  color: #0f172a !important;
   border-radius: 10px !important;
   font-size: 13px !important;
-  font-weight: 500;
+  font-weight: 600;
   gap: 9px !important;
   padding: 9px 10px !important;
   white-space: nowrap !important;
@@ -109,7 +109,7 @@ html, body {
   width: 17px !important;
   height: 17px !important;
   flex-shrink: 0 !important;
-  color: #94a3b8;
+  color: #1e293b !important;
   transition: color 0.16s ease;
 }
 
@@ -119,52 +119,53 @@ html, body {
 }
 
 .sidebar-link:hover {
-  background-color: rgba(255, 255, 255, 0.08) !important;
-  color: #f8fafc !important;
+  background-color: #c2e5dc !important;
+  color: #000000 !important;
 }
 
 .sidebar-link:hover svg {
-  color: #e2e8f0;
+  color: #000000 !important;
 }
 
 .sidebar-link.active {
   background-color: #0f766e !important;
-  color: #f8fafc !important;
-  font-weight: 600 !important;
-  box-shadow: inset 3px 0 0 #2dd4bf, 0 2px 6px rgba(0, 0, 0, 0.22);
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  border: 1px solid #0d9488;
+  box-shadow: 0 2px 6px rgba(15, 118, 110, 0.28);
 }
 
 .sidebar-link.active svg {
-  color: #f8fafc !important;
+  color: #ffffff !important;
 }
 
 .sidebar-footer {
-  border-top: 1px solid rgba(255, 255, 255, 0.1) !important;
-  background: rgba(0, 0, 0, 0.28);
+  border-top: 1px solid #99d5c9 !important;
+  background: #cde7e1 !important;
   padding: 14px 12px !important;
 }
 
 .user-snippet {
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #f0fdfa !important;
+  border: 1px solid #99d5c9 !important;
   border-radius: 12px;
   padding: 10px 12px;
 }
 
 .user-avatar {
   background: #0f766e !important;
-  color: #f8fafc !important;
+  color: #ffffff !important;
   font-weight: 700 !important;
 }
 
 .user-name {
-  color: #f1f5f9 !important;
-  font-weight: 600 !important;
+  color: #0f172a !important;
+  font-weight: 700 !important;
 }
 
 .user-role-badge {
-  color: #cbd5e1 !important;
-  font-weight: 500 !important;
+  color: #1e293b !important;
+  font-weight: 600 !important;
 }
 
 /* ================= TOPBAR & MAIN CONTENT ================= */
@@ -375,11 +376,34 @@ table tbody tr:hover {
   box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14) !important;
 }
 
-/* ================= DASHBOARD HERO & KPI ================= */
+/* ================= DASHBOARD HERO & KPI (LIGHT THEME) ================= */
 .dash .hero {
-  background: linear-gradient(135deg, #0f172a 0%, #134e4a 52%, #0f766e 100%) !important;
+  background: linear-gradient(135deg, #d5f5ee 0%, #bcebe0 100%) !important;
+  border: 1px solid #5eead4 !important;
+  color: #0f172a !important;
   border-radius: 16px !important;
-  box-shadow: 0 14px 30px -10px rgba(15, 23, 42, 0.28) !important;
+  box-shadow: 0 4px 16px rgba(15, 118, 110, 0.1) !important;
+}
+
+.dash .hero h1,
+.dash .hero h2,
+.dash .hero h3,
+.dash .hero p,
+.dash .hero span,
+.dash .hero div,
+.dash .hero strong,
+.dash .hero b,
+.dash .hero small,
+.dash .hero .hero-title,
+.dash .hero .hero-sub,
+.dash .hero .hero-meta {
+  color: #0f172a !important;
+}
+
+.dash .hero .role-chip {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1px solid #5eead4 !important;
+  color: #0f172a !important;
 }
 
 .dash .kpi {
@@ -407,15 +431,16 @@ table tbody tr:hover {
   background: linear-gradient(90deg, #0f766e, #14b8a6) !important;
 }
 
-/* ================= AUTH & ERROR PAGES ================= */
+/* ================= AUTH & ERROR PAGES (LIGHT THEME) ================= */
 .auth-page {
-  background: linear-gradient(135deg, #0f172a 0%, #134e4a 55%, #0f766e 100%) !important;
+  background: linear-gradient(135deg, #d5f5ee 0%, #e0f2fe 55%, #ccfbf1 100%) !important;
 }
 
 .auth-card {
+  background: #ffffff !important;
   border-radius: 18px !important;
-  border: 1px solid rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.35) !important;
+  border: 1px solid #99d5c9 !important;
+  box-shadow: 0 12px 36px rgba(15, 118, 110, 0.12) !important;
 }
 
 .auth-link {
