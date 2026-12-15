@@ -1,7 +1,9 @@
 package com.school.doceval.nq52;
 
+import com.school.doceval.audit.AuditService;
 import com.school.doceval.campus.CampusRepository;
 import com.school.doceval.department.DepartmentRepository;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -24,13 +26,16 @@ public class AdminNq52TrackingController {
     private final Nq52TrackingService trackingService;
     private final CampusRepository campusRepository;
     private final DepartmentRepository departmentRepository;
+    private final AuditService auditService;
 
     public AdminNq52TrackingController(Nq52TrackingService trackingService,
                                        CampusRepository campusRepository,
-                                       DepartmentRepository departmentRepository) {
+                                       DepartmentRepository departmentRepository,
+                                       AuditService auditService) {
         this.trackingService = trackingService;
         this.campusRepository = campusRepository;
         this.departmentRepository = departmentRepository;
+        this.auditService = auditService;
     }
 
     @GetMapping
@@ -77,7 +82,8 @@ public class AdminNq52TrackingController {
                                               @RequestParam(required = false) Long campusId,
                                               @RequestParam(required = false) Long departmentId,
                                               @RequestParam(required = false, defaultValue = "ALL") String submissionStatus,
-                                              @RequestParam(required = false) String search) {
+                                              @RequestParam(required = false) String search,
+                                              HttpServletRequest request) {
         LocalDate now = LocalDate.now();
         int targetMonth = (month != null && month >= 1 && month <= 12) ? month : now.getMonthValue();
         int targetYear = (year != null && year >= 2020 && year <= 2100) ? year : now.getYear();
@@ -88,6 +94,8 @@ public class AdminNq52TrackingController {
         byte[] bytes = trackingService.exportTrackingExcel(
                 normalizedType, targetMonth, targetYear, campusId, departmentId, submissionStatus, search
         );
+        auditService.log("NQ52_TRACKING_EXPORT_EXCEL", "NQ52_TRACKING", null,
+                "Xuất báo cáo Excel tiến độ nộp (" + normalizedType + ") Tháng " + targetMonth + "/" + targetYear, request);
 
         String prefix = Nq52TrackingService.DOC_TYPE_WORK_RESULT.equals(normalizedType)
                 ? "Tien_do_nop_tu_danh_gia_ket_qua"

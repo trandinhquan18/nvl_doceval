@@ -37,6 +37,9 @@ public class AdminUserController {
     private final RoleRepository roleRepository;
     private final Nq52EvaluationRepository evaluationRepository;
 
+    @org.springframework.beans.factory.annotation.Value("${app.initial-admin.email:admin@school.edu.vn}")
+    private String initialAdminEmail;
+
     public AdminUserController(UserService userService,
                                DepartmentRepository departmentRepository,
                                CampusRepository campusRepository,
@@ -66,6 +69,7 @@ public class AdminUserController {
 
         model.addAttribute("usersPage", usersPage);
         model.addAttribute("staffStats", userService.getNonAdminStaffDirectoryStats());
+        model.addAttribute("initialAdminEmail", initialAdminEmail != null ? initialAdminEmail.trim() : "");
         model.addAttribute("search", search);
         model.addAttribute("status", status);
         model.addAttribute("departmentId", departmentId);

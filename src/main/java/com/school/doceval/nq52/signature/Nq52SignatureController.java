@@ -20,11 +20,14 @@ public class Nq52SignatureController {
 
     private final Nq52SignatureService signatureService;
     private final UserRepository userRepository;
+    private final com.school.doceval.audit.AuditService auditService;
 
     public Nq52SignatureController(Nq52SignatureService signatureService,
-                                   UserRepository userRepository) {
+                                   UserRepository userRepository,
+                                   com.school.doceval.audit.AuditService auditService) {
         this.signatureService = signatureService;
         this.userRepository = userRepository;
+        this.auditService = auditService;
     }
 
     /**
@@ -51,6 +54,8 @@ public class Nq52SignatureController {
         User user = getUser(currentUser);
         try {
             Nq52DigitalSignature sig = signatureService.directSignWithCertificate(request, user, httpRequest);
+            auditService.log("NQ52_DIGITAL_SIGN", sig.getDocumentType(), sig.getDocumentId(),
+                    "Ký số điện tử (" + sig.getCaProvider() + ") — Người ký: " + sig.getSignerNameSnapshot(), httpRequest);
             Map<String, Object> res = new HashMap<>();
             res.put("success", true);
             res.put("signatureId", sig.getId());

@@ -54,6 +54,7 @@ public class AuthController {
     private final RateLimiterService rateLimiterService;
     private final com.school.doceval.security.CookieService cookieService;
     private final com.school.doceval.security.ActiveUserService activeUserService;
+    private final com.school.doceval.audit.AuditService auditService;
 
     public AuthController(AuthService authService,
                           DepartmentRepository departmentRepository,
@@ -61,7 +62,8 @@ public class AuthController {
                           UserRepository userRepository,
                           RateLimiterService rateLimiterService,
                           com.school.doceval.security.CookieService cookieService,
-                          com.school.doceval.security.ActiveUserService activeUserService) {
+                          com.school.doceval.security.ActiveUserService activeUserService,
+                          com.school.doceval.audit.AuditService auditService) {
         this.authService = authService;
         this.departmentRepository = departmentRepository;
         this.campusRepository = campusRepository;
@@ -69,6 +71,7 @@ public class AuthController {
         this.rateLimiterService = rateLimiterService;
         this.cookieService = cookieService;
         this.activeUserService = activeUserService;
+        this.auditService = auditService;
     }
 
     // ======================== LOGIN ========================
@@ -120,6 +123,8 @@ public class AuthController {
     @PostMapping("/logout")
     public String logout(@AuthenticationPrincipal CurrentUser currentUser, HttpServletRequest request, HttpServletResponse response) {
         if (currentUser != null) {
+            auditService.log("USER_LOGOUT", "USER", currentUser.getId(),
+                    "Đăng xuất khỏi hệ thống: " + currentUser.getUsername(), request);
             activeUserService.removeUser(currentUser.getId());
         }
         authService.logout(request, response);
