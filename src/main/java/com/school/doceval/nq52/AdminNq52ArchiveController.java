@@ -1,7 +1,9 @@
 package com.school.doceval.nq52;
 
+import com.school.doceval.audit.AuditService;
 import com.school.doceval.campus.CampusRepository;
 import com.school.doceval.department.DepartmentRepository;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -24,13 +26,16 @@ public class AdminNq52ArchiveController {
     private final Nq52ArchiveService archiveService;
     private final CampusRepository campusRepository;
     private final DepartmentRepository departmentRepository;
+    private final AuditService auditService;
 
     public AdminNq52ArchiveController(Nq52ArchiveService archiveService,
                                       CampusRepository campusRepository,
-                                      DepartmentRepository departmentRepository) {
+                                      DepartmentRepository departmentRepository,
+                                      AuditService auditService) {
         this.archiveService = archiveService;
         this.campusRepository = campusRepository;
         this.departmentRepository = departmentRepository;
+        this.auditService = auditService;
     }
 
     @GetMapping
@@ -70,10 +75,15 @@ public class AdminNq52ArchiveController {
                                 @RequestParam(required = false) Long departmentId,
                                 @RequestParam(required = false, defaultValue = "COUNCIL_REVIEWED") String statusScope,
                                 @RequestParam(required = false, defaultValue = "BOTH") String docType,
+                                HttpServletRequest request,
                                 HttpServletResponse response) throws IOException {
         LocalDate now = LocalDate.now();
         int targetMonth = (month != null && month >= 1 && month <= 12) ? month : now.getMonthValue();
         int targetYear = (year != null && year >= 2020 && year <= 2100) ? year : now.getYear();
+
+        auditService.log("NQ52_ARCHIVE_DOWNLOAD_ZIP", "NQ52_ARCHIVE", null,
+                "Xuất nén toàn bộ hồ sơ NQ52 (.zip) Tháng " + targetMonth + "/" + targetYear
+                        + " (Loại: " + docType + ", Phạm vi: " + statusScope + ")", request);
 
         String fileName = String.format("Ho_so_NQ52_Thang_%02d_%d.zip", targetMonth, targetYear);
         String encodedFileName = URLEncoder.encode(fileName, StandardCharsets.UTF_8).replace("+", "%20");

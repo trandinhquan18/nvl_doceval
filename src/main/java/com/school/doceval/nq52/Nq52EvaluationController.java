@@ -216,9 +216,13 @@ public class Nq52EvaluationController {
      */
     @GetMapping("/evaluations/{id}/export")
     public ResponseEntity<byte[]> exportAndDownload(@PathVariable("id") Long id,
-                                                    @AuthenticationPrincipal CurrentUser currentUser) {
+                                                    @AuthenticationPrincipal CurrentUser currentUser,
+                                                    HttpServletRequest request) {
         User user = getUser(currentUser);
         Nq52Evaluation eval = evaluationService.exportAndSaveDocx(id, user);
+        auditService.log("NQ52_EVAL_EXPORT_DOCX", "NQ52_EVALUATION", id,
+                "Xuất file Word (Mẫu 03) Tháng " + eval.getEvaluationMonth() + "/" + eval.getEvaluationYear()
+                        + " — " + eval.getTeacherNameSnapshot(), request);
         byte[] data = eval.getExportedFileData();
 
         String filename = eval.getExportedFileName() != null ? eval.getExportedFileName() : "Phieu_Danh_Gia_NQ52.docx";
@@ -258,11 +262,16 @@ public class Nq52EvaluationController {
     public String reviewEvaluation(@PathVariable("id") Long id,
                                    @ModelAttribute("form") Nq52EvaluationForm form,
                                    @AuthenticationPrincipal CurrentUser currentUser,
+                                   HttpServletRequest request,
                                    RedirectAttributes redirectAttributes) {
         User reviewer = getUser(currentUser);
 
         try {
             Nq52Evaluation reviewed = evaluationService.reviewEvaluation(id, form, reviewer);
+            auditService.log("NQ52_EVAL_REVIEW", "NQ52_EVALUATION", reviewed.getId(),
+                    "Thẩm định & chấm điểm phiếu Tháng " + reviewed.getEvaluationMonth() + "/" + reviewed.getEvaluationYear()
+                            + " của " + reviewed.getTeacherNameSnapshot()
+                            + " (Điểm: " + reviewed.getReviewerTotalScore() + " - " + reviewed.getReviewerClassification() + ")", request);
             redirectAttributes.addFlashAttribute("successMessage",
                     "Đã hoàn tất đánh giá phiếu của giáo viên " + reviewed.getTeacherNameSnapshot() + " (Điểm: " + reviewed.getReviewerTotalScore() + " - " + reviewed.getReviewerClassification() + ")!");
         } catch (IllegalStateException | AccessDeniedException e) {
@@ -283,11 +292,16 @@ public class Nq52EvaluationController {
     public String councilReviewEvaluation(@PathVariable("id") Long id,
                                           @ModelAttribute("form") Nq52EvaluationForm form,
                                           @AuthenticationPrincipal CurrentUser currentUser,
+                                          HttpServletRequest request,
                                           RedirectAttributes redirectAttributes) {
         User bghAdmin = getUser(currentUser);
 
         try {
             Nq52Evaluation reviewed = evaluationService.councilReviewEvaluation(id, form, bghAdmin);
+            auditService.log("NQ52_EVAL_COUNCIL_REVIEW", "NQ52_EVALUATION", reviewed.getId(),
+                    "BGH kết luận xếp loại (Mục IV) phiếu Tháng " + reviewed.getEvaluationMonth() + "/" + reviewed.getEvaluationYear()
+                            + " của " + reviewed.getTeacherNameSnapshot()
+                            + " (Điểm: " + reviewed.getBghTotalScore() + " - " + reviewed.getBghClassification() + ")", request);
             redirectAttributes.addFlashAttribute("successMessage",
                     "Ban Giám Hiệu đã hoàn tất đánh giá của Hội đồng thi đua, khen thưởng cho giáo viên " + reviewed.getTeacherNameSnapshot() + " (Điểm chính thức: " + reviewed.getBghTotalScore() + " - " + reviewed.getBghClassification() + ")!");
         } catch (IllegalStateException | AccessDeniedException e) {
@@ -564,7 +578,8 @@ public class Nq52EvaluationController {
                                                      @RequestParam(name = "month", required = false) Integer month,
                                                      @RequestParam(name = "year", required = false) Integer year,
                                                      @RequestParam(name = "campusId", required = false) Long campusId,
-                                                     @RequestParam(name = "departmentId", required = false) Long departmentId) {
+                                                     @RequestParam(name = "departmentId", required = false) Long departmentId,
+                                                     HttpServletRequest request) {
         User user = getUser(currentUser);
         if (!evaluationService.canViewSummary(user)) {
             throw new AccessDeniedException("Bạn không có quyền xuất file tổng hợp xếp loại NQ52.");
@@ -575,6 +590,8 @@ public class Nq52EvaluationController {
 
         Nq52EvaluationSummaryDto summary = evaluationService.getSummaryReport(targetMonth, targetYear, campusId, departmentId, user);
         byte[] excelBytes = excelExportService.generateEvaluationSummaryExcel(summary);
+        auditService.log("NQ52_SUMMARY_EXPORT_EXCEL", "NQ52_SUMMARY", null,
+                "Xuất file Excel Tổng hợp xếp loại NQ52 Tháng " + targetMonth + "/" + targetYear, request);
 
         StringBuilder filenameBuilder = new StringBuilder("Tong_hop_xep_loai_NQ52_Thang_")
                 .append(targetMonth).append("_").append(targetYear);

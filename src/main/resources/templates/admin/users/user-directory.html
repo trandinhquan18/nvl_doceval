@@ -196,7 +196,7 @@
                                                     <span>Duyệt</span>
                                                 </button>
                                             </form>
-                                            <a th:unless="${#lists.contains(u.roles.![code], 'ADMIN')}"
+                                            <a th:unless="${u.email != null and #strings.equalsIgnoreCase(u.email.trim(), initialAdminEmail)}"
                                                 th:href="@{/admin/users/{id}(id=${u.id})}" class="us-btn ghost">
                                                 <span>Xem</span>
                                                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none"

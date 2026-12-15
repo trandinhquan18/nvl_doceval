@@ -302,6 +302,7 @@ public class Nq52WorkResultController {
                                    @RequestParam(name = "reviewerNotes", required = false) String reviewerNotes,
                                    @RequestParam(name = "bghNotes", required = false) String bghNotes,
                                    @AuthenticationPrincipal CurrentUser currentUser,
+                                   HttpServletRequest request,
                                    RedirectAttributes redirectAttributes) {
         User user = getUser(currentUser);
         boolean isAdmin = workResultService.isAdmin(user);
@@ -310,10 +311,18 @@ public class Nq52WorkResultController {
             if ("REJECT".equalsIgnoreCase(action)) {
                 workResultService.rejectWorkResult(id, notes, user);
                 signatureService.revokeSignatures("WORK_RESULT", id, notes, user);
+                auditService.log("NQ52_WR_REJECT", "NQ52_WORK_RESULT", id,
+                        "Trả lại bảng tự đánh giá kết quả (Mẫu 01TKNV) ID " + id
+                                + (notes != null && !notes.isBlank() ? " — Lý do: " + notes : ""), request);
                 redirectAttributes.addFlashAttribute("successMessage",
                         "Đã trả lại bảng tự đánh giá để giáo viên bổ sung, chỉnh sửa.");
             } else {
                 Nq52WorkResult reviewed = workResultService.reviewWorkResult(id, notes, user);
+                auditService.log(isAdmin ? "NQ52_WR_BGH_APPROVE" : "NQ52_WR_DEPT_APPROVE",
+                        "NQ52_WORK_RESULT", reviewed.getId(),
+                        (isAdmin ? "BGH duyệt chính thức " : "Tổ trưởng thẩm định ")
+                                + "bảng tự đánh giá kết quả Tháng " + reviewed.getEvaluationMonth() + "/" + reviewed.getEvaluationYear()
+                                + " của " + reviewed.getTeacherNameSnapshot(), request);
                 if (isAdmin) {
                     redirectAttributes.addFlashAttribute("successMessage",
                             "Ban Giám Hiệu đã hoàn tất xét duyệt và ký chính thức Bảng tự đánh giá kết quả Tháng "
@@ -337,9 +346,13 @@ public class Nq52WorkResultController {
      */
     @GetMapping("/{id}/export")
     public ResponseEntity<byte[]> exportAndDownload(@PathVariable("id") Long id,
-                                                    @AuthenticationPrincipal CurrentUser currentUser) {
+                                                    @AuthenticationPrincipal CurrentUser currentUser,
+                                                    HttpServletRequest request) {
         User user = getUser(currentUser);
         Nq52WorkResult wr = workResultService.exportAndSaveExcel(id, user);
+        auditService.log("NQ52_WR_EXPORT_EXCEL", "NQ52_WORK_RESULT", id,
+                "Xuất file Excel (Mẫu 01TKNV) Tháng " + wr.getEvaluationMonth() + "/" + wr.getEvaluationYear()
+                        + " — " + wr.getTeacherNameSnapshot(), request);
         byte[] data = wr.getExportedFileData();
 
         String filename = wr.getExportedFileName() != null ? wr.getExportedFileName() : "Bang_Tu_Danh_Gia_Ket_Qua_01TKNV.xlsx";
