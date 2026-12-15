@@ -9,13 +9,13 @@
     <script>
         (function() {
             try {
-                var theme = localStorage.getItem('nvl_theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                var theme = 'light';
                 document.documentElement.setAttribute('data-theme', theme);
             } catch (e) {}
         })();
     </script>
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="stylesheet" th:href="@{/css/theme-v2.css(v='1.0')}">
+    <link rel="stylesheet" th:href="@{/css/theme-v2.css(v='2.1')}">
     <script th:src="@{/js/form-validation.js}" defer></script>
 </head>
 
