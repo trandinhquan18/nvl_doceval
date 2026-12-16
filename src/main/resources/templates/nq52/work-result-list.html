@@ -595,7 +595,7 @@
                     </div>
                     <div class="nq52-stat-value" style="color: #d97706;" th:text="${pendingCount}">0</div>
                     <div class="nq52-stat-desc"
-                        th:text="${isAdmin ? 'Tổ trưởng đã duyệt, chờ BGH xét duyệt & ký số' : 'Giáo viên đã nộp, cần kiểm tra & ký duyệt'}">
+                        th:text="${isAdmin ? 'Tổ trưởng đã duyệt, chờ BGH xét duyệt' : 'Giáo viên đã nộp, cần kiểm tra & duyệt'}">
                         Chờ xử lý</div>
                 </a>
 
@@ -609,7 +609,7 @@
                     </div>
                     <div class="nq52-stat-value" style="color: #059669;" th:text="${completedCount}">0</div>
                     <div class="nq52-stat-desc"
-                        th:text="${isAdmin ? 'BGH đã ký số duyệt chính thức hoàn tất' : 'Đã được xác nhận hoàn tất chữ ký'}">
+                        th:text="${isAdmin ? 'BGH đã duyệt chính thức hoàn tất' : 'Đã được xác nhận hoàn tất'}">
                         Hoàn tất</div>
                 </a>
 
@@ -794,7 +794,7 @@
                                                     <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
                                                 </svg>
                                                 <span
-                                                    style="white-space: nowrap !important; word-break: keep-all !important; display: inline-block;">BGH&nbsp;Duyệt&nbsp;&amp;&nbsp;Ký</span>
+                                                    style="white-space: nowrap !important; word-break: keep-all !important; display: inline-block;">BGH&nbsp;Duyệt</span>
                                             </a>
                                             <a th:if="${item.status.name() == 'SUBMITTED'}"
                                                 th:href="@{'/nq52/work-results/' + ${item.id}}"
@@ -835,7 +835,7 @@
                                                     <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
                                                 </svg>
                                                 <span
-                                                    style="white-space: nowrap !important; word-break: keep-all !important; display: inline-block;">Tổ&nbsp;duyệt&nbsp;&amp;&nbsp;Ký</span>
+                                                    style="white-space: nowrap !important; word-break: keep-all !important; display: inline-block;">Tổ&nbsp;duyệt</span>
                                             </a>
                                             <a th:if="${item.status.name() != 'SUBMITTED'}"
                                                 th:href="@{'/nq52/work-results/' + ${item.id}}"
@@ -1085,7 +1085,13 @@
 
                                 <!-- 2. Trạng thái -->
                                 <td style="text-align: center; white-space: nowrap;">
-                                    <span th:if="${item.status.name() == 'DRAFT'}" class="badge"
+                                    <span th:if="${item.status.name() == 'DRAFT' and ((item.bghNotes != null and #strings.startsWith(item.bghNotes, 'Cần chỉnh sửa lại')) or (item.reviewerNotes != null and #strings.startsWith(item.reviewerNotes, 'Cần chỉnh sửa lại')))}"
+                                        class="badge"
+                                        style="background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; white-space: nowrap;">
+                                        Cần chỉnh sửa lại
+                                    </span>
+                                    <span th:if="${item.status.name() == 'DRAFT' and !((item.bghNotes != null and #strings.startsWith(item.bghNotes, 'Cần chỉnh sửa lại')) or (item.reviewerNotes != null and #strings.startsWith(item.reviewerNotes, 'Cần chỉnh sửa lại')))}"
+                                        class="badge"
                                         style="background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; white-space: nowrap;">
                                         Bản nháp
                                     </span>

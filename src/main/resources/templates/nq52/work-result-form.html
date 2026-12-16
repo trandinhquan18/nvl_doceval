@@ -168,7 +168,7 @@
                             th:text="${wr.evaluationYear}">2026</span>
                         &bull; Trạng thái:
                         <span th:if="${wr.status.name() == 'DRAFT'}" class="badge badge-secondary">Bản nháp</span>
-                        <span th:if="${wr.status.name() == 'SUBMITTED'}" class="badge" style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a;">Đã nộp (Chờ Tổ trưởng thẩm định)</span>
+                        <span th:if="${wr.status.name() == 'SUBMITTED'}" class="badge" style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a;" th:text="${isManagementTarget ? 'Đã nộp (Chờ Hiệu trưởng / Quản lý duyệt)' : 'Đã nộp (Chờ Tổ trưởng thẩm định)'}">Đã nộp</span>
                         <span th:if="${wr.status.name() == 'REVIEWED'}" class="badge" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;">Tổ trưởng đã thẩm định (Chờ BGH duyệt)</span>
                         <span th:if="${wr.status.name() == 'COUNCIL_REVIEWED'}" class="badge badge-success">BGH đã duyệt chính thức</span>
                     </div>
@@ -190,14 +190,28 @@
                             Chờ Tổ trưởng chuyên môn thẩm định trước
                         </div>
                         <div style="font-size: 13px; line-height: 1.5; color: #78350f;">
-                            Bảng tự đánh giá kết quả của giáo viên đang ở trạng thái <strong>Chờ Tổ trưởng thẩm định</strong>. Ban Giám Hiệu là cấp duyệt cuối cùng và chỉ tiến hành xét duyệt, ký số sau khi Tổ trưởng chuyên môn đã hoàn tất thẩm định và ký số xác nhận.
+                            Bảng tự đánh giá kết quả của giáo viên đang ở trạng thái <strong>Chờ Tổ trưởng thẩm định</strong>. Ban Giám Hiệu là cấp duyệt cuối cùng và chỉ tiến hành lưu kết luận sau khi Tổ trưởng chuyên môn đã hoàn tất thẩm định và nộp lên Ban Giám Hiệu.
                         </div>
                     </div>
                 </div>
             </div>
 
+            <!-- Banner thông báo yêu cầu chỉnh sửa lại cho người nộp -->
+            <div th:if="${wr.status.name() == 'DRAFT' and ((wr.bghNotes != null and #strings.startsWith(wr.bghNotes, 'Cần chỉnh sửa lại')) or (wr.reviewerNotes != null and #strings.startsWith(wr.reviewerNotes, 'Cần chỉnh sửa lại')))}"
+                 class="alert"
+                 style="background: #fef2f2; border: 1.5px solid #fecaca; border-left: 5px solid #dc2626; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; color: #991b1b;">
+                <div style="font-weight: 700; font-size: 14.5px; margin-bottom: 4px;">
+                    Phiếu tự đánh giá kết quả cần được chỉnh sửa và nộp lại
+                </div>
+                <div style="font-size: 13.5px; line-height: 1.5;">
+                    <span th:if="${wr.bghNotes != null and #strings.startsWith(wr.bghNotes, 'Cần chỉnh sửa lại')}" th:text="${wr.bghNotes}"></span>
+                    <span th:if="${(wr.bghNotes == null or !#strings.startsWith(wr.bghNotes, 'Cần chỉnh sửa lại')) and wr.reviewerNotes != null and #strings.startsWith(wr.reviewerNotes, 'Cần chỉnh sửa lại')}" th:text="${wr.reviewerNotes}"></span>
+                    Vui lòng kiểm tra, cập nhật nội dung và bấm nút nộp lại phiếu.
+                </div>
+            </div>
+
             <!-- Main Form -->
-            <form id="wrForm" th:action="@{'/nq52/work-results/' + ${wr.id} + '/save'}" method="post">
+            <form id="wrForm" th:attr="data-can-edit=${canEdit},data-doc-id=${wr.id}" th:action="@{'/nq52/work-results/' + ${wr.id} + '/save'}" method="post">
                 <input type="hidden" name="action" id="actionField" value="SAVE">
                 <input type="hidden" name="tasksJson" id="tasksJson">
 
@@ -617,7 +631,7 @@
                     </div>
                     </th:block>
 
-                    <!-- Card 1: Tổ trưởng thẩm định & ký số (khi hồ sơ ở trạng thái SUBMITTED) -->
+                    <!-- Card 1: Tổ trưởng thẩm định & nộp Ban Giám Hiệu (khi hồ sơ ở trạng thái SUBMITTED) -->
                     <div th:if="${canDeptReview and wr.status.name() == 'SUBMITTED'}" class="card"
                         style="margin-top: 24px; border: 2px solid #16a34a; border-radius: var(--radius-md, 12px); overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
                         <div
@@ -626,26 +640,16 @@
                                 style="font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px;">
                                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                     stroke-width="2">
-                                    <path d="M12 20h9" />
-                                    <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+                                    <polyline points="20 6 9 17 4 12" />
                                 </svg>
-                                <span>THẨM ĐỊNH &amp; KÝ XÁC NHẬN CỦA TỔ TRƯỞNG CHUYÊN MÔN</span>
+                                <span>THẨM ĐỊNH CẤP TỔ CHUYÊN MÔN</span>
                             </div>
                             <span class="badge"
                                 style="background: rgba(255,255,255,0.2); color: #ffffff; font-size: 12px; padding: 4px 10px; border-radius: 20px;">
                                 Cấp 2: Tổ chuyên môn
                             </span>
                         </div>
-                        <div style="padding: 20px; background: #ffffff;">
-                            <div class="form-group" style="margin-bottom: 16px;">
-                                <label style="font-size: 13.5px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">
-                                    Ý kiến nhận xét, đánh giá của Tổ trưởng chuyên môn:
-                                </label>
-                                <textarea id="reviewerNotesField" class="form-control" rows="3"
-                                    style="font-size: 13.5px; border-radius: 8px;"
-                                    placeholder="Nhập ý kiến đánh giá về mức độ hoàn thành nhiệm vụ, tiến độ và chất lượng công việc của giáo viên..."
-                                    th:text="${wr.reviewerNotes}"></textarea>
-                            </div>
+                        <div style="padding: 16px 20px; background: #ffffff;">
                             <div
                                 style="display: flex; gap: 12px; align-items: center; justify-content: flex-end; flex-wrap: wrap;">
                                 <button type="button" class="btn btn-outline"
@@ -657,25 +661,47 @@
                                 <button type="button" class="btn btn-primary"
                                     style="font-weight: 600; padding: 8px 20px; display: inline-flex; align-items: center; gap: 6px;"
                                     onclick="submitReviewAction('APPROVE')">
-                                    <span>Duyệt thẩm định (Cấp Tổ)</span>
-                                </button>
-
-                                <button type="button" class="btn btn-success"
-                                    sec:authorize="hasAuthority('NQ52_SIGNATURE')"
-                                    style="font-weight: 600; padding: 8px 22px; box-shadow: 0 1px 3px rgba(22,163,74,0.25); display: inline-flex; align-items: center; gap: 6px;"
-                                    th:onclick="'directSignWorkResult(' + ${wr.id} + ', \'DEPT_LEADER\')'">
-                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                                        stroke-width="2">
-                                        <path d="M12 20h9" />
-                                        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
-                                    </svg>
-                                    <span>Ký số thẩm định cấp Tổ (SmartCA)</span>
+                                    <span>Nộp Ban Giám Hiệu</span>
                                 </button>
                             </div>
                         </div>
                     </div>
 
+                    <!-- Card 2: Ban Giám Hiệu lưu kết luận -->
+                    <div th:if="${canBghReview and wr.status.name() != 'COUNCIL_REVIEWED'}" class="card"
+                        style="margin-top: 24px; border: 2px solid #2563eb; border-radius: var(--radius-md, 12px); overflow: hidden; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+                        <div
+                            style="background: #1d4ed8; color: #ffffff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between;">
+                            <div
+                                style="font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                                <span>PHÊ DUYỆT CỦA BAN GIÁM HIỆU</span>
+                            </div>
+                            <span class="badge"
+                                style="background: rgba(255,255,255,0.2); color: #ffffff; font-size: 12px; padding: 4px 10px; border-radius: 20px;">
+                                Cấp 3: Ban Giám Hiệu
+                            </span>
+                        </div>
+                        <div style="padding: 16px 20px; background: #ffffff;">
+                            <div
+                                style="display: flex; gap: 12px; align-items: center; justify-content: flex-end; flex-wrap: wrap;">
+                                <button type="button" class="btn btn-outline"
+                                    style="color: #dc2626; border-color: #fca5a5; background: #fef2f2; font-weight: 600; padding: 8px 18px;"
+                                    onclick="submitBghReviewAction('REJECT')">
+                                    <i class="fas fa-undo"></i> Yêu cầu chỉnh sửa lại
+                                </button>
 
+                                <button type="button" class="btn btn-primary"
+                                    style="font-weight: 600; padding: 8px 20px; display: inline-flex; align-items: center; gap: 6px;"
+                                    onclick="submitBghReviewAction('APPROVE')">
+                                    <span>Lưu kết luận</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
 
                     <!-- Card 3: Thông báo khi Tổ trưởng đã duyệt, chờ Ban Giám Hiệu phê duyệt chính thức -->
                     <div th:if="${wr.status.name() == 'REVIEWED' and !canBghReview}" class="alert"
@@ -687,20 +713,16 @@
                             </svg>
                             <div>
                                 <div style="font-weight: 700; font-size: 14.5px; color: #1e40af;">
-                                    TỔ TRƯỞNG CHUYÊN MÔN ĐÃ THẨM ĐỊNH &amp; KÝ SỐ XÁC NHẬN
+                                    TỔ TRƯỞNG CHUYÊN MÔN ĐÃ THẨM ĐỊNH &amp; NỘP BAN GIÁM HIỆU
                                 </div>
                                 <div style="font-size: 13px; color: #334155; margin-top: 2px;">
-                                    Ký duyệt bởi: <strong
+                                    Thẩm định bởi: <strong
                                         th:text="${wr.reviewerNameSnapshot != null ? wr.reviewerNameSnapshot : 'Tổ trưởng chuyên môn'}">Lê
                                         Hoàng Long</strong>
                                     <span th:if="${wr.reviewedAt != null}"
                                         th:text="' vào lúc ' + ${#temporals.format(wr.reviewedAt, 'dd/MM/yyyy HH:mm')}">vào
                                         lúc 30/10/2026 15:30</span>
                                     &bull; <span style="font-weight: 600; color: #d97706;">Đang chờ Ban Giám Hiệu phê duyệt chính thức</span>
-                                </div>
-                                <div th:if="${wr.reviewerNotes != null and !#strings.isEmpty(wr.reviewerNotes)}"
-                                    style="font-size: 13px; color: #1e293b; margin-top: 6px; background: #ffffff; padding: 8px 12px; border-radius: 6px; border: 1px solid #bfdbfe;">
-                                    <em>Ý kiến nhận xét Tổ trưởng:</em> <span th:text="${wr.reviewerNotes}"></span>
                                 </div>
                             </div>
                         </div>
@@ -717,7 +739,7 @@
                             </svg>
                             <div style="width: 100%;">
                                 <div style="font-weight: 700; font-size: 15px; color: #15803d;">
-                                    BẢNG TỰ ĐÁNH GIÁ KẾT QUẢ ĐÃ ĐƯỢC BAN GIÁM HIỆU DUYỆT &amp; KÝ SỐ CHÍNH THỨC
+                                    BẢNG TỰ ĐÁNH GIÁ KẾT QUẢ ĐÃ ĐƯỢC BAN GIÁM HIỆU LƯU KẾT LUẬN CHÍNH THỨC
                                 </div>
                                 <div style="font-size: 13px; color: #334155; margin-top: 4px;">
                                     Phê duyệt bởi: <strong
@@ -725,14 +747,6 @@
                                     <span th:if="${wr.bghReviewedAt != null}"
                                         th:text="' vào lúc ' + ${#temporals.format(wr.bghReviewedAt, 'dd/MM/yyyy HH:mm')}">vào
                                         lúc 30/10/2026 16:00</span>
-                                </div>
-                                <div th:if="${wr.bghNotes != null and !#strings.isEmpty(wr.bghNotes)}"
-                                    style="font-size: 13px; color: #1e293b; margin-top: 8px; background: #ffffff; padding: 10px 14px; border-radius: 6px; border: 1px solid #bbf7d0;">
-                                    <strong style="color: #991b1b;">Kết luận của Ban Giám Hiệu:</strong> <span th:text="${wr.bghNotes}"></span>
-                                </div>
-                                <div th:if="${wr.reviewerNotes != null and !#strings.isEmpty(wr.reviewerNotes)}"
-                                    style="font-size: 12.5px; color: #475569; margin-top: 6px; background: #f8fafc; padding: 8px 12px; border-radius: 6px; border: 1px solid #e2e8f0;">
-                                    <em>Nhận xét của Tổ trưởng (<span th:text="${wr.reviewerNameSnapshot}"></span>):</em> <span th:text="${wr.reviewerNotes}"></span>
                                 </div>
                             </div>
                         </div>
@@ -1253,9 +1267,8 @@
                 if (action === 'REJECT') {
                     if (!confirm('Bạn có chắc chắn muốn trả lại bảng tự đánh giá để giáo viên bổ sung, chỉnh sửa?')) return;
                 } else {
-                    if (!confirm('Xác nhận KÝ DUYỆT bảng tự đánh giá kết quả của giáo viên?')) return;
+                    if (!confirm('Xác nhận thẩm định và nộp bảng tự đánh giá kết quả lên Ban Giám Hiệu?')) return;
                 }
-                const notes = document.getElementById('reviewerNotesField') ? document.getElementById('reviewerNotesField').value : '';
                 const form = document.createElement('form');
                 form.method = 'POST';
                 form.action = window.location.pathname.replace(/\/$/, '') + '/review';
@@ -1278,7 +1291,7 @@
                 const notesInput = document.createElement('input');
                 notesInput.type = 'hidden';
                 notesInput.name = 'reviewerNotes';
-                notesInput.value = notes;
+                notesInput.value = '';
                 form.appendChild(notesInput);
 
                 document.body.appendChild(form);
@@ -1286,14 +1299,12 @@
             }
 
             function submitBghReviewAction(action) {
-                let notes = '';
                 if (action === 'REJECT') {
-                    const reason = prompt('Nhập lý do yêu cầu giáo viên chỉnh sửa lại (nếu có):', '');
-                    if (reason === null) return;
-                    notes = reason;
+                    if (!confirm('Bạn có chắc chắn muốn trả lại bảng tự đánh giá để giáo viên bổ sung, chỉnh sửa?')) return;
                 } else {
-                    if (!confirm('Xác nhận Ban Giám Hiệu KÝ DUYỆT CHÍNH THỨC bảng tự đánh giá kết quả của giáo viên?')) return;
+                    if (!confirm('Xác nhận Ban Giám Hiệu lưu kết luận phê duyệt bảng tự đánh giá kết quả này?')) return;
                 }
+                const notes = '';
                 const form = document.createElement('form');
                 form.method = 'POST';
                 form.action = window.location.pathname.replace(/\/$/, '') + '/review';
@@ -1322,6 +1333,33 @@
                 document.body.appendChild(form);
                 form.submit();
             }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                const form = document.getElementById('wrForm');
+                if (window.NVLDraftBackup && form && form.dataset.canEdit === 'true') {
+                    const wrId = form.dataset.docId || 'new';
+                    const draftCtrl = window.NVLDraftBackup.initFormDraft({
+                        storageKey: 'nvl_draft_wr_' + wrId,
+                        formId: 'wrForm',
+                        skipNames: ['tasksJson'],
+                        getExtraState: function () { return typeof tasks !== 'undefined' ? tasks : []; },
+                        applyExtraState: function (savedTasks) {
+                            if (Array.isArray(savedTasks) && typeof tasks !== 'undefined') {
+                                tasks = savedTasks;
+                                if (typeof renderTasks === 'function') renderTasks();
+                                if (typeof updateStats === 'function') updateStats();
+                            }
+                        }
+                    });
+                    if (draftCtrl) {
+                        form.addEventListener('click', function (e) {
+                            if (e.target && e.target.closest('button')) {
+                                setTimeout(draftCtrl.saveNow, 100);
+                            }
+                        });
+                    }
+                }
+            });
         </script>
         <!-- BỘ MODAL KÝ SỐ REMOTE SIGNING & USB TOKEN -->
         <th:block th:replace="~{nq52/signature-modals :: modals}"></th:block>

@@ -694,8 +694,8 @@
                                     <span th:if="${item.isUnsatisfactory()}" class="mark-x mark-x-unsat" title="Không hoàn thành nhiệm vụ">x</span>
                                 </td>
 
-                                <!-- Ghi chú (để trống theo yêu cầu) -->
-                                <td style="font-size: 12.5px; color: #475569;"></td>
+                                <!-- Ghi chú -->
+                                <td style="font-size: 12.5px; color: #475569;" th:text="${item.summaryNote != null ? item.summaryNote : ''}"></td>
 
                                 <!-- Thao tác xem chi tiết -->
                                 <td style="text-align: center;">

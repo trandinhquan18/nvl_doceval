@@ -1125,7 +1125,7 @@ public class Nq52ExcelExportService {
                     }
 
                     Cell cellNotes = dRow.createCell(8);
-                    cellNotes.setCellValue("");
+                    cellNotes.setCellValue(item.getSummaryNote() != null ? item.getSummaryNote() : "");
                     cellNotes.setCellStyle(cellLeft);
                 }
             }

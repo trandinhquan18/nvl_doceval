@@ -795,8 +795,167 @@ document.addEventListener('DOMContentLoaded', () => {
                     }).catch(() => {});
                 }
             }, 60000);
+
+            // Silent JWT Refresh (giữ phiên đăng nhập liên tục khi đang viết phiếu lâu)
+            // Dùng localStorage timestamp để tránh nhiều tab gọi /auth/refresh cùng lúc gây thu hồi refresh token family
+            const REFRESH_KEY = 'nvl_last_token_refresh_at';
+            const REFRESH_INTERVAL_MS = 10 * 60 * 1000; // 10 phút
+            const CROSS_TAB_COOLDOWN_MS = 5 * 60 * 1000; // 5 phút
+            let refreshing = false;
+
+            const trySilentRefresh = () => {
+                if (refreshing) return;
+                const now = Date.now();
+                let lastAt = 0;
+                try {
+                    lastAt = parseInt(localStorage.getItem(REFRESH_KEY) || '0', 10) || 0;
+                } catch (err) {}
+                if (now - lastAt < CROSS_TAB_COOLDOWN_MS) return;
+
+                refreshing = true;
+                try { localStorage.setItem(REFRESH_KEY, String(now)); } catch (err) {}
+
+                fetch(contextPath + '/auth/refresh', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                }).then((res) => {
+                    if (!res.ok) {
+                        try { localStorage.removeItem(REFRESH_KEY); } catch (err) {}
+                    }
+                }).catch(() => {
+                    try { localStorage.removeItem(REFRESH_KEY); } catch (err) {}
+                }).finally(() => {
+                    refreshing = false;
+                });
+            };
+
+            setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    trySilentRefresh();
+                }
+            }, REFRESH_INTERVAL_MS);
+
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') {
+                    trySilentRefresh();
+                }
+            });
         }
     } catch (e) {}
 });
+
+// ==========================================
+// Form Draft Backup in localStorage (Khôi phục dữ liệu khi lỡ F5 / mất mạng)
+// ==========================================
+window.NVLDraftBackup = (function () {
+    function serializeForm(form, skipNames) {
+        const data = {};
+        const elements = form.querySelectorAll('input, select, textarea');
+        elements.forEach((el) => {
+            const name = el.name;
+            if (!name || skipNames.includes(name) || el.disabled) return;
+            if (el.type === 'radio') {
+                if (el.checked) data[name] = el.value;
+            } else if (el.type === 'checkbox') {
+                data[name] = !!el.checked;
+            } else {
+                data[name] = el.value;
+            }
+        });
+        return data;
+    }
+
+    function restoreForm(form, data, skipNames) {
+        if (!data) return;
+        const elements = form.querySelectorAll('input, select, textarea');
+        elements.forEach((el) => {
+            const name = el.name;
+            if (!name || skipNames.includes(name) || el.disabled || !(name in data)) return;
+            if (el.type === 'radio') {
+                el.checked = (el.value === data[name]);
+                if (el.checked) el.dispatchEvent(new Event('change', { bubbles: true }));
+            } else if (el.type === 'checkbox') {
+                el.checked = !!data[name];
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+            } else {
+                el.value = data[name];
+                el.dispatchEvent(new Event('input', { bubbles: true }));
+                el.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+    }
+
+    function initFormDraft(opts) {
+        const form = document.getElementById(opts.formId);
+        if (!form) return;
+        const key = opts.storageKey;
+        const skipNames = ['_csrf', 'action'].concat(opts.skipNames || []);
+
+        const hasSuccess = !!document.querySelector('.alert-success, .toast-success');
+        if (hasSuccess) {
+            try { localStorage.removeItem(key); } catch (e) {}
+        }
+
+        // Show recovery banner if draft exists
+        try {
+            const raw = localStorage.getItem(key);
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && parsed.savedAt) {
+                    const timeStr = new Date(parsed.savedAt).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+                    const banner = document.createElement('div');
+                    banner.className = 'alert alert-info';
+                    banner.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding:10px 14px;border-radius:8px;background:#eff6ff;border:1px solid #bfdbfe;color:#1e3a8a;font-size:13px;';
+                    banner.innerHTML = '<span>Phát hiện bản nháp lưu tự động trên trình duyệt lúc <strong>' + timeStr + '</strong>.</span>' +
+                        '<span style="display:flex;gap:8px;flex-shrink:0;">' +
+                        '<button type="button" class="btn btn-primary btn-sm" data-draft-restore>Khôi phục</button>' +
+                        '<button type="button" class="btn btn-outline btn-sm" data-draft-discard>Bỏ qua</button>' +
+                        '</span>';
+                    form.parentNode.insertBefore(banner, form);
+
+                    banner.querySelector('[data-draft-restore]').addEventListener('click', () => {
+                        if (typeof opts.applyExtraState === 'function' && parsed.extra !== undefined) {
+                            opts.applyExtraState(parsed.extra);
+                        }
+                        restoreForm(form, parsed.fields, skipNames);
+                        banner.remove();
+                        if (typeof showToast === 'function') {
+                            showToast('Đã khôi phục dữ liệu bản nháp trên trình duyệt.', 'success');
+                        }
+                    });
+                    banner.querySelector('[data-draft-discard]').addEventListener('click', () => {
+                        try { localStorage.removeItem(key); } catch (e) {}
+                        banner.remove();
+                    });
+                }
+            }
+        } catch (e) {}
+
+        let timer = null;
+        const saveNow = () => {
+            try {
+                const payload = {
+                    savedAt: Date.now(),
+                    fields: serializeForm(form, skipNames),
+                    extra: typeof opts.getExtraState === 'function' ? opts.getExtraState() : undefined
+                };
+                localStorage.setItem(key, JSON.stringify(payload));
+            } catch (e) {}
+        };
+
+        const scheduleSave = () => {
+            clearTimeout(timer);
+            timer = setTimeout(saveNow, 500);
+        };
+
+        form.addEventListener('input', scheduleSave);
+        form.addEventListener('change', scheduleSave);
+
+        return { saveNow };
+    }
+
+    return { initFormDraft };
+})();
 
 

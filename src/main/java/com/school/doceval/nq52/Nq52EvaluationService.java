@@ -59,6 +59,7 @@ public class Nq52EvaluationService {
     private final AppProperties appProperties;
     private final Nq52DigitalSignatureRepository signatureRepository;
     private final Nq52UserSignatureProfileRepository profileRepository;
+    private final Nq52ExemptionService exemptionService;
 
     public Nq52EvaluationService(Nq52EvaluationRepository evaluationRepository,
                                  DepartmentRepository departmentRepository,
@@ -68,7 +69,8 @@ public class Nq52EvaluationService {
                                  Nq52DocxExportService docxExportService,
                                  AppProperties appProperties,
                                  Nq52DigitalSignatureRepository signatureRepository,
-                                 Nq52UserSignatureProfileRepository profileRepository) {
+                                 Nq52UserSignatureProfileRepository profileRepository,
+                                 Nq52ExemptionService exemptionService) {
         this.evaluationRepository = evaluationRepository;
         this.departmentRepository = departmentRepository;
         this.campusRepository = campusRepository;
@@ -78,6 +80,7 @@ public class Nq52EvaluationService {
         this.appProperties = appProperties;
         this.signatureRepository = signatureRepository;
         this.profileRepository = profileRepository;
+        this.exemptionService = exemptionService;
         initStorageDirectories();
     }
 
@@ -1099,8 +1102,16 @@ public class Nq52EvaluationService {
         List<Nq52EvaluationSummaryItemDto> permanentItems = new ArrayList<>();
         List<Nq52EvaluationSummaryItemDto> contractItems = new ArrayList<>();
 
+        List<Nq52Exemption> exemptions = exemptionService.getExemptionsForPeriod(targetMonth, targetYear, campusId, deptId);
+        Set<Long> exemptUserIds = exemptions.stream()
+                .map(ex -> ex.getUser().getId())
+                .collect(Collectors.toSet());
+
         for (Nq52Evaluation eval : evals) {
             User u = eval.getUser();
+            if (u != null && exemptUserIds.contains(u.getId())) {
+                continue;
+            }
             Nq52EvaluationSummaryItemDto item = new Nq52EvaluationSummaryItemDto();
             boolean isContractLabor = u != null && u.isContractLabor();
             item.setContractLabor(isContractLabor);
@@ -1211,6 +1222,47 @@ public class Nq52EvaluationService {
                 permanentItems.add(item);
             }
         }
+
+        // Bổ sung nhân sự được đánh dấu không làm phiếu đánh giá (Không làm việc / Thai sản...)
+        for (Nq52Exemption ex : exemptions) {
+            User u = ex.getUser();
+            if (u == null) continue;
+            Nq52EvaluationSummaryItemDto item = new Nq52EvaluationSummaryItemDto();
+            boolean isContractLabor = u.isContractLabor();
+            item.setContractLabor(isContractLabor);
+            item.setExempt(true);
+            item.setUserId(u.getId());
+            item.setFullName(u.getFullName());
+            String birthYear = (u.getDateOfBirth() != null)
+                    ? String.valueOf(u.getDateOfBirth().getYear())
+                    : birthYearByUserId.getOrDefault(u.getId(), "");
+            item.setBirthYear(birthYear);
+            if (u.getCampus() != null) {
+                item.setCampusId(u.getCampus().getId());
+                item.setCampusName(u.getCampus().getName());
+            }
+            if (u.getDepartment() != null) {
+                item.setDepartmentId(u.getDepartment().getId());
+                item.setDepartmentName(u.getDepartment().getName());
+            }
+            String resolvedPos = (u.getPositionTitle() != null && !u.getPositionTitle().isBlank())
+                    ? u.getPositionTitle().trim()
+                    : resolveDefaultPositionTitle(u);
+            item.setPositionTitle(resolvedPos);
+            item.setSummaryNote(ex.getReason() != null && !ex.getReason().isBlank() ? ex.getReason().trim() : "Không làm việc");
+
+            if (isContractLabor) {
+                contractItems.add(item);
+            } else {
+                permanentItems.add(item);
+            }
+        }
+
+        Comparator<Nq52EvaluationSummaryItemDto> summaryItemComparator = Comparator
+                .comparing((Nq52EvaluationSummaryItemDto i) -> i.getDepartmentName() != null ? i.getDepartmentName() : "", String.CASE_INSENSITIVE_ORDER)
+                .thenComparing(i -> i.getFullName() != null ? i.getFullName() : "", String.CASE_INSENSITIVE_ORDER);
+        permanentItems.sort(summaryItemComparator);
+        contractItems.sort(summaryItemComparator);
 
         int pStt = 1;
         for (Nq52EvaluationSummaryItemDto item : permanentItems) {

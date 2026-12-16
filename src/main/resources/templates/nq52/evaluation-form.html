@@ -361,6 +361,7 @@
 
                 <!-- FORM START -->
                 <form id="evaluationForm"
+                    th:attr="data-can-edit=${canEdit},data-doc-id=${eval.id}"
                     th:action="${canBghReview} ? @{/nq52/evaluations/{id}/council-review(id=${eval.id})} : (${canReview} ? @{/nq52/evaluations/{id}/review(id=${eval.id})} : @{/nq52/evaluations/{id}/save(id=${eval.id})})"
                     method="post">
                     <input type="hidden" name="id" th:value="${eval.id}">
@@ -1578,17 +1579,19 @@
                                 <label
                                     style="font-weight: 600; font-size: 13.5px; margin-bottom: 6px; display: block;">Ưu
                                     điểm của bản thân:</label>
-                                <textarea class="form-control" rows="3" name="strengths" th:text="${form.strengths}"
-                                    placeholder="Nêu rõ ưu điểm nổi bật của bản thân trong tháng..."
-                                    th:disabled="${!canEdit}" style="font-size: 13px;"></textarea>
+                                <textarea class="form-control" rows="3" name="strengths"
+                                    th:text="${form.strengths != null ? form.strengths : eval.strengths}"
+                                    th:placeholder="${canEdit ? 'Nêu rõ ưu điểm nổi bật của bản thân trong tháng...' : '(Không có)'}"
+                                    th:readonly="${!canEdit}" style="font-size: 13px;"></textarea>
                             </div>
                             <div>
                                 <label
                                     style="font-weight: 600; font-size: 13.5px; margin-bottom: 6px; display: block;">Hạn
                                     chế, khuyết điểm:</label>
-                                <textarea class="form-control" rows="3" name="weaknesses" th:text="${form.weaknesses}"
-                                    placeholder="Nêu rõ hạn chế, khuyết điểm cần khắc phục (nếu có)..."
-                                    th:disabled="${!canEdit}" style="font-size: 13px;"></textarea>
+                                <textarea class="form-control" rows="3" name="weaknesses"
+                                    th:text="${form.weaknesses != null ? form.weaknesses : eval.weaknesses}"
+                                    th:placeholder="${canEdit ? 'Nêu rõ hạn chế, khuyết điểm cần khắc phục (nếu có)...' : '(Không có)'}"
+                                    th:readonly="${!canEdit}" style="font-size: 13px;"></textarea>
                             </div>
                         </div>
 
@@ -2874,6 +2877,13 @@
                     if (firstMissing) firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     return;
                 }
+                const strengthsEl = document.querySelector('textarea[name="strengths"]');
+                if (strengthsEl && !strengthsEl.value.trim()) {
+                    alert('Vui lòng nhập nội dung "Ưu điểm của bản thân" trước khi nộp phiếu!');
+                    strengthsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    strengthsEl.focus();
+                    return;
+                }
                 if (confirm("Bạn có chắc chắn muốn nộp phiếu đánh giá này cho " + submitRecipientLabel + " không?\n\nSau khi nộp, bạn sẽ không thể chỉnh sửa điểm tự chấm nữa.")) {
                     submitForm('SUBMIT');
                 }
@@ -2983,6 +2993,17 @@
                     openUsbTokenModal(docType, docId);
                 });
             }
+
+            document.addEventListener('DOMContentLoaded', function () {
+                const form = document.getElementById('evaluationForm');
+                if (window.NVLDraftBackup && form && form.dataset.canEdit === 'true') {
+                    const evalId = form.dataset.docId || 'new';
+                    window.NVLDraftBackup.initFormDraft({
+                        storageKey: 'nvl_draft_eval_' + evalId,
+                        formId: 'evaluationForm'
+                    });
+                }
+            });
         </script>
         <!-- BỘ MODAL KÝ SỐ REMOTE SIGNING & USB TOKEN -->
         <th:block th:replace="~{nq52/signature-modals :: modals}"></th:block>

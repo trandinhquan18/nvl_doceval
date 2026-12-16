@@ -35,17 +35,20 @@ public class Nq52WorkResultService {
     private final Nq52ExcelExportService excelExportService;
     private final AppProperties appProperties;
     private final com.school.doceval.nq52.signature.Nq52DigitalSignatureRepository signatureRepository;
+    private final com.school.doceval.notification.NotificationRepository notificationRepository;
 
     public Nq52WorkResultService(Nq52WorkResultRepository workResultRepository,
                                  ObjectMapper objectMapper,
                                  Nq52ExcelExportService excelExportService,
                                  AppProperties appProperties,
-                                 com.school.doceval.nq52.signature.Nq52DigitalSignatureRepository signatureRepository) {
+                                 com.school.doceval.nq52.signature.Nq52DigitalSignatureRepository signatureRepository,
+                                 com.school.doceval.notification.NotificationRepository notificationRepository) {
         this.workResultRepository = workResultRepository;
         this.objectMapper = objectMapper;
         this.excelExportService = excelExportService;
         this.appProperties = appProperties;
         this.signatureRepository = signatureRepository;
+        this.notificationRepository = notificationRepository;
         initStorageDirectory();
     }
 
@@ -274,6 +277,12 @@ public class Nq52WorkResultService {
         if (isSubmit) {
             wr.setStatus(Nq52Status.SUBMITTED);
             wr.setSubmittedAt(Instant.now());
+            if (wr.getReviewerNotes() != null && wr.getReviewerNotes().startsWith("Cần chỉnh sửa lại")) {
+                wr.setReviewerNotes(null);
+            }
+            if (wr.getBghNotes() != null && wr.getBghNotes().startsWith("Cần chỉnh sửa lại")) {
+                wr.setBghNotes(null);
+            }
             log.info("Giáo viên {} đã nộp bảng tự đánh giá kết quả Tháng {}/{}",
                     currentUser.getEmail(), wr.getEvaluationMonth(), wr.getEvaluationYear());
         }
@@ -367,13 +376,31 @@ public class Nq52WorkResultService {
         }
 
         wr.setStatus(Nq52Status.DRAFT);
+        String reviewerName = reviewer.getFullName() != null && !reviewer.getFullName().isBlank()
+                ? reviewer.getFullName() : reviewer.getEmail();
+        String timeStr = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm")
+                .withZone(java.time.ZoneId.of("Asia/Ho_Chi_Minh"))
+                .format(Instant.now());
+        String revisionMsg = "Cần chỉnh sửa lại theo yêu cầu của " + reviewerName + " (lúc " + timeStr + ")"
+                + (reason != null && !reason.isBlank() ? ": " + reason : ".");
         if (isSystemAdmin(reviewer) || isPrincipal(reviewer) || isVicePrincipalOrBgh(reviewer)) {
-            wr.setBghNotes(reason != null && !reason.isBlank() ? "BGH yêu cầu chỉnh sửa: " + reason : wr.getBghNotes());
+            wr.setBghNotes(revisionMsg);
         } else {
-            wr.setReviewerNotes(reason != null && !reason.isBlank() ? "Yêu cầu chỉnh sửa: " + reason : wr.getReviewerNotes());
+            wr.setReviewerNotes(revisionMsg);
         }
         wr.setSubmittedAt(null);
-        return workResultRepository.save(wr);
+        Nq52WorkResult saved = workResultRepository.save(wr);
+
+        if (saved.getUser() != null) {
+            com.school.doceval.notification.Notification noti = new com.school.doceval.notification.Notification();
+            noti.setUser(saved.getUser());
+            noti.setType("WORK_RESULT_REVISION");
+            noti.setTitle("Bảng tự đánh giá kết quả Tháng " + saved.getEvaluationMonth() + "/"
+                    + saved.getEvaluationYear() + " được " + reviewerName + " yêu cầu chỉnh sửa lại.");
+            noti.setLink("/nq52/work-results/" + saved.getId());
+            notificationRepository.save(noti);
+        }
+        return saved;
     }
 
     public Nq52WorkResult exportAndSaveExcel(Long id, User currentUser) {
