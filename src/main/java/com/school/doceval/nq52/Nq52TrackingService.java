@@ -30,13 +30,16 @@ public class Nq52TrackingService {
     private final UserRepository userRepository;
     private final Nq52EvaluationRepository evaluationRepository;
     private final Nq52WorkResultRepository workResultRepository;
+    private final Nq52ExemptionService exemptionService;
 
     public Nq52TrackingService(UserRepository userRepository,
                                Nq52EvaluationRepository evaluationRepository,
-                               Nq52WorkResultRepository workResultRepository) {
+                               Nq52WorkResultRepository workResultRepository,
+                               Nq52ExemptionService exemptionService) {
         this.userRepository = userRepository;
         this.evaluationRepository = evaluationRepository;
         this.workResultRepository = workResultRepository;
+        this.exemptionService = exemptionService;
     }
 
     public record UserTrackingItem(
@@ -116,9 +119,11 @@ public class Nq52TrackingService {
                 ? "ALL"
                 : submissionStatus.trim().toUpperCase(Locale.ROOT);
 
+        Set<Long> exemptUserIds = exemptionService.getExemptUserIds(month, year);
+
         List<UserTrackingItem> scopedItems = new ArrayList<>();
         for (User user : activeUsers) {
-            if (hasAdminRole(user) || user.isPrincipalByPositionGroup()) {
+            if (hasAdminRole(user) || user.isPrincipalByPositionGroup() || exemptUserIds.contains(user.getId())) {
                 continue;
             }
             if (campusId != null && (user.getCampus() == null || !campusId.equals(user.getCampus().getId()))) {

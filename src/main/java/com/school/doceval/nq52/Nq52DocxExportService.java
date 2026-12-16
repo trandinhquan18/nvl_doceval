@@ -353,9 +353,12 @@ public class Nq52DocxExportService {
             } else if (text.contains("NGƯỜI CÓ THẨM QUYỀN QUẢN LÝ TRỰC TIẾP ĐÁNH GIÁ")) {
                 insertReviewerSignatureBlock(doc, i, eval.getReviewerNameSnapshot(), sigDeptLeader);
             } else if (text.contains("THỦ TRƯỞNG ĐƠN VỊ")) {
-                String bghSignerName = (eval.getBghReviewerNameSnapshot() != null && !eval.getBghReviewerNameSnapshot().isBlank())
-                        ? eval.getBghReviewerNameSnapshot()
-                        : (eval.getBghReviewer() != null ? eval.getBghReviewer().getFullName() : null);
+                String bghSignerName = (eval.getBghReviewer() != null && eval.getBghReviewer().getFullName() != null && !eval.getBghReviewer().getFullName().isBlank())
+                        ? eval.getBghReviewer().getFullName()
+                        : ((eval.getBghReviewerNameSnapshot() != null && !eval.getBghReviewerNameSnapshot().isBlank()
+                                && !"Ban Giám Hiệu".equalsIgnoreCase(eval.getBghReviewerNameSnapshot().trim()))
+                                ? eval.getBghReviewerNameSnapshot()
+                                : null);
                 insertPrincipalSignatureBlock(doc, i, bghSignerName, sigPrincipal);
             }
         }
@@ -988,7 +991,7 @@ public class Nq52DocxExportService {
                 ? bghName.trim()
                 : (sig != null && sig.getSignerNameSnapshot() != null && !sig.getSignerNameSnapshot().isBlank()
                         ? sig.getSignerNameSnapshot().trim()
-                        : "Ban Giám Hiệu");
+                        : "");
 
         if (sig != null) {
             byte[] img = Nq52SignatureImageHelper.getSignaturePngBytes(sig, displayName, "BGH", true, false);
