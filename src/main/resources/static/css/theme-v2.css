@@ -434,7 +434,7 @@ table tbody tr:hover {
 /* ================= AUTH & ERROR PAGES (LIGHT THEME) ================= */
 .auth-page {
   background-color: #0b192c !important;
-  background-image: url('../img/login-bg.png?v=1') !important;
+  background-image: url('../img/login-background.jpg?v=1') !important;
   background-position: center center !important;
   background-size: cover !important;
   background-repeat: no-repeat !important;

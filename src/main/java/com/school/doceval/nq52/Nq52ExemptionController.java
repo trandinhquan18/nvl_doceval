@@ -60,7 +60,7 @@ public class Nq52ExemptionController {
                 exemptionService.getUsersWithExemptionStatus(targetMonth, targetYear, campusId, departmentId, search);
         long exemptCount = rows.stream().filter(Nq52ExemptionService.ExemptionUserRow::isExempt).count();
 
-        model.addAttribute("pageTitle", "Nhân sự không đánh giá NQ52 - Tháng " + targetMonth + "/" + targetYear);
+        model.addAttribute("pageTitle", "Nhân sự không đánh giá NQ52, NQ109 - Tháng " + targetMonth + "/" + targetYear);
         model.addAttribute("rows", rows);
         model.addAttribute("exemptCount", exemptCount);
         model.addAttribute("totalCount", rows.size());

@@ -339,7 +339,7 @@
     <div class="trk-tabs">
         <a class="trk-tab" th:classappend="${!isWorkResult ? 'active' : ''}"
            th:href="@{/admin/nq52-tracking(docType='EVALUATION', month=${selectedMonth}, year=${selectedYear}, campusId=${selectedCampusId}, departmentId=${selectedDepartmentId}, submissionStatus=${selectedStatus}, search=${search})}">
-            <span>Phiếu đánh giá NQ 52 (Mẫu 03)</span>
+            <span>Phiếu đánh giá NQ52, NQ109 (Mẫu 03)</span>
         </a>
         <a class="trk-tab" th:classappend="${isWorkResult ? 'active' : ''}"
            th:href="@{/admin/nq52-tracking(docType='WORK_RESULT', month=${selectedMonth}, year=${selectedYear}, campusId=${selectedCampusId}, departmentId=${selectedDepartmentId}, submissionStatus=${selectedStatus}, search=${search})}">
@@ -351,12 +351,12 @@
     <div class="trk-header-card">
         <div>
             <div class="trk-pill-tag"
-                 th:text="${isWorkResult ? 'Quản trị Hệ thống • Báo cáo tiến độ Mẫu 01TKNV' : 'Quản trị Hệ thống • Báo cáo tiến độ NQ 52'}">
-                Quản trị Hệ thống • Báo cáo tiến độ NQ 52
+                 th:text="${isWorkResult ? 'Quản trị Hệ thống • Báo cáo tiến độ Mẫu 01TKNV' : 'Quản trị Hệ thống • Báo cáo tiến độ NQ52, NQ109'}">
+                Quản trị Hệ thống • Báo cáo tiến độ NQ52, NQ109
             </div>
             <h1 class="trk-title"
-                th:text="${(isWorkResult ? 'Theo dõi nộp bảng tự đánh giá kết quả - Tháng ' : 'Theo dõi nộp phiếu NQ 52 - Tháng ') + selectedMonth + '/' + selectedYear}">
-                Theo dõi nộp phiếu NQ 52
+                th:text="${(isWorkResult ? 'Theo dõi nộp bảng tự đánh giá kết quả - Tháng ' : 'Theo dõi nộp phiếu NQ52, NQ109 - Tháng ') + selectedMonth + '/' + selectedYear}">
+                Theo dõi nộp phiếu NQ52, NQ109
             </h1>
             <p class="trk-subtitle">
                 Thống kê số lượng đã nộp và còn thiếu trên tổng số tài khoản đang hoạt động.

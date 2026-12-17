@@ -77,7 +77,7 @@ public class Nq52EvaluationController {
         int currentYear = LocalDate.now().getYear();
         List<Integer> years = List.of(currentYear + 1, currentYear, currentYear - 1, currentYear - 2);
 
-        model.addAttribute("pageTitle", "Đánh giá Nghị quyết 52");
+        model.addAttribute("pageTitle", "Đánh giá Nghị quyết 52, Nghị quyết 109");
         model.addAttribute("evaluations", evaluations);
         model.addAttribute("currentMonth", LocalDate.now().getMonthValue());
         model.addAttribute("currentYear", currentYear);
@@ -145,7 +145,7 @@ public class Nq52EvaluationController {
 
         Nq52EvaluationForm form = evaluationService.populateForm(eval);
 
-        model.addAttribute("pageTitle", "Phiếu đánh giá NQ 52 - Tháng " + eval.getEvaluationMonth() + "/" + eval.getEvaluationYear());
+        model.addAttribute("pageTitle", "Phiếu đánh giá NQ52, NQ109 - Tháng " + eval.getEvaluationMonth() + "/" + eval.getEvaluationYear());
         model.addAttribute("eval", eval);
         model.addAttribute("form", form);
         model.addAttribute("isOwner", isOwner);
@@ -462,7 +462,7 @@ public class Nq52EvaluationController {
 
         boolean isViewingCurrentMonth = (filterMonth != null && filterMonth == currentRealTimeMonth && filterYear != null && filterYear == currentRealTimeYear);
 
-        model.addAttribute("pageTitle", canViewAllCampuses ? "Ban Giám Hiệu / Hiệu trưởng duyệt đánh giá NQ 52" : "Duyệt phiếu đánh giá NQ 52 cấp Tổ");
+        model.addAttribute("pageTitle", canViewAllCampuses ? "Ban Giám Hiệu / Hiệu trưởng duyệt đánh giá NQ52, NQ109" : "Duyệt phiếu đánh giá NQ52, NQ109 cấp Tổ");
         model.addAttribute("evaluations", evaluations);
         model.addAttribute("departments", departments);
         model.addAttribute("campuses", campuses);
@@ -565,7 +565,7 @@ public class Nq52EvaluationController {
         model.addAttribute("departments", departmentRepository.findAll());
         model.addAttribute("campuses", campusRepository.findAll());
         model.addAttribute("isAdmin", true);
-        model.addAttribute("pageTitle", "Tổng hợp xếp loại NQ 52");
+        model.addAttribute("pageTitle", "Tổng hợp xếp loại NQ52, NQ109");
 
         return "nq52/summary";
     }
@@ -631,7 +631,7 @@ public class Nq52EvaluationController {
 
         Nq52EvaluationSummaryDto summary = evaluationService.getSummaryReport(targetMonth, targetYear, campusId, departmentId, user);
         model.addAttribute("summary", summary);
-        model.addAttribute("pageTitle", "In Tổng hợp xếp loại NQ52");
+        model.addAttribute("pageTitle", "In Tổng hợp xếp loại NQ52, NQ109");
 
         return "nq52/summary-print";
     }

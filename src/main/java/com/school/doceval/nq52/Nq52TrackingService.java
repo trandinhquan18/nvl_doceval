@@ -195,7 +195,7 @@ public class Nq52TrackingService {
         boolean isWorkResult = DOC_TYPE_WORK_RESULT.equals(report.docType());
         String reportDocTitle = isWorkResult
                 ? "BẢNG TỰ ĐÁNH GIÁ KẾT QUẢ (MẪU 01TKNV)"
-                : "PHIẾU ĐÁNH GIÁ NQ 52 (MẪU 03)";
+                : "PHIẾU ĐÁNH GIÁ NQ52, NQ109 (MẪU 03)";
 
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
             Font fontRegular = createFont(workbook, (short) 10, false);
