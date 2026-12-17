@@ -105,10 +105,13 @@ public class Nq52WorkResultService {
 
         if (!isSysAdmin) {
             if (isPrincipal) {
-                // Hiệu trưởng duyệt trực tiếp hồ sơ của các chức vụ quản lý (Phó hiệu trưởng, Tổ trưởng, Tổ phó) toàn trường
+                // Hiệu trưởng duyệt hồ sơ của các chức vụ quản lý (Phó hiệu trưởng, Tổ trưởng, Tổ phó) toàn trường
                 list = list.stream().filter(this::isManagementTarget).toList();
+            } else if (isVicePrincipalOrBgh) {
+                // Phó hiệu trưởng duyệt cấp 1 cho Tổ trưởng/Tổ phó và duyệt cấp 2 cho GV/NV thuộc điểm trường mình phụ trách
+                list = list.stream().filter(wr -> !isManagementTarget(wr) || isDeptHeadTarget(wr)).toList();
             } else {
-                // Phó hiệu trưởng và Tổ trưởng / Tổ phó không duyệt hồ sơ của nhóm chức vụ quản lý
+                // Tổ trưởng / Tổ phó không duyệt hồ sơ của nhóm chức vụ quản lý
                 list = list.stream().filter(wr -> !isManagementTarget(wr)).toList();
             }
         }
@@ -303,6 +306,9 @@ public class Nq52WorkResultService {
             if (wr.getStatus() == Nq52Status.DRAFT) {
                 throw new IllegalStateException("Người dùng chưa nộp bảng tự đánh giá kết quả.");
             }
+            if (!isSystemAdmin(reviewer) && isDeptHeadTarget(wr) && wr.getStatus() == Nq52Status.SUBMITTED) {
+                throw new IllegalStateException("Hồ sơ Tổ trưởng / Tổ phó cần được Phó hiệu trưởng phụ trách điểm trường duyệt cấp 1 trước khi Hiệu trưởng kết luận.");
+            }
             wr.setBghReviewer(reviewer);
             wr.setBghReviewerNameSnapshot(reviewer.getFullName());
             if (notes != null && !notes.isBlank()) {
@@ -311,19 +317,35 @@ public class Nq52WorkResultService {
             wr.setStatus(Nq52Status.COUNCIL_REVIEWED);
             wr.setBghReviewedAt(Instant.now());
         } else if (isVicePrincipalOrBgh(reviewer)) {
-            if (isManagementTarget(wr) || !sameCampus(reviewer, wr)) {
-                throw new AccessDeniedException("Phó hiệu trưởng chỉ duyệt hồ sơ không giữ chức vụ quản lý thuộc điểm trường mình phụ trách.");
+            if (!sameCampus(reviewer, wr)) {
+                throw new AccessDeniedException("Phó hiệu trưởng chỉ duyệt hồ sơ thuộc điểm trường mình phụ trách.");
             }
-            if (wr.getStatus() == Nq52Status.DRAFT || wr.getStatus() == Nq52Status.SUBMITTED) {
-                throw new IllegalStateException("Hồ sơ chưa được Tổ trưởng chuyên môn thẩm định, Ban Giám Hiệu duyệt cuối cùng sau khi Tổ trưởng hoàn tất.");
+            if (isDeptHeadTarget(wr)) {
+                if (wr.getStatus() == Nq52Status.DRAFT) {
+                    throw new IllegalStateException("Người dùng chưa nộp bảng tự đánh giá kết quả.");
+                }
+                wr.setReviewer(reviewer);
+                wr.setReviewerNameSnapshot(reviewer.getFullName());
+                if (notes != null && !notes.isBlank()) {
+                    wr.setReviewerNotes(notes.trim());
+                }
+                wr.setStatus(Nq52Status.REVIEWED);
+                wr.setReviewedAt(Instant.now());
+            } else {
+                if (isManagementTarget(wr)) {
+                    throw new AccessDeniedException("Phó hiệu trưởng không duyệt hồ sơ của Phó hiệu trưởng khác.");
+                }
+                if (wr.getStatus() == Nq52Status.DRAFT || wr.getStatus() == Nq52Status.SUBMITTED) {
+                    throw new IllegalStateException("Hồ sơ chưa được Tổ trưởng chuyên môn thẩm định, Ban Giám Hiệu duyệt cuối cùng sau khi Tổ trưởng hoàn tất.");
+                }
+                wr.setBghReviewer(reviewer);
+                wr.setBghReviewerNameSnapshot(reviewer.getFullName());
+                if (notes != null && !notes.isBlank()) {
+                    wr.setBghNotes(notes.trim());
+                }
+                wr.setStatus(Nq52Status.COUNCIL_REVIEWED);
+                wr.setBghReviewedAt(Instant.now());
             }
-            wr.setBghReviewer(reviewer);
-            wr.setBghReviewerNameSnapshot(reviewer.getFullName());
-            if (notes != null && !notes.isBlank()) {
-                wr.setBghNotes(notes.trim());
-            }
-            wr.setStatus(Nq52Status.COUNCIL_REVIEWED);
-            wr.setBghReviewedAt(Instant.now());
         } else {
             if (!isDeptLeaderOf(reviewer, wr)) {
                 throw new AccessDeniedException("Bạn không có quyền thẩm định bảng kết quả của giáo viên này.");
@@ -590,7 +612,7 @@ public class Nq52WorkResultService {
         if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
         if (isSystemAdmin(user)) return true;
         if (isPrincipal(user)) return isManagementTarget(wr);
-        if (isVicePrincipalOrBgh(user)) return !isManagementTarget(wr) && sameCampus(user, wr);
+        if (isVicePrincipalOrBgh(user)) return (!isManagementTarget(wr) || isDeptHeadTarget(wr)) && sameCampus(user, wr);
         return isDeptLeaderOf(user, wr);
     }
 
@@ -598,6 +620,9 @@ public class Nq52WorkResultService {
         if (user == null || wr == null) return false;
         if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
         if (isSystemAdmin(user)) return wr.getStatus() != Nq52Status.DRAFT;
+        if (isDeptHeadTarget(wr)) {
+            return isVicePrincipalOrBgh(user) && sameCampus(user, wr) && wr.getStatus() != Nq52Status.DRAFT;
+        }
         if (isManagementTarget(wr)) {
             return isPrincipal(user) && wr.getStatus() != Nq52Status.DRAFT;
         }
@@ -607,6 +632,10 @@ public class Nq52WorkResultService {
     public boolean canDeptReview(User user, Nq52WorkResult wr) {
         if (user == null || wr == null) return false;
         if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
+        if (isDeptHeadTarget(wr)) {
+            return isVicePrincipalOrBgh(user) && sameCampus(user, wr)
+                    && (wr.getStatus() == Nq52Status.SUBMITTED || wr.getStatus() == Nq52Status.REVIEWED);
+        }
         return isDeptLeaderOf(user, wr) && (wr.getStatus() == Nq52Status.SUBMITTED || wr.getStatus() == Nq52Status.REVIEWED);
     }
 
@@ -615,6 +644,9 @@ public class Nq52WorkResultService {
         if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
         if (isSystemAdmin(user)) {
             return wr.getStatus() != Nq52Status.DRAFT;
+        }
+        if (isDeptHeadTarget(wr)) {
+            return isPrincipal(user) && (wr.getStatus() == Nq52Status.REVIEWED || wr.getStatus() == Nq52Status.COUNCIL_REVIEWED);
         }
         if (isManagementTarget(wr)) {
             return isPrincipal(user) && wr.getStatus() != Nq52Status.DRAFT;
@@ -639,12 +671,24 @@ public class Nq52WorkResultService {
         return user.isVicePrincipalByPositionGroup() || hasRole(user, "BGH");
     }
 
+    public boolean isDeptHeadUser(User u) {
+        if (u == null) return false;
+        if (isSystemAdmin(u) || u.isBghByPositionGroup() || hasRole(u, "BGH")) return false;
+        return u.isDepartmentHeadByPositionGroup() || hasRole(u, "DEPT_LEADER");
+    }
+
+    public boolean isDeptHeadTarget(Nq52WorkResult wr) {
+        return wr != null && isDeptHeadUser(wr.getUser());
+    }
+
     public boolean isManagementTarget(Nq52WorkResult wr) {
-        return wr != null && wr.getUser() != null && wr.getUser().isManagementPositionByPositionGroup();
+        return wr != null && wr.getUser() != null
+                && (wr.getUser().isManagementPositionByPositionGroup() || isDeptHeadUser(wr.getUser()));
     }
 
     public boolean isDeptLeaderOf(User user, Nq52WorkResult wr) {
         if (user == null || wr == null || user.getDepartment() == null || user.getCampus() == null) return false;
+        if (wr.getUser() != null && user.getId() != null && user.getId().equals(wr.getUser().getId())) return false;
         if (isManagementTarget(wr)) return false;
         boolean isLeader = hasRole(user, "DEPT_LEADER")
                 || hasPermission(user, PERM_NQ52_REVIEW)

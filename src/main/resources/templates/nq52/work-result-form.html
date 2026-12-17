@@ -642,10 +642,11 @@
                                     stroke-width="2">
                                     <polyline points="20 6 9 17 4 12" />
                                 </svg>
-                                <span>THẨM ĐỊNH CẤP TỔ CHUYÊN MÔN</span>
+                                <span th:text="${isDeptHeadTarget ? 'PHÓ HIỆU TRƯỞNG DUYỆT CẤP 1' : 'THẨM ĐỊNH CẤP TỔ CHUYÊN MÔN'}">THẨM ĐỊNH CẤP TỔ CHUYÊN MÔN</span>
                             </div>
                             <span class="badge"
-                                style="background: rgba(255,255,255,0.2); color: #ffffff; font-size: 12px; padding: 4px 10px; border-radius: 20px;">
+                                style="background: rgba(255,255,255,0.2); color: #ffffff; font-size: 12px; padding: 4px 10px; border-radius: 20px;"
+                                th:text="${isDeptHeadTarget ? 'Cấp 1: Phó Hiệu trưởng' : 'Cấp 2: Tổ chuyên môn'}">
                                 Cấp 2: Tổ chuyên môn
                             </span>
                         </div>
@@ -661,7 +662,7 @@
                                 <button type="button" class="btn btn-primary"
                                     style="font-weight: 600; padding: 8px 20px; display: inline-flex; align-items: center; gap: 6px;"
                                     onclick="submitReviewAction('APPROVE')">
-                                    <span>Nộp Ban Giám Hiệu</span>
+                                    <span th:text="${isDeptHeadTarget ? 'Nộp Hiệu trưởng' : 'Nộp Ban Giám Hiệu'}">Nộp Ban Giám Hiệu</span>
                                 </button>
                             </div>
                         </div>
@@ -712,7 +713,8 @@
                                 <polyline points="20 6 9 17 4 12" />
                             </svg>
                             <div>
-                                <div style="font-weight: 700; font-size: 14.5px; color: #1e40af;">
+                                <div style="font-weight: 700; font-size: 14.5px; color: #1e40af;"
+                                     th:text="${isDeptHeadTarget ? 'PHÓ HIỆU TRƯỞNG ĐÃ DUYỆT CẤP 1 & NỘP HIỆU TRƯỞNG' : 'TỔ TRƯỞNG CHUYÊN MÔN ĐÃ THẨM ĐỊNH & NỘP BAN GIÁM HIỆU'}">
                                     TỔ TRƯỞNG CHUYÊN MÔN ĐÃ THẨM ĐỊNH &amp; NỘP BAN GIÁM HIỆU
                                 </div>
                                 <div style="font-size: 13px; color: #334155; margin-top: 2px;">
@@ -722,7 +724,7 @@
                                     <span th:if="${wr.reviewedAt != null}"
                                         th:text="' vào lúc ' + ${#temporals.format(wr.reviewedAt, 'dd/MM/yyyy HH:mm')}">vào
                                         lúc 30/10/2026 15:30</span>
-                                    &bull; <span style="font-weight: 600; color: #d97706;">Đang chờ Ban Giám Hiệu phê duyệt chính thức</span>
+                                    &bull; <span style="font-weight: 600; color: #d97706;" th:text="${isDeptHeadTarget ? 'Đang chờ Hiệu trưởng duyệt cấp 2' : 'Đang chờ Ban Giám Hiệu phê duyệt chính thức'}">Đang chờ Ban Giám Hiệu phê duyệt chính thức</span>
                                 </div>
                             </div>
                         </div>

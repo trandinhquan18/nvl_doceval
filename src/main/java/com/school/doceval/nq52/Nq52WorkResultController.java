@@ -218,11 +218,17 @@ public class Nq52WorkResultController {
         boolean isDeptLeader = workResultService.isDeptLeaderOf(user, wr);
         boolean isManagementTarget = workResultService.isManagementTarget(wr);
 
+        boolean isDeptHeadTarget = workResultService.isDeptHeadTarget(wr);
+        boolean isPrincipal = workResultService.isPrincipal(user);
         boolean canEdit = isOwner && wr.getStatus() == Nq52Status.DRAFT;
-        boolean canDeptReview = !isAdmin && workResultService.canDeptReview(user, wr);
+        boolean canDeptReview = isDeptHeadTarget
+                ? workResultService.canDeptReview(user, wr)
+                : (!isAdmin && workResultService.canDeptReview(user, wr));
         boolean canBghReview = isAdmin && workResultService.canBghReview(user, wr);
         boolean canReview = canDeptReview || canBghReview;
-        boolean isWaitingDeptReview = isAdmin && !isManagementTarget && wr.getStatus() == Nq52Status.SUBMITTED;
+        boolean isWaitingDeptReview = isDeptHeadTarget
+                ? (isPrincipal && wr.getStatus() == Nq52Status.SUBMITTED)
+                : (isAdmin && !isManagementTarget && wr.getStatus() == Nq52Status.SUBMITTED);
 
         Nq52WorkResultForm form = workResultService.populateForm(wr);
 
@@ -236,6 +242,7 @@ public class Nq52WorkResultController {
         model.addAttribute("canBghReview", canBghReview);
         model.addAttribute("isWaitingDeptReview", isWaitingDeptReview);
         model.addAttribute("isManagementTarget", isManagementTarget);
+        model.addAttribute("isDeptHeadTarget", isDeptHeadTarget);
         model.addAttribute("isDeptLeader", isDeptLeader);
         model.addAttribute("isReviewer", workResultService.isReviewer(user));
         model.addAttribute("isAdmin", isAdmin);
@@ -422,6 +429,9 @@ public class Nq52WorkResultController {
     }
 
     private boolean isPendingForHighLevel(Nq52WorkResult wr, boolean isPrincipal) {
+        if (workResultService.isDeptHeadTarget(wr)) {
+            return isPrincipal ? wr.getStatus() == Nq52Status.REVIEWED : wr.getStatus() == Nq52Status.SUBMITTED;
+        }
         if (wr.getStatus() == Nq52Status.REVIEWED) {
             return true;
         }

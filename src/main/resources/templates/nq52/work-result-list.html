@@ -786,7 +786,7 @@
                                         style="display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important; flex-wrap: nowrap !important; white-space: nowrap !important;">
                                         <!-- Ban Giám Hiệu -->
                                         <th:block th:if="${isAdmin}">
-                                            <a th:if="${item.status.name() == 'REVIEWED'}"
+                                            <a th:if="${item.status.name() == 'REVIEWED' or (item.status.name() == 'SUBMITTED' and item.user != null and item.user.managementPositionByPositionGroup)}"
                                                 th:href="@{'/nq52/work-results/' + ${item.id}}" class="btn btn-sm"
                                                 style="background: #b91c1c; color: #ffffff; border: 1px solid #991b1b; font-weight: 700; padding: 5px 12px; box-shadow: 0 1px 3px rgba(185,28,28,0.25); display: inline-flex !important; align-items: center !important; gap: 4px !important; white-space: nowrap !important; flex-shrink: 0 !important; text-decoration: none;">
                                                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
@@ -797,7 +797,7 @@
                                                 <span
                                                     style="white-space: nowrap !important; word-break: keep-all !important; display: inline-block;">BGH&nbsp;Duyệt</span>
                                             </a>
-                                            <a th:if="${item.status.name() == 'SUBMITTED'}"
+                                            <a th:if="${item.status.name() == 'SUBMITTED' and (item.user == null or !item.user.managementPositionByPositionGroup)}"
                                                 th:href="@{'/nq52/work-results/' + ${item.id}}"
                                                 class="btn btn-outline btn-sm"
                                                 style="color: #b45309; border-color: #fde68a; background: #fffbeb; font-weight: 600; padding: 5px 12px; display: inline-flex !important; align-items: center !important; gap: 4px !important; white-space: nowrap !important; flex-shrink: 0 !important; text-decoration: none;">
