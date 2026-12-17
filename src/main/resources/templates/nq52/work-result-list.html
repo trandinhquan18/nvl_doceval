@@ -757,7 +757,8 @@
                                 <!-- 2. Trạng thái -->
                                 <td style="text-align: center; white-space: nowrap;">
                                     <span th:if="${item.status.name() == 'SUBMITTED'}" class="badge"
-                                        style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; white-space: nowrap;">
+                                        style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; white-space: nowrap;"
+                                        th:text="${item.user != null and item.user.managementPositionByPositionGroup ? 'Đã gửi Người thẩm quyền quản lý' : 'Chờ Tổ duyệt'}">
                                         Chờ Tổ duyệt
                                     </span>
                                     <span th:if="${item.status.name() == 'REVIEWED'}" class="badge"
@@ -1096,7 +1097,8 @@
                                         Bản nháp
                                     </span>
                                     <span th:if="${item.status.name() == 'SUBMITTED'}" class="badge"
-                                        style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; white-space: nowrap;">
+                                        style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a; font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; white-space: nowrap;"
+                                        th:text="${item.user != null and item.user.managementPositionByPositionGroup ? 'Đã gửi Người thẩm quyền quản lý' : 'Chờ Tổ duyệt'}">
                                         Chờ Tổ duyệt
                                     </span>
                                     <span th:if="${item.status.name() == 'REVIEWED'}" class="badge"

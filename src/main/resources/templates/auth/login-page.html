@@ -14,12 +14,12 @@
             } catch (e) {}
         })();
     </script>
-    <link rel="stylesheet" th:href="@{/css/style.css}">
-    <link rel="stylesheet" th:href="@{/css/theme-v2.css(v='2.1')}">
+    <link rel="stylesheet" th:href="@{/css/style.css(v='3.4')}">
+    <link rel="stylesheet" th:href="@{/css/theme-v2.css(v='3.4')}">
     <script th:src="@{/js/form-validation.js}" defer></script>
 </head>
 
-<body class="auth-page">
+<body class="auth-page" th:style="|background-color: #0b192c !important; background-image: url('@{/img/login-bg.png(v='1')}') !important; background-position: center center !important; background-size: cover !important; background-repeat: no-repeat !important;|">
     <div class="auth-card">
         <div class="auth-header">
             <div class="auth-brand">

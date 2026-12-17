@@ -168,7 +168,7 @@
                             th:text="${wr.evaluationYear}">2026</span>
                         &bull; Trạng thái:
                         <span th:if="${wr.status.name() == 'DRAFT'}" class="badge badge-secondary">Bản nháp</span>
-                        <span th:if="${wr.status.name() == 'SUBMITTED'}" class="badge" style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a;" th:text="${isManagementTarget ? 'Đã nộp (Chờ Hiệu trưởng / Quản lý duyệt)' : 'Đã nộp (Chờ Tổ trưởng thẩm định)'}">Đã nộp</span>
+                        <span th:if="${wr.status.name() == 'SUBMITTED'}" class="badge" style="background: #fef3c7; color: #b45309; border: 1px solid #fde68a;" th:text="${isManagementTarget ? 'Đã gửi Người thẩm quyền quản lý' : 'Đã nộp (Chờ Tổ trưởng thẩm định)'}">Đã nộp</span>
                         <span th:if="${wr.status.name() == 'REVIEWED'}" class="badge" style="background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe;">Tổ trưởng đã thẩm định (Chờ BGH duyệt)</span>
                         <span th:if="${wr.status.name() == 'COUNCIL_REVIEWED'}" class="badge badge-success">BGH đã duyệt chính thức</span>
                     </div>

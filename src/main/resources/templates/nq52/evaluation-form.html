@@ -250,7 +250,8 @@
                 <span th:if="${eval.status.name() == 'DRAFT'}" class="badge badge-secondary"
                     style="font-size: 13px; padding: 6px 12px;">Trạng thái: Bản nháp</span>
                 <span th:if="${eval.status.name() == 'SUBMITTED'}" class="badge badge-warning"
-                    style="font-size: 13px; padding: 6px 12px;">Trạng thái: Đã gửi Tổ trưởng</span>
+                    style="font-size: 13px; padding: 6px 12px;"
+                    th:text="${isManagementTarget ? 'Trạng thái: Đã gửi Người thẩm quyền quản lý' : 'Trạng thái: Đã gửi Tổ trưởng'}">Trạng thái: Đã gửi Tổ trưởng</span>
                 <span th:if="${eval.status.name() == 'REVIEWED'}" class="badge badge-success"
                     style="font-size: 13px; padding: 6px 12px;">Trạng thái: Tổ trưởng đã đánh giá</span>
             </div>
