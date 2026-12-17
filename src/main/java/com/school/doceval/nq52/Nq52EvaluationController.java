@@ -134,13 +134,19 @@ public class Nq52EvaluationController {
         boolean isSysAdmin = evaluationService.isSystemAdmin(user);
         boolean isPrincipal = evaluationService.isPrincipal(user);
         boolean isManagementTarget = evaluationService.isManagementTarget(eval);
+        boolean isDeptHeadTarget = evaluationService.isDeptHeadTarget(eval);
 
-        // Cấp 2: Tổ trưởng/Tổ phó đánh giá (hoặc Hiệu trưởng/Admin đánh giá trực tiếp đối với cán bộ quản lý)
-        boolean canReview = isManagementTarget
-                ? ((isPrincipal || isSysAdmin) && eval.getStatus() != Nq52Status.DRAFT)
-                : ((isSysAdmin || !isAdmin) && evaluationService.canReview(user, eval) && eval.getStatus() != Nq52Status.DRAFT);
+        // Cấp duyệt 1 (Mục III):
+        // - GV/NV: Tổ trưởng/Tổ phó chấm điểm
+        // - Tổ trưởng/Tổ phó: Phó hiệu trưởng phụ trách điểm trường chấm điểm cấp 1
+        // - Phó hiệu trưởng: Hiệu trưởng duyệt trực tiếp
+        boolean canReview = isDeptHeadTarget
+                ? ((isSysAdmin || evaluationService.isVicePrincipalOrBgh(user)) && evaluationService.canReview(user, eval) && eval.getStatus() != Nq52Status.DRAFT)
+                : (isManagementTarget
+                        ? ((isPrincipal || isSysAdmin) && eval.getStatus() != Nq52Status.DRAFT)
+                        : ((isSysAdmin || !isAdmin) && evaluationService.canReview(user, eval) && eval.getStatus() != Nq52Status.DRAFT));
 
-        // Cấp 3: Ban Giám Hiệu / Hiệu trưởng / Admin đánh giá chính thức
+        // Cấp duyệt 2 (Mục IV): Ban Giám Hiệu / Hiệu trưởng kết luận chính thức
         boolean canBghReview = evaluationService.canBghReview(user, eval);
 
         Nq52EvaluationForm form = evaluationService.populateForm(eval);
@@ -155,6 +161,7 @@ public class Nq52EvaluationController {
         model.addAttribute("isAdmin", isAdmin);
         model.addAttribute("isPrincipal", isPrincipal);
         model.addAttribute("isManagementTarget", isManagementTarget);
+        model.addAttribute("isDeptHeadTarget", isDeptHeadTarget);
         model.addAttribute("isDeptLeader", isDeptLeader);
         model.addAttribute("isReviewer", evaluationService.isReviewer(user));
 
@@ -503,6 +510,9 @@ public class Nq52EvaluationController {
     }
 
     private boolean isPendingForHighLevel(Nq52Evaluation eval, boolean isPrincipal) {
+        if (evaluationService.isDeptHeadTarget(eval)) {
+            return isPrincipal ? eval.getStatus() == Nq52Status.REVIEWED : eval.getStatus() == Nq52Status.SUBMITTED;
+        }
         if (eval.getStatus() == Nq52Status.REVIEWED) {
             return true;
         }
