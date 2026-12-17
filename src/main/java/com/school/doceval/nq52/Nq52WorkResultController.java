@@ -123,7 +123,7 @@ public class Nq52WorkResultController {
                     .stream().filter(r -> r.getStatus() != Nq52Status.DRAFT).toList();
             if (canViewAllCampuses) {
                 pendingReviewCount = allDept.stream().filter(r -> isPendingForHighLevel(r, isPrincipal)).count();
-                completedReviewCount = allDept.stream().filter(r -> r.getStatus() == Nq52Status.COUNCIL_REVIEWED).count();
+                completedReviewCount = allDept.stream().filter(r -> isCompletedForHighLevel(r, isPrincipal)).count();
                 totalReviewCount = pendingReviewCount + completedReviewCount;
             } else {
                 pendingReviewCount = allDept.stream().filter(r -> r.getStatus() == Nq52Status.SUBMITTED).count();
@@ -138,7 +138,9 @@ public class Nq52WorkResultController {
             } else if ("REVIEWED".equals(selectedStatus)) {
                 reviewWorkResults = allDept.stream().filter(r -> r.getStatus() == Nq52Status.REVIEWED).toList();
             } else if ("COUNCIL_REVIEWED".equals(selectedStatus)) {
-                reviewWorkResults = allDept.stream().filter(r -> r.getStatus() == Nq52Status.COUNCIL_REVIEWED).toList();
+                reviewWorkResults = canViewAllCampuses
+                        ? allDept.stream().filter(r -> isCompletedForHighLevel(r, isPrincipal)).toList()
+                        : allDept.stream().filter(r -> r.getStatus() == Nq52Status.COUNCIL_REVIEWED).toList();
             } else {
                 reviewWorkResults = allDept;
             }
@@ -438,6 +440,13 @@ public class Nq52WorkResultController {
         return isPrincipal
                 && wr.getStatus() == Nq52Status.SUBMITTED
                 && workResultService.isManagementTarget(wr);
+    }
+
+    private boolean isCompletedForHighLevel(Nq52WorkResult wr, boolean isPrincipal) {
+        if (wr.getStatus() == Nq52Status.COUNCIL_REVIEWED) {
+            return true;
+        }
+        return !isPrincipal && workResultService.isDeptHeadTarget(wr) && wr.getStatus() == Nq52Status.REVIEWED;
     }
 
     private User getUser(CurrentUser currentUser) {

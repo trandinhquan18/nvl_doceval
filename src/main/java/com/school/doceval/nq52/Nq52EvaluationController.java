@@ -412,9 +412,9 @@ public class Nq52EvaluationController {
                     .filter(e -> e.getStatus() == Nq52Status.REVIEWED)
                     .toList();
         } else if ("COUNCIL_REVIEWED".equals(selectedStatus)) {
-            evaluations = nonDraftPeriod.stream()
-                    .filter(e -> e.getStatus() == Nq52Status.COUNCIL_REVIEWED)
-                    .toList();
+            evaluations = canViewAllCampuses
+                    ? nonDraftPeriod.stream().filter(e -> isCompletedForHighLevel(e, isPrincipal)).toList()
+                    : nonDraftPeriod.stream().filter(e -> e.getStatus() == Nq52Status.COUNCIL_REVIEWED).toList();
         } else {
             evaluations = nonDraftPeriod;
         }
@@ -422,7 +422,7 @@ public class Nq52EvaluationController {
         List<Department> departments = departmentRepository.findAll();
         List<Campus> campuses = campusRepository.findAll();
 
-        long councilReviewedCount = periodDept.stream().filter(e -> e.getStatus() == Nq52Status.COUNCIL_REVIEWED).count();
+        long councilReviewedCount = nonDraftPeriod.stream().filter(e -> isCompletedForHighLevel(e, isPrincipal)).count();
         long draftReviewCount = periodDept.stream().filter(e -> e.getStatus() == Nq52Status.DRAFT).count();
 
         long pendingReviewCount;
@@ -517,6 +517,13 @@ public class Nq52EvaluationController {
             return true;
         }
         return isPrincipal && evaluationService.isManagementTarget(eval) && eval.getStatus() == Nq52Status.SUBMITTED;
+    }
+
+    private boolean isCompletedForHighLevel(Nq52Evaluation eval, boolean isPrincipal) {
+        if (eval.getStatus() == Nq52Status.COUNCIL_REVIEWED) {
+            return true;
+        }
+        return !isPrincipal && evaluationService.isDeptHeadTarget(eval) && eval.getStatus() == Nq52Status.REVIEWED;
     }
 
     /**
