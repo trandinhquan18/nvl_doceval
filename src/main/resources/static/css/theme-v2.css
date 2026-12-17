@@ -433,14 +433,37 @@ table tbody tr:hover {
 
 /* ================= AUTH & ERROR PAGES (LIGHT THEME) ================= */
 .auth-page {
-  background: linear-gradient(135deg, #d5f5ee 0%, #e0f2fe 55%, #ccfbf1 100%) !important;
+  background-color: #0b192c !important;
+  background-image: url('../img/login-bg.png?v=1') !important;
+  background-position: center center !important;
+  background-size: cover !important;
+  background-repeat: no-repeat !important;
 }
 
 .auth-card {
-  background: #ffffff !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.74) 0%, rgba(248, 250, 252, 0.64) 100%) !important;
+  backdrop-filter: blur(5px) !important;
+  -webkit-backdrop-filter: blur(5px) !important;
   border-radius: 18px !important;
-  border: 1px solid #99d5c9 !important;
-  box-shadow: 0 12px 36px rgba(15, 118, 110, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.24) !important;
+}
+
+.auth-card .auth-title {
+  color: #0f172a !important;
+  text-shadow: none;
+}
+
+.auth-card .auth-subtitle,
+.auth-card .form-label,
+.auth-card .checkbox-label,
+.auth-card .auth-footer {
+  color: #1e293b !important;
+  text-shadow: none;
+}
+
+.auth-card .form-control {
+  background: rgba(255, 255, 255, 0.94) !important;
 }
 
 .auth-link {
