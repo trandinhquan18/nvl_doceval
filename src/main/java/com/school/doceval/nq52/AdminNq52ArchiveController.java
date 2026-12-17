@@ -54,7 +54,7 @@ public class AdminNq52ArchiveController {
                 targetMonth, targetYear, campusId, departmentId, statusScope, docType
         );
 
-        model.addAttribute("pageTitle", "Xuất hồ sơ NQ52");
+        model.addAttribute("pageTitle", "Xuất hồ sơ NQ52, NQ109");
         model.addAttribute("summary", summary);
         model.addAttribute("selectedMonth", targetMonth);
         model.addAttribute("selectedYear", targetYear);

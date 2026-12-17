@@ -223,7 +223,7 @@ public class AdminAccountController {
         try {
             userService.deleteUser(id, confirmEmail, currentUser);
             redirectAttributes.addFlashAttribute("successMessage",
-                    "Đã xoá tài khoản thành công. Toàn bộ hồ sơ đánh giá NQ52 của người dùng vẫn được bảo toàn lưu trữ.");
+                    "Đã xoá tài khoản thành công. Toàn bộ hồ sơ đánh giá NQ52, NQ109 của người dùng vẫn được bảo toàn lưu trữ.");
         } catch (BusinessException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }

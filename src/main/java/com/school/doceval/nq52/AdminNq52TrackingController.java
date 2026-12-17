@@ -58,7 +58,7 @@ public class AdminNq52TrackingController {
                 normalizedType, targetMonth, targetYear, campusId, departmentId, submissionStatus, search
         );
 
-        model.addAttribute("pageTitle", "Theo dõi nộp phiếu NQ52");
+        model.addAttribute("pageTitle", "Theo dõi nộp phiếu NQ52, NQ109");
         model.addAttribute("report", report);
         model.addAttribute("selectedDocType", normalizedType);
         model.addAttribute("isWorkResult", Nq52TrackingService.DOC_TYPE_WORK_RESULT.equals(normalizedType));

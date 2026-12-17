@@ -185,8 +185,8 @@
     <div class="arc-header-card card">
         <div>
             <div class="arc-pill-tag">Quản trị Hệ thống • Lưu trữ hồ sơ thanh kiểm tra</div>
-            <h1 class="arc-title" th:text="'Thống kê & Xuất nén hồ sơ NQ 52 - Tháng ' + ${selectedMonth} + '/' + ${selectedYear}">
-                Thống kê &amp; Xuất nén hồ sơ NQ 52
+            <h1 class="arc-title" th:text="'Thống kê & Xuất nén hồ sơ NQ52, NQ109 - Tháng ' + ${selectedMonth} + '/' + ${selectedYear}">
+                Thống kê &amp; Xuất nén hồ sơ NQ52, NQ109
             </h1>
             <p class="arc-subtitle">
                 Tổng hợp toàn bộ file Word (Mẫu 03) và Excel (Mẫu 01TKNV) theo Điểm trường / Tổ chuyên môn vào 1 file nén (.zip — mở trực tiếp bằng WinRAR / Windows) để lưu trữ hồ sơ giấy.
@@ -245,7 +245,7 @@
                 <label for="docType">Loại hồ sơ xuất</label>
                 <select id="docType" name="docType" onchange="this.form.submit()">
                     <option value="BOTH" th:selected="${selectedDocType == 'BOTH'}">Cả 2 loại (.docx &amp; .xlsx)</option>
-                    <option value="EVALUATION" th:selected="${selectedDocType == 'EVALUATION'}">Chỉ Phiếu đánh giá NQ52 (.docx)</option>
+                    <option value="EVALUATION" th:selected="${selectedDocType == 'EVALUATION'}">Chỉ Phiếu đánh giá NQ52, NQ109 (.docx)</option>
                     <option value="WORK_RESULT" th:selected="${selectedDocType == 'WORK_RESULT'}">Chỉ Tự đánh giá kết quả (.xlsx)</option>
                 </select>
             </div>
@@ -272,7 +272,7 @@
             <div class="arc-kpi-sub">Chia thư mục theo Điểm trường / Tổ chuyên môn</div>
         </div>
         <div class="card arc-kpi-card">
-            <div class="arc-kpi-label">Phiếu đánh giá NQ 52 (Mẫu 03 - .docx)</div>
+            <div class="arc-kpi-label">Phiếu đánh giá NQ52, NQ109 (Mẫu 03 - .docx)</div>
             <div class="arc-kpi-value" th:text="${summary.evalCount}">0</div>
             <div class="arc-kpi-sub">File Word chuẩn mẫu kèm chữ ký số</div>
         </div>
@@ -379,7 +379,7 @@
                     <td>
                         <span class="arc-badge"
                               th:style="${item.docType == 'EVALUATION'} ? 'background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;' : 'background:#f0fdf4;color:#15803d;border-color:#bbf7d0;'"
-                              th:text="${item.docType == 'EVALUATION' ? 'Phiếu NQ52 (.docx)' : 'Tự ĐG Kết quả (.xlsx)'}">Phiếu NQ52</span>
+                              th:text="${item.docType == 'EVALUATION' ? 'Phiếu NQ52, NQ109 (.docx)' : 'Tự ĐG Kết quả (.xlsx)'}">Phiếu NQ52, NQ109</span>
                     </td>
                     <td>
                         <span class="arc-badge"

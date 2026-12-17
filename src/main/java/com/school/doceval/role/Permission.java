@@ -76,13 +76,13 @@ public class Permission {
             case CAMPUS_MANAGE -> "Quản lý cơ sở / phân hiệu";
             case AUDIT_VIEW -> "Xem nhật ký hệ thống";
             case PLAN_FAVORITE_VIEW -> "Xem danh sách hồ sơ đánh giá đã lưu";
-            case NQ52_ACCESS -> "Sử dụng tính năng Nghị quyết 52";
-            case NQ52_REVIEW -> "Duyệt & Thẩm định Nghị quyết 52";
+            case NQ52_ACCESS -> "Sử dụng tính năng Nghị quyết 52, Nghị quyết 109";
+            case NQ52_REVIEW -> "Duyệt & Thẩm định Nghị quyết 52, Nghị quyết 109";
             case NQ52_SIGNATURE -> "Bật/tắt tính năng Tài khoản chữ ký số & Ký số";
-            case NQ52_SUMMARY -> "Xem & xuất Tổng hợp xếp loại NQ52";
-            case NQ52_TRACKING -> "Theo dõi & thống kê tiến độ nộp phiếu NQ52";
-            case NQ52_ARCHIVE_EXPORT -> "Thống kê & xuất nén toàn bộ hồ sơ NQ52 (.zip)";
-            case NQ52_EXEMPTION -> "Quản lý nhân sự không đánh giá NQ52 (Không làm việc / Thai sản...)";
+            case NQ52_SUMMARY -> "Xem & xuất Tổng hợp xếp loại NQ52, NQ109";
+            case NQ52_TRACKING -> "Theo dõi & thống kê tiến độ nộp phiếu NQ52, NQ109";
+            case NQ52_ARCHIVE_EXPORT -> "Thống kê & xuất nén toàn bộ hồ sơ NQ52, NQ109 (.zip)";
+            case NQ52_EXEMPTION -> "Quản lý nhân sự không đánh giá NQ52, NQ109 (Không làm việc / Thai sản...)";
             default -> code;
         };
     }
