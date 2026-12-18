@@ -19,6 +19,7 @@ public class Nq52EvaluationSummaryDto {
     private int totalCount;
     private int reviewedCount;
     private int unreviewedCount;
+    private int exemptCount;
 
     private int excellentCount;       // Hoàn thành Xuất sắc nhiệm vụ
     private int goodCount;            // Hoàn thành tốt nhiệm vụ
@@ -62,6 +63,9 @@ public class Nq52EvaluationSummaryDto {
     public int getUnreviewedCount() { return unreviewedCount; }
     public void setUnreviewedCount(int unreviewedCount) { this.unreviewedCount = unreviewedCount; }
 
+    public int getExemptCount() { return exemptCount; }
+    public void setExemptCount(int exemptCount) { this.exemptCount = exemptCount; }
+
     public int getExcellentCount() { return excellentCount; }
     public void setExcellentCount(int excellentCount) { this.excellentCount = excellentCount; }
 
@@ -99,20 +103,29 @@ public class Nq52EvaluationSummaryDto {
         return items.stream().filter(Nq52EvaluationSummaryItemDto::isContractLabor).toList();
     }
 
+    private int getEvaluatedDenominator() {
+        int evaluated = totalCount - exemptCount;
+        return evaluated > 0 ? evaluated : totalCount;
+    }
+
     public double getExcellentPercent() {
-        return totalCount > 0 ? (double) excellentCount * 100.0 / totalCount : 0.0;
+        int denom = excellentCount + goodCount;
+        return denom > 0 ? (double) excellentCount * 100.0 / denom : 0.0;
     }
 
     public double getGoodPercent() {
-        return totalCount > 0 ? (double) goodCount * 100.0 / totalCount : 0.0;
+        int denom = getEvaluatedDenominator();
+        return denom > 0 ? (double) goodCount * 100.0 / denom : 0.0;
     }
 
     public double getSatisfactoryPercent() {
-        return totalCount > 0 ? (double) satisfactoryCount * 100.0 / totalCount : 0.0;
+        int denom = getEvaluatedDenominator();
+        return denom > 0 ? (double) satisfactoryCount * 100.0 / denom : 0.0;
     }
 
     public double getUnsatisfactoryPercent() {
-        return totalCount > 0 ? (double) unsatisfactoryCount * 100.0 / totalCount : 0.0;
+        int denom = getEvaluatedDenominator();
+        return denom > 0 ? (double) unsatisfactoryCount * 100.0 / denom : 0.0;
     }
 }
 
