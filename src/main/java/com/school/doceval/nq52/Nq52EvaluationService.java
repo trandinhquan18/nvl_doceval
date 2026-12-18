@@ -1261,9 +1261,11 @@ public class Nq52EvaluationService {
         }
 
         // Bổ sung nhân sự được đánh dấu không làm phiếu đánh giá (Không làm việc / Thai sản...)
+        int exemptCount = 0;
         for (Nq52Exemption ex : exemptions) {
             User u = ex.getUser();
             if (u == null) continue;
+            exemptCount++;
             Nq52EvaluationSummaryItemDto item = new Nq52EvaluationSummaryItemDto();
             boolean isContractLabor = u.isContractLabor();
             item.setContractLabor(isContractLabor);
@@ -1317,7 +1319,8 @@ public class Nq52EvaluationService {
         summary.setItems(items);
         summary.setTotalCount(items.size());
         summary.setReviewedCount(reviewedCount);
-        summary.setUnreviewedCount(items.size() - reviewedCount);
+        summary.setExemptCount(exemptCount);
+        summary.setUnreviewedCount(Math.max(0, items.size() - exemptCount - reviewedCount));
         summary.setExcellentCount(countExcellent);
         summary.setGoodCount(countGood);
         summary.setSatisfactoryCount(countSatisfactory);

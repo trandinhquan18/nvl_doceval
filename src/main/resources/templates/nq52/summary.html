@@ -545,7 +545,8 @@
                     <span class="kpi-label">Tổng nhân sự</span>
                     <div class="kpi-row">
                         <span class="kpi-val" th:text="${summary.totalCount}">0</span>
-                        <span class="kpi-pill" th:text="'Duyệt ' + ${summary.reviewedCount} + '/' + ${summary.totalCount}">Duyệt: 0/0</span>
+                        <span class="kpi-pill"
+                              th:text="${summary.exemptCount > 0 ? ('Duyệt ' + summary.reviewedCount + '/' + (summary.totalCount - summary.exemptCount) + ' • Không ĐG ' + summary.exemptCount) : ('Duyệt ' + summary.reviewedCount + '/' + summary.totalCount)}">Duyệt 0/0</span>
                     </div>
                 </div>
             </div>
@@ -562,8 +563,14 @@
                     <span class="kpi-label" style="color: #15803d;">HT Xuất sắc</span>
                     <div class="kpi-row">
                         <span class="kpi-val" th:text="${summary.excellentCount}">0</span>
-                        <span class="kpi-pill" th:text="${#numbers.formatDecimal(summary.excellentPercent, 1, 1)} + '%'">0,0%</span>
+                        <span class="kpi-pill"
+                              th:title="${summary.excellentCount + '/' + (summary.excellentCount + summary.goodCount) + ' đạt từ mức HT tốt trở lên'}"
+                              th:style="${summary.excellentPercent > 20.0 ? 'background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; font-weight: 700;' : ''}"
+                              th:text="${#numbers.formatDecimal(summary.excellentPercent, 1, 'POINT', 1, 'COMMA')} + '%'">0,0%</span>
                     </div>
+                    <div style="font-size: 11px; margin-top: 2px; font-weight: 600;"
+                         th:styleappend="${summary.excellentPercent > 20.0 ? 'color: #b91c1c;' : 'color: #64748b;'}"
+                         th:text="${summary.excellentCount + '/' + (summary.excellentCount + summary.goodCount) + ' HT tốt trở lên' + (summary.excellentPercent > 20.0 ? ' • Vượt mức 20%' : '')}">0/0 HT tốt trở lên</div>
                 </div>
             </div>
 

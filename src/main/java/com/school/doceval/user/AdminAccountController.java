@@ -41,19 +41,25 @@ public class AdminAccountController {
     private final RoleRepository roleRepository;
     private final AdminAccountService adminAccountService;
     private final UserService userService;
+    private final com.school.doceval.mail.EmailOutboxRepository emailOutboxRepository;
+    private final com.school.doceval.mail.EmailOutboxProcessor emailOutboxProcessor;
 
     public AdminAccountController(UserRepository userRepository,
                                   DepartmentRepository departmentRepository,
                                   CampusRepository campusRepository,
                                   RoleRepository roleRepository,
                                   AdminAccountService adminAccountService,
-                                  UserService userService) {
+                                  UserService userService,
+                                  com.school.doceval.mail.EmailOutboxRepository emailOutboxRepository,
+                                  com.school.doceval.mail.EmailOutboxProcessor emailOutboxProcessor) {
         this.userRepository = userRepository;
         this.departmentRepository = departmentRepository;
         this.campusRepository = campusRepository;
         this.roleRepository = roleRepository;
         this.adminAccountService = adminAccountService;
         this.userService = userService;
+        this.emailOutboxRepository = emailOutboxRepository;
+        this.emailOutboxProcessor = emailOutboxProcessor;
     }
 
     @GetMapping
@@ -242,17 +248,76 @@ public class AdminAccountController {
     @PostMapping("/import")
     public String importExcel(
             @RequestParam("file") MultipartFile file,
+            @RequestParam(name = "sendEmail", defaultValue = "false") boolean sendEmail,
             RedirectAttributes redirectAttributes) {
         try {
-            AdminAccountService.BulkImportResult result = adminAccountService.importFromExcel(file);
+            AdminAccountService.BulkImportResult result = adminAccountService.importFromExcel(file, sendEmail);
             redirectAttributes.addFlashAttribute("importResult", result);
+            String note = sendEmail
+                    ? "(đã xếp hàng gửi email mật khẩu mặc định)."
+                    : "(đã lưu vào CSDL, chưa gửi email — bạn có thể tick chọn từng đợt để gửi sau).";
             redirectAttributes.addFlashAttribute("successMessage",
                     "Nhập Excel hoàn tất: Tạo thành công " + result.getCreatedCount()
-                            + "/" + result.getTotalRows() + " tài khoản (đã xếp hàng gửi email mật khẩu mặc định).");
+                            + "/" + result.getTotalRows() + " tài khoản " + note);
         } catch (BusinessException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
         return "redirect:/admin/accounts";
+    }
+
+    @PostMapping("/send-credentials")
+    public String sendCredentialsBatch(
+            @RequestParam(name = "selectedUserIds", required = false) List<Long> selectedUserIds,
+            RedirectAttributes redirectAttributes) {
+        try {
+            int sent = adminAccountService.sendCredentialsBatch(selectedUserIds);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Đã cấp mật khẩu mặc định và xếp hàng gửi email đăng nhập cho " + sent + " tài khoản được chọn.");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        return "redirect:/admin/accounts";
+    }
+
+    @GetMapping("/email-logs")
+    public String viewEmailLogs(
+            @RequestParam(name = "status", required = false) String status,
+            @RequestParam(name = "search", required = false) String search,
+            @RequestParam(name = "page", defaultValue = "0") int page,
+            @RequestParam(name = "size", defaultValue = "30") int size,
+            Model model) {
+        String cleanStatus = (status != null && !status.isBlank() && !"ALL".equalsIgnoreCase(status))
+                ? status.trim().toUpperCase(Locale.ROOT) : null;
+        String cleanSearch = (search != null && !search.isBlank()) ? search.trim() : null;
+
+        Page<com.school.doceval.mail.EmailOutbox> logsPage = emailOutboxRepository.findAccountEmailLogs(
+                cleanStatus, cleanSearch, PageRequest.of(Math.max(0, page), Math.max(10, Math.min(size, 100))));
+
+        long sentCount = emailOutboxRepository.countByTemplateAndStatus("mail/mail-account-created", "SENT");
+        long pendingCount = emailOutboxRepository.countByTemplateAndStatus("mail/mail-account-created", "PENDING");
+        long failedCount = emailOutboxRepository.countByTemplateAndStatus("mail/mail-account-created", "FAILED");
+
+        model.addAttribute("pageTitle", "Nhật ký Hoạt động Email");
+        model.addAttribute("logsPage", logsPage);
+        model.addAttribute("selectedStatus", cleanStatus != null ? cleanStatus : "ALL");
+        model.addAttribute("search", cleanSearch != null ? cleanSearch : "");
+        model.addAttribute("sentCount", sentCount);
+        model.addAttribute("pendingCount", pendingCount);
+        model.addAttribute("failedCount", failedCount);
+        return "admin/users/account-email-logs";
+    }
+
+    @PostMapping("/email-logs/{id}/retry")
+    public String retryEmailLog(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
+        emailOutboxRepository.findById(id).ifPresent(outbox -> {
+            outbox.setStatus("PENDING");
+            outbox.setNextAttemptAt(java.time.Instant.now());
+            outbox.setLastError(null);
+            emailOutboxRepository.save(outbox);
+            emailOutboxProcessor.triggerImmediateProcessing();
+        });
+        redirectAttributes.addFlashAttribute("successMessage", "Đã đưa email vào hàng đợi gửi lại ngay.");
+        return "redirect:/admin/accounts/email-logs";
     }
 
     private static String escapeLike(String value) {

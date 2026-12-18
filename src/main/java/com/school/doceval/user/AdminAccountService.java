@@ -232,6 +232,11 @@ public class AdminAccountService {
 
     @Transactional
     public BulkImportResult importFromExcel(MultipartFile file) {
+        return importFromExcel(file, false);
+    }
+
+    @Transactional
+    public BulkImportResult importFromExcel(MultipartFile file, boolean sendEmail) {
         if (file == null || file.isEmpty()) {
             throw new BusinessException("Vui lòng chọn tệp Excel (.xlsx) để nhập.");
         }
@@ -342,7 +347,9 @@ public class AdminAccountService {
                 user.setRoles(roles);
 
                 userRepository.save(user);
-                emailService.sendAccountWithDefaultPassword(email, user.getFullName(), defaultPassword, loginUrl);
+                if (sendEmail) {
+                    emailService.sendAccountWithDefaultPassword(email, user.getFullName(), defaultPassword, loginUrl);
+                }
                 result.incrementCreated();
             }
         } catch (IOException e) {
@@ -350,9 +357,46 @@ public class AdminAccountService {
         }
 
         auditService.log("ADMIN_ACCOUNT_BULK_IMPORT", "USER", null,
-                "Nhập Excel tạo hàng loạt: thành công " + result.getCreatedCount() + "/" + result.getTotalRows() + " tài khoản");
+                "Nhập Excel tạo hàng loạt: thành công " + result.getCreatedCount() + "/" + result.getTotalRows()
+                        + " tài khoản (" + (sendEmail ? "có gửi email" : "chưa gửi email") + ")");
 
         return result;
+    }
+
+    @Transactional
+    public int sendCredentialsBatch(List<Long> userIds) {
+        if (userIds == null || userIds.isEmpty()) {
+            throw new BusinessException("Vui lòng chọn ít nhất một tài khoản để gửi email.");
+        }
+        String loginUrl = appBaseUrl + "/login";
+        int sentCount = 0;
+        List<String> sentEmails = new ArrayList<>();
+        Instant now = Instant.now();
+
+        for (Long uid : userIds) {
+            if (uid == null) continue;
+            User user = userRepository.findById(uid).orElse(null);
+            if (user == null || user.getEmail() == null || user.getEmail().isBlank()) continue;
+            if (user.getStatus() == UserStatus.LOCKED) continue;
+
+            String rawPassword = generateDefaultPassword();
+            user.setPasswordHash(passwordEncoder.encode(rawPassword));
+            user.setPasswordChanged(false);
+            user.setPasswordChangedAt(now);
+            user.setPasswordExpiresAt(now.plus(PASSWORD_EXPIRY_DAYS, ChronoUnit.DAYS));
+            userRepository.save(user);
+
+            emailService.sendAccountWithDefaultPassword(user.getEmail(), user.getFullName(), rawPassword, loginUrl);
+            sentEmails.add(user.getEmail());
+            sentCount++;
+        }
+
+        if (sentCount > 0) {
+            auditService.log("ADMIN_ACCOUNT_BATCH_SEND_EMAIL", "USER", null,
+                    "Gửi email tài khoản & mật khẩu theo đợt cho " + sentCount + " người dùng: "
+                            + String.join(", ", sentEmails));
+        }
+        return sentCount;
     }
 
     private void splitAndSetName(User user, String fullName) {

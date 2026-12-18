@@ -227,6 +227,18 @@
             <p>Theo dõi chi tiết tài khoản, phân quyền, đổi mật khẩu và nhập hàng loạt từ Excel.</p>
         </div>
         <div class="acc-actions">
+            <form id="batchSendForm" th:action="@{/admin/accounts/send-credentials}" method="post" style="display:inline-flex; align-items:center;"
+                  onsubmit="return prepareBatchSend();">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" />
+                <div id="batchSelectedInputs"></div>
+                <button type="submit" id="batchSendBtn" class="btn btn-outline btn-sm" disabled
+                        style="font-weight: 600; border-color: #2563eb; color: #1d4ed8;">
+                    Gửi email tài khoản (<span id="selectedAccCount">0</span>)
+                </button>
+            </form>
+            <a th:href="@{/admin/accounts/email-logs}" class="btn btn-outline btn-sm" style="font-weight: 600;">
+                Nhật ký Hoạt động Email
+            </a>
             <a th:href="@{/admin/accounts/import-template}" class="btn btn-outline btn-sm">
                 Tải file Excel mẫu (.xlsx)
             </a>
@@ -286,6 +298,10 @@
         <table class="acc-table">
             <thead>
             <tr>
+                <th style="text-align: center; width: 48px;">
+                    <input type="checkbox" id="selectAllAcc" title="Chọn tất cả trang này"
+                           style="appearance: auto !important; -webkit-appearance: checkbox !important; width: 18px !important; height: 18px !important; accent-color: #2563eb; cursor: pointer; position: relative; z-index: 5; pointer-events: auto !important;">
+                </th>
                 <th style="text-align: center;">STT</th>
                 <th style="text-align: center;">Sửa<br>thông tin</th>
                 <th style="text-align: center;">Đổi<br>mật khẩu</th>
@@ -304,11 +320,16 @@
             </thead>
             <tbody>
             <tr th:if="${accountsPage.empty}">
-                <td colspan="14" style="text-align: center; padding: 36px; color: var(--text-muted);">
+                <td colspan="15" style="text-align: center; padding: 36px; color: var(--text-muted);">
                     Không có tài khoản nào phù hợp.
                 </td>
             </tr>
             <tr th:each="u, iter : ${accountsPage.content}">
+                <td style="text-align: center;">
+                    <input type="checkbox" class="acc-select-cb" th:value="${u.id}"
+                           th:disabled="${u.status.name() == 'LOCKED'}"
+                           style="appearance: auto !important; -webkit-appearance: checkbox !important; width: 18px !important; height: 18px !important; accent-color: #2563eb; cursor: pointer; position: relative; z-index: 5; pointer-events: auto !important;">
+                </td>
                 <td style="text-align: center; font-weight: 600;" th:text="${accountsPage.number * accountsPage.size + iter.index + 1}">1</td>
 
                 <td style="text-align: center;">
@@ -458,6 +479,12 @@
                     <div class="form-group">
                         <label class="form-label">Chọn file Excel (.xlsx) <span class="req">*</span></label>
                         <input type="file" name="file" accept=".xlsx" class="form-control" required>
+                    </div>
+                    <div class="form-group" style="margin-bottom: 10px;">
+                        <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                            <input type="checkbox" name="sendEmail" value="true" style="width: 16px; height: 16px;">
+                            <span>Gửi email tài khoản &amp; mật khẩu ngay sau khi nhập (bỏ chọn để lưu CSDL trước rồi chia đợt gửi sau)</span>
+                        </label>
                     </div>
                     <a th:href="@{/admin/accounts/import-template}" style="font-size: 13px; color: var(--primary); text-decoration: underline;">
                         Tải file Excel mẫu tại đây
@@ -706,6 +733,55 @@
             document.getElementById('deleteConfirmEmailInput').placeholder = btn.dataset.email || 'Nhập chính xác email...';
             document.getElementById('deleteModal').classList.add('open');
         }
+
+        function updateSelectedAccCount() {
+            const checked = document.querySelectorAll('.acc-select-cb:checked');
+            const countEl = document.getElementById('selectedAccCount');
+            const btn = document.getElementById('batchSendBtn');
+            if (countEl) countEl.textContent = checked.length;
+            if (btn) btn.disabled = checked.length === 0;
+        }
+
+        function prepareBatchSend() {
+            const checked = document.querySelectorAll('.acc-select-cb:checked');
+            if (checked.length === 0) {
+                alert('Vui lòng tick chọn ít nhất một tài khoản để gửi email.');
+                return false;
+            }
+            if (!confirm('Xác nhận cấp mật khẩu mặc định mới và gửi email đăng nhập cho ' + checked.length + ' tài khoản đã chọn?')) {
+                return false;
+            }
+            const container = document.getElementById('batchSelectedInputs');
+            container.innerHTML = '';
+            checked.forEach(cb => {
+                const inp = document.createElement('input');
+                inp.type = 'hidden';
+                inp.name = 'selectedUserIds';
+                inp.value = cb.value;
+                container.appendChild(inp);
+            });
+            return true;
+        }
+
+        document.addEventListener('click', function (e) {
+            if (e.target && (e.target.classList.contains('acc-select-cb') || e.target.id === 'selectAllAcc')) {
+                e.stopPropagation();
+            }
+        }, true);
+
+        document.addEventListener('change', function (e) {
+            if (!e.target) return;
+            if (e.target.id === 'selectAllAcc') {
+                const isChecked = e.target.checked;
+                document.querySelectorAll('.acc-select-cb:not(:disabled)').forEach(cb => {
+                    cb.checked = isChecked;
+                });
+                updateSelectedAccCount();
+            } else if (e.target.classList.contains('acc-select-cb')) {
+                updateSelectedAccCount();
+            }
+        });
+        document.addEventListener('DOMContentLoaded', updateSelectedAccCount);
     </script>
 
 </div>
