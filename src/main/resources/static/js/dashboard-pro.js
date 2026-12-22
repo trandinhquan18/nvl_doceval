@@ -302,9 +302,9 @@
                             grid: { display: false },
                             border: { display: false },
                             ticks: {
-                                autoSkip: true,
-                                maxTicksLimit: 6,
-                                maxRotation: 0,
+                                autoSkip: false,
+                                minRotation: 35,
+                                maxRotation: 45,
                                 font: { size: 11 }
                             }
                         },

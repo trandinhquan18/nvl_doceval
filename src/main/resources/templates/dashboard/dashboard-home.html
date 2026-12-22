@@ -81,20 +81,6 @@
                     </div>
                 </div>
                 <div class="kpi reveal" style="--i:3">
-                    <div class="kpi-ico ink">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <ellipse cx="12" cy="5" rx="9" ry="3" />
-                            <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3" />
-                            <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5" />
-                        </svg>
-                    </div>
-                    <div>
-                        <div class="kpi-label">Tổng chữ ký số</div>
-                        <div class="kpi-val"><span data-count th:attr="data-value=${totalSignatures}" th:text="${totalSignatures}">0</span><small>chữ ký</small></div>
-                    </div>
-                </div>
-                <div class="kpi reveal" style="--i:4">
                     <div class="kpi-ico amber">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -107,7 +93,7 @@
                         <div class="kpi-val"><span data-count th:attr="data-value=${submittedCount + reviewedCount}" th:text="${submittedCount + reviewedCount}">0</span></div>
                     </div>
                 </div>
-                <div class="kpi reveal" style="--i:5">
+                <div class="kpi reveal" style="--i:4">
                     <div class="kpi-ico teal">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -122,7 +108,7 @@
                         <div class="kpi-val"><span data-count id="kpiDepts" data-value="0">0</span></div>
                     </div>
                 </div>
-                <div class="kpi reveal" style="--i:6; cursor: pointer;" id="kpiActiveUsersCard" title="Bấm để xem danh sách chi tiết giáo viên và BGH đang trực tuyến">
+                <div class="kpi reveal" style="--i:5; cursor: pointer;" id="kpiActiveUsersCard" title="Bấm để xem danh sách chi tiết giáo viên và BGH đang trực tuyến">
                     <div class="kpi-ico green">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" stroke-linecap="round" stroke-linejoin="round">

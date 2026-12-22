@@ -338,7 +338,9 @@
             }
 
             @media (min-width: 1100px) {
-                .kpis.kpis-admin,
+                .kpis.kpis-admin {
+                    grid-template-columns: repeat(4, minmax(0, 1fr));
+                }
                 .kpis-5 {
                     grid-template-columns: repeat(5, minmax(0, 1fr));
                 }
