@@ -194,7 +194,6 @@ public class AdminAccountService {
                 "Họ và Tên",
                 "Email",
                 "Ngày sinh",
-                "Chức vụ/ Chức danh",
                 "Điểm trường/Phân hiệu",
                 "Vị trí việc làm",
                 "Nhóm chức vụ",
@@ -208,17 +207,6 @@ public class AdminAccountService {
                 cell.setCellValue(headers[i]);
                 cell.setCellStyle(headerStyle);
             }
-
-            Row sampleRow = sheet.createRow(1);
-            sampleRow.createCell(0).setCellValue("Phùng Thị Xuân Ái");
-            sampleRow.createCell(1).setCellValue("xuanai262@gmail.com");
-            sampleRow.createCell(2).setCellValue("26/02/1992");
-            sampleRow.createCell(3).setCellValue("Giáo viên");
-            sampleRow.createCell(4).setCellValue("Phân hiệu 2");
-            sampleRow.createCell(5).setCellValue("Giáo viên THCS hạng III");
-            sampleRow.createCell(6).setCellValue("Viên chức giảng dạy");
-            sampleRow.createCell(7).setCellValue("Hợp đồng làm việc không xác định thời hạn");
-            sampleRow.createCell(8).setCellValue("Toán - Tin");
 
             for (int i = 0; i < headers.length; i++) {
                 sheet.autoSizeColumn(i);
@@ -276,12 +264,11 @@ public class AdminAccountService {
                 String fullName = getCellText(row.getCell(0), formatter);
                 String emailRaw = getCellText(row.getCell(1), formatter);
                 LocalDate dob = parseDateCell(row.getCell(2), formatter);
-                String positionTitle = getCellText(row.getCell(3), formatter);
-                String campusName = getCellText(row.getCell(4), formatter);
-                String jobPosition = getCellText(row.getCell(5), formatter);
-                String positionGroup = getCellText(row.getCell(6), formatter);
-                String contractType = getCellText(row.getCell(7), formatter);
-                String teachingSubject = getCellText(row.getCell(8), formatter);
+                String campusName = getCellText(row.getCell(3), formatter);
+                String jobPosition = getCellText(row.getCell(4), formatter);
+                String positionGroup = getCellText(row.getCell(5), formatter);
+                String contractType = getCellText(row.getCell(6), formatter);
+                String teachingSubject = getCellText(row.getCell(7), formatter);
 
                 if (fullName == null || fullName.isBlank()) {
                     result.incrementSkipped();
@@ -307,7 +294,7 @@ public class AdminAccountService {
                 }
 
                 Department matchedDept = resolveDepartmentBySubjectOrRole(
-                        teachingSubject, positionTitle, jobPosition, positionGroup, allDepartments);
+                        teachingSubject, null, jobPosition, positionGroup, allDepartments);
 
                 Campus matchedCampus = matchCampus(campusName, allCampuses);
                 if (matchedCampus == null) {
@@ -321,7 +308,7 @@ public class AdminAccountService {
                 splitAndSetName(user, fullName);
                 user.setEmail(email);
                 user.setDateOfBirth(dob);
-                user.setPositionTitle(trimToNull(positionTitle));
+                user.setPositionTitle(resolveImportedPositionTitle(jobPosition, positionGroup, teachingSubject));
                 user.setJobPosition(trimToNull(jobPosition));
                 user.setPositionGroup(trimToNull(positionGroup));
                 user.setContractType(trimToNull(contractType));
@@ -336,7 +323,10 @@ public class AdminAccountService {
                 user.setPasswordExpiresAt(now.plus(PASSWORD_EXPIRY_DAYS, ChronoUnit.DAYS));
 
                 Set<Role> roles = new HashSet<>();
-                String posLower = positionTitle != null ? positionTitle.toLowerCase(Locale.ROOT) : "";
+                String roleHint = positionGroup != null && !positionGroup.isBlank()
+                        ? positionGroup
+                        : (jobPosition != null ? jobPosition : "");
+                String posLower = roleHint.toLowerCase(Locale.ROOT);
                 if (posLower.contains("hiệu trưởng") || posLower.contains("hiệu phó") || posLower.contains("ban giám hiệu")) {
                     roles.add(bghRole);
                 } else if (posLower.contains("tổ trưởng") || posLower.contains("tổ phó")) {
@@ -528,5 +518,38 @@ public class AdminAccountService {
     private String trimToNull(String val) {
         if (val == null || val.isBlank()) return null;
         return val.trim();
+    }
+
+    /**
+     * Tự động xác định Chức vụ / Chức danh từ dữ liệu nhập hàng loạt:
+     * - Nhóm chức vụ là Hiệu trưởng, Phó hiệu trưởng, Tổ trưởng/Tổ phó chuyên môn hoặc Nhân viên * -> giữ nguyên Nhóm chức vụ.
+     * - Các trường hợp khác (giáo viên...) -> ghép Vị trí việc làm + Môn dạy.
+     */
+    private String resolveImportedPositionTitle(String jobPosition, String positionGroup, String teachingSubject) {
+        String pg = trimToNull(positionGroup);
+        String jp = trimToNull(jobPosition);
+        String ts = trimToNull(teachingSubject);
+
+        if (pg != null) {
+            String pgLower = pg.toLowerCase(Locale.ROOT);
+            if (pgLower.contains("hiệu trưởng")
+                    || pgLower.contains("phó hiệu trưởng")
+                    || pgLower.contains("tổ trưởng")
+                    || pgLower.contains("tổ phó")
+                    || pgLower.startsWith("nhân viên")
+                    || pgLower.contains("nhân viên")) {
+                return pg;
+            }
+        }
+
+        if (jp != null && ts != null) {
+            if (ts.toLowerCase(Locale.ROOT).startsWith(jp.toLowerCase(Locale.ROOT))) {
+                return ts;
+            }
+            return jp + " " + ts;
+        }
+        if (jp != null) return jp;
+        if (ts != null) return ts;
+        return pg;
     }
 }
