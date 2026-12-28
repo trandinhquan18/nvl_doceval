@@ -61,6 +61,9 @@ public class Nq52EvaluationService {
     private final Nq52UserSignatureProfileRepository profileRepository;
     private final Nq52ExemptionService exemptionService;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private Nq52WorkResultRepository workResultRepository;
+
     public Nq52EvaluationService(Nq52EvaluationRepository evaluationRepository,
                                  DepartmentRepository departmentRepository,
                                  CampusRepository campusRepository,
@@ -206,6 +209,8 @@ public class Nq52EvaluationService {
             eval.setWeaknesses(form.getWeaknesses());
         }
 
+        boolean isM02 = isLeaderTemplate(eval);
+
         // Bảo toàn lựa chọn Phần B nếu form không gửi lên
         String selB1 = form.getSelectedB1();
         if ((selB1 == null || selB1.isBlank()) && data.containsKey("selectedB1")) {
@@ -219,6 +224,18 @@ public class Nq52EvaluationService {
         if ((selB3 == null || selB3.isBlank()) && data.containsKey("selectedB3")) {
             selB3 = (String) data.get("selectedB3");
         }
+        String selBII = form.getSelectedBII();
+        if ((selBII == null || selBII.isBlank()) && data.containsKey("selectedBII")) {
+            selBII = (String) data.get("selectedBII");
+        }
+        String selBIII = form.getSelectedBIII();
+        if ((selBIII == null || selBIII.isBlank()) && data.containsKey("selectedBIII")) {
+            selBIII = (String) data.get("selectedBIII");
+        }
+        String selBIV = form.getSelectedBIV();
+        if ((selBIV == null || selBIV.isBlank()) && data.containsKey("selectedBIV")) {
+            selBIV = (String) data.get("selectedBIV");
+        }
 
         // Bảo toàn selfScores: đọc scores cũ và merge thêm scores mới nếu có
         Map<String, Double> existingSelfScores = new HashMap<>();
@@ -229,7 +246,7 @@ public class Nq52EvaluationService {
                 }
             });
         }
-        Map<String, Double> incomingScores = sanitizeAndClampScores(form.getSelfScores());
+        Map<String, Double> incomingScores = sanitizeAndClampScores(form.getSelfScores(), isM02);
         Map<String, Double> selfScores = new HashMap<>(existingSelfScores);
         if (incomingScores != null && !incomingScores.isEmpty()) {
             selfScores.putAll(incomingScores);
@@ -250,7 +267,7 @@ public class Nq52EvaluationService {
 
         // 1. Tính điểm Phần A (Tối đa 30) - Ràng buộc cứng không vượt quá thang điểm tối đa
         double scoreA = 0.0;
-        for (Map.Entry<String, Double> entry : Nq52CriteriaCatalog.MAX_SCORES_PART_A.entrySet()) {
+        for (Map.Entry<String, Double> entry : Nq52CriteriaCatalog.getPartAMap(isM02).entrySet()) {
             Double val = selfScores.get(entry.getKey());
             if (val != null && val > 0) {
                 scoreA += val;
@@ -260,9 +277,14 @@ public class Nq52EvaluationService {
         eval.setSelfScoreA(BigDecimal.valueOf(scoreA).setScale(2, RoundingMode.HALF_UP));
 
         // 2. Tính điểm Phần B (Tối đa 70)
-        double scoreB = Nq52CriteriaCatalog.getScoreB1(selB1)
-                      + Nq52CriteriaCatalog.getScoreB2(selB2)
-                      + Nq52CriteriaCatalog.getScoreB3(selB3);
+        double scoreB = Nq52CriteriaCatalog.getScoreB1(selB1, isM02)
+                      + Nq52CriteriaCatalog.getScoreB2(selB2, isM02)
+                      + Nq52CriteriaCatalog.getScoreB3(selB3, isM02);
+        if (isM02) {
+            scoreB += Nq52CriteriaCatalog.getScoreBII(selBII)
+                    + Nq52CriteriaCatalog.getScoreBIII(selBIII)
+                    + Nq52CriteriaCatalog.getScoreBIV(selBIV);
+        }
         scoreB = Math.min(scoreB, 70.0);
         eval.setSelfScoreB(BigDecimal.valueOf(scoreB).setScale(2, RoundingMode.HALF_UP));
 
@@ -303,8 +325,49 @@ public class Nq52EvaluationService {
         data.put("selectedB1", selB1);
         data.put("selectedB2", selB2);
         data.put("selectedB3", selB3);
+        if (isM02) {
+            data.put("selectedBII", selBII);
+            data.put("selectedBIII", selBIII);
+            data.put("selectedBIV", selBIV);
+        }
         data.put("selfScores", selfScores);
         data.put("explanations", existingExplanations);
+
+        if (isSubmit) {
+            if (eval.getStrengths() == null || eval.getStrengths().isBlank()) {
+                throw new IllegalStateException("Vui lòng nhập nội dung \"Ưu điểm của bản thân\" trước khi nộp phiếu.");
+            }
+            if (eval.getWeaknesses() == null || eval.getWeaknesses().isBlank()) {
+                throw new IllegalStateException("Vui lòng nhập nội dung \"Hạn chế, khuyết điểm\" trước khi nộp phiếu.");
+            }
+        }
+
+        boolean principalSelfComplete = isSubmit && isPrincipal(currentUser);
+        if (principalSelfComplete) {
+            Instant now = Instant.now();
+            eval.setSubmittedAt(now);
+            eval.setStatus(Nq52Status.COUNCIL_REVIEWED);
+            eval.setBghScoreA(eval.getSelfScoreA());
+            eval.setBghScoreB(eval.getSelfScoreB());
+            eval.setBghScoreCPlus(eval.getSelfScoreCPlus());
+            eval.setBghScoreCMinus(eval.getSelfScoreCMinus());
+            eval.setBghTotalScore(eval.getSelfTotalScore());
+            eval.setBghClassification(eval.getSelfClassification());
+            eval.setBghReviewer(currentUser);
+            eval.setBghReviewerNameSnapshot(currentUser.getFullName());
+            eval.setBghReviewedAt(now);
+
+            data.put("bghSelectedB1", selB1);
+            data.put("bghSelectedB2", selB2);
+            data.put("bghSelectedB3", selB3);
+            if (isM02) {
+                data.put("bghSelectedBII", selBII);
+                data.put("bghSelectedBIII", selBIII);
+                data.put("bghSelectedBIV", selBIV);
+            }
+            data.put("bghScores", new HashMap<>(selfScores));
+        }
+
         try {
             eval.setCriteriaDataJson(objectMapper.writeValueAsString(data));
         } catch (Exception e) {
@@ -312,7 +375,16 @@ public class Nq52EvaluationService {
         }
 
         // Cập nhật trạng thái nếu nộp
-        if (isSubmit) {
+        if (principalSelfComplete) {
+            log.info("Hiệu trưởng {} đã tự đánh giá và lưu hoàn tất phiếu NQ52 ID {}", currentUser.getEmail(), eval.getId());
+            Nq52Evaluation saved = evaluationRepository.save(eval);
+            try {
+                exportAndSaveDocx(saved.getId(), currentUser);
+            } catch (Exception e) {
+                log.warn("Không thể tự động xuất lưu file sau khi Hiệu trưởng tự đánh giá: {}", e.getMessage());
+            }
+            return saved;
+        } else if (isSubmit) {
             eval.setStatus(Nq52Status.SUBMITTED);
             eval.setSubmittedAt(Instant.now());
             log.info("Giáo viên {} đã nộp phiếu NQ52 ID {}", currentUser.getEmail(), eval.getId());
@@ -363,6 +435,7 @@ public class Nq52EvaluationService {
     }
 
     private void applyReviewerAssessment(Nq52Evaluation eval, Nq52EvaluationForm form, User reviewer, Map<String, Object> data) {
+        boolean isM02 = isLeaderTemplate(eval);
         String revB1 = form.getReviewerSelectedB1();
         if ((revB1 == null || revB1.isBlank()) && data.containsKey("reviewerSelectedB1")) {
             revB1 = (String) data.get("reviewerSelectedB1");
@@ -375,6 +448,18 @@ public class Nq52EvaluationService {
         if ((revB3 == null || revB3.isBlank()) && data.containsKey("reviewerSelectedB3")) {
             revB3 = (String) data.get("reviewerSelectedB3");
         }
+        String revBII = form.getReviewerSelectedBII();
+        if ((revBII == null || revBII.isBlank()) && data.containsKey("reviewerSelectedBII")) {
+            revBII = (String) data.get("reviewerSelectedBII");
+        }
+        String revBIII = form.getReviewerSelectedBIII();
+        if ((revBIII == null || revBIII.isBlank()) && data.containsKey("reviewerSelectedBIII")) {
+            revBIII = (String) data.get("reviewerSelectedBIII");
+        }
+        String revBIV = form.getReviewerSelectedBIV();
+        if ((revBIV == null || revBIV.isBlank()) && data.containsKey("reviewerSelectedBIV")) {
+            revBIV = (String) data.get("reviewerSelectedBIV");
+        }
 
         Map<String, Double> existingRevScores = new HashMap<>();
         if (data.containsKey("reviewerScores") && data.get("reviewerScores") instanceof Map<?, ?> rawMap) {
@@ -384,7 +469,7 @@ public class Nq52EvaluationService {
                 }
             });
         }
-        Map<String, Double> incomingRevScores = sanitizeAndClampScores(form.getReviewerScores());
+        Map<String, Double> incomingRevScores = sanitizeAndClampScores(form.getReviewerScores(), isM02);
         Map<String, Double> reviewerScores = new HashMap<>(existingRevScores);
         if (incomingRevScores != null && !incomingRevScores.isEmpty()) {
             reviewerScores.putAll(incomingRevScores);
@@ -392,7 +477,7 @@ public class Nq52EvaluationService {
 
         // 1. Tính điểm Tổ trưởng Phần A (Tối đa 30) - Ràng buộc cứng không vượt quá thang điểm tối đa
         double scoreA = 0.0;
-        for (Map.Entry<String, Double> entry : Nq52CriteriaCatalog.MAX_SCORES_PART_A.entrySet()) {
+        for (Map.Entry<String, Double> entry : Nq52CriteriaCatalog.getPartAMap(isM02).entrySet()) {
             Double val = reviewerScores.get(entry.getKey());
             if (val != null && val > 0) {
                 scoreA += val;
@@ -402,9 +487,14 @@ public class Nq52EvaluationService {
         eval.setReviewerScoreA(BigDecimal.valueOf(scoreA).setScale(2, RoundingMode.HALF_UP));
 
         // 2. Tính điểm Tổ trưởng Phần B (Tối đa 70)
-        double scoreB = Nq52CriteriaCatalog.getScoreB1(revB1)
-                      + Nq52CriteriaCatalog.getScoreB2(revB2)
-                      + Nq52CriteriaCatalog.getScoreB3(revB3);
+        double scoreB = Nq52CriteriaCatalog.getScoreB1(revB1, isM02)
+                      + Nq52CriteriaCatalog.getScoreB2(revB2, isM02)
+                      + Nq52CriteriaCatalog.getScoreB3(revB3, isM02);
+        if (isM02) {
+            scoreB += Nq52CriteriaCatalog.getScoreBII(revBII)
+                    + Nq52CriteriaCatalog.getScoreBIII(revBIII)
+                    + Nq52CriteriaCatalog.getScoreBIV(revBIV);
+        }
         scoreB = Math.min(scoreB, 70.0);
         eval.setReviewerScoreB(BigDecimal.valueOf(scoreB).setScale(2, RoundingMode.HALF_UP));
 
@@ -452,6 +542,11 @@ public class Nq52EvaluationService {
         data.put("reviewerSelectedB1", revB1);
         data.put("reviewerSelectedB2", revB2);
         data.put("reviewerSelectedB3", revB3);
+        if (isM02) {
+            data.put("reviewerSelectedBII", revBII);
+            data.put("reviewerSelectedBIII", revBIII);
+            data.put("reviewerSelectedBIV", revBIV);
+        }
         data.put("reviewerScores", reviewerScores);
     }
 
@@ -510,6 +605,7 @@ public class Nq52EvaluationService {
             applyReviewerAssessment(eval, form, bghAdmin, data);
         }
 
+        boolean isM02 = isLeaderTemplate(eval);
         String bghB1 = form.getBghSelectedB1();
         if ((bghB1 == null || bghB1.isBlank()) && data.containsKey("bghSelectedB1")) {
             bghB1 = (String) data.get("bghSelectedB1");
@@ -522,6 +618,18 @@ public class Nq52EvaluationService {
         if ((bghB3 == null || bghB3.isBlank()) && data.containsKey("bghSelectedB3")) {
             bghB3 = (String) data.get("bghSelectedB3");
         }
+        String bghBII = form.getBghSelectedBII();
+        if ((bghBII == null || bghBII.isBlank()) && data.containsKey("bghSelectedBII")) {
+            bghBII = (String) data.get("bghSelectedBII");
+        }
+        String bghBIII = form.getBghSelectedBIII();
+        if ((bghBIII == null || bghBIII.isBlank()) && data.containsKey("bghSelectedBIII")) {
+            bghBIII = (String) data.get("bghSelectedBIII");
+        }
+        String bghBIV = form.getBghSelectedBIV();
+        if ((bghBIV == null || bghBIV.isBlank()) && data.containsKey("bghSelectedBIV")) {
+            bghBIV = (String) data.get("bghSelectedBIV");
+        }
 
         Map<String, Double> existingBghScores = new HashMap<>();
         if (data.containsKey("bghScores") && data.get("bghScores") instanceof Map<?, ?> rawMap) {
@@ -531,7 +639,7 @@ public class Nq52EvaluationService {
                 }
             });
         }
-        Map<String, Double> incomingBghScores = sanitizeAndClampScores(form.getBghScores());
+        Map<String, Double> incomingBghScores = sanitizeAndClampScores(form.getBghScores(), isM02);
         Map<String, Double> bghScores = new HashMap<>(existingBghScores);
         if (incomingBghScores != null && !incomingBghScores.isEmpty()) {
             bghScores.putAll(incomingBghScores);
@@ -539,7 +647,7 @@ public class Nq52EvaluationService {
 
         // 1. Tính điểm Hội đồng Phần A (Tối đa 30)
         double scoreA = 0.0;
-        for (Map.Entry<String, Double> entry : Nq52CriteriaCatalog.MAX_SCORES_PART_A.entrySet()) {
+        for (Map.Entry<String, Double> entry : Nq52CriteriaCatalog.getPartAMap(isM02).entrySet()) {
             Double val = bghScores.get(entry.getKey());
             if (val != null && val > 0) {
                 scoreA += val;
@@ -549,9 +657,14 @@ public class Nq52EvaluationService {
         eval.setBghScoreA(BigDecimal.valueOf(scoreA).setScale(2, RoundingMode.HALF_UP));
 
         // 2. Tính điểm Hội đồng Phần B (Tối đa 70)
-        double scoreB = Nq52CriteriaCatalog.getScoreB1(bghB1)
-                      + Nq52CriteriaCatalog.getScoreB2(bghB2)
-                      + Nq52CriteriaCatalog.getScoreB3(bghB3);
+        double scoreB = Nq52CriteriaCatalog.getScoreB1(bghB1, isM02)
+                      + Nq52CriteriaCatalog.getScoreB2(bghB2, isM02)
+                      + Nq52CriteriaCatalog.getScoreB3(bghB3, isM02);
+        if (isM02) {
+            scoreB += Nq52CriteriaCatalog.getScoreBII(bghBII)
+                    + Nq52CriteriaCatalog.getScoreBIII(bghBIII)
+                    + Nq52CriteriaCatalog.getScoreBIV(bghBIV);
+        }
         scoreB = Math.min(scoreB, 70.0);
         eval.setBghScoreB(BigDecimal.valueOf(scoreB).setScale(2, RoundingMode.HALF_UP));
 
@@ -600,6 +713,11 @@ public class Nq52EvaluationService {
         data.put("bghSelectedB1", bghB1);
         data.put("bghSelectedB2", bghB2);
         data.put("bghSelectedB3", bghB3);
+        if (isM02) {
+            data.put("bghSelectedBII", bghBII);
+            data.put("bghSelectedBIII", bghBIII);
+            data.put("bghSelectedBIV", bghBIV);
+        }
         data.put("bghScores", bghScores);
         try {
             eval.setCriteriaDataJson(objectMapper.writeValueAsString(data));
@@ -701,6 +819,7 @@ public class Nq52EvaluationService {
     public Nq52EvaluationForm populateForm(Nq52Evaluation eval) {
         Nq52EvaluationForm form = new Nq52EvaluationForm();
         form.setId(eval.getId());
+        form.setLeaderTemplate(isLeaderTemplate(eval));
         form.setMonth(eval.getEvaluationMonth());
         form.setYear(eval.getEvaluationYear());
         form.setPositionTitle(eval.getPositionTitle());
@@ -717,14 +836,23 @@ public class Nq52EvaluationService {
         form.setSelectedB1((String) data.get("selectedB1"));
         form.setSelectedB2((String) data.get("selectedB2"));
         form.setSelectedB3((String) data.get("selectedB3"));
+        form.setSelectedBII((String) data.get("selectedBII"));
+        form.setSelectedBIII((String) data.get("selectedBIII"));
+        form.setSelectedBIV((String) data.get("selectedBIV"));
 
         form.setReviewerSelectedB1((String) data.get("reviewerSelectedB1"));
         form.setReviewerSelectedB2((String) data.get("reviewerSelectedB2"));
         form.setReviewerSelectedB3((String) data.get("reviewerSelectedB3"));
+        form.setReviewerSelectedBII((String) data.get("reviewerSelectedBII"));
+        form.setReviewerSelectedBIII((String) data.get("reviewerSelectedBIII"));
+        form.setReviewerSelectedBIV((String) data.get("reviewerSelectedBIV"));
 
         form.setBghSelectedB1((String) data.get("bghSelectedB1"));
         form.setBghSelectedB2((String) data.get("bghSelectedB2"));
         form.setBghSelectedB3((String) data.get("bghSelectedB3"));
+        form.setBghSelectedBII((String) data.get("bghSelectedBII"));
+        form.setBghSelectedBIII((String) data.get("bghSelectedBIII"));
+        form.setBghSelectedBIV((String) data.get("bghSelectedBIV"));
 
         if (data.containsKey("selfScores")) {
             Map<String, Object> rawScores = (Map<String, Object>) data.get("selfScores");
@@ -851,6 +979,10 @@ public class Nq52EvaluationService {
         return hasRole(user, "ADMIN");
     }
 
+    public boolean isLeaderTemplate(Nq52Evaluation eval) {
+        return eval != null && eval.getUser() != null && eval.getUser().isBghByPositionGroup();
+    }
+
     public boolean isPrincipal(User user) {
         return user != null && user.isPrincipalByPositionGroup();
     }
@@ -938,7 +1070,8 @@ public class Nq52EvaluationService {
      * Ràng buộc logic: Điểm từng tiêu chí không được vượt quá thang điểm tối đa theo cột mẫu
      * và không được nhỏ hơn 0.
      */
-    private Map<String, Double> sanitizeAndClampScores(Map<String, Double> inputScores) {
+    private Map<String, Double> sanitizeAndClampScores(Map<String, Double> inputScores, boolean isM02) {
+        Map<String, Double> partAMap = Nq52CriteriaCatalog.getPartAMap(isM02);
         Map<String, Double> sanitized = new HashMap<>();
         if (inputScores == null) return sanitized;
 
@@ -952,8 +1085,8 @@ public class Nq52EvaluationService {
             }
 
             // Tiêu chí Phần A
-            if (Nq52CriteriaCatalog.MAX_SCORES_PART_A.containsKey(code)) {
-                double max = Nq52CriteriaCatalog.MAX_SCORES_PART_A.get(code);
+            if (partAMap.containsKey(code)) {
+                double max = partAMap.get(code);
                 if (val > max) {
                     log.warn("Điểm tiêu chí {} ({}) vượt quá thang tối đa ({}). Tự động khống chế về tối đa.", code, val, max);
                     val = max;
@@ -1144,6 +1277,15 @@ public class Nq52EvaluationService {
                 .map(ex -> ex.getUser().getId())
                 .collect(Collectors.toSet());
 
+        Map<Long, Nq52WorkResult> workResultByUserId = new HashMap<>();
+        if (workResultRepository != null) {
+            for (Nq52WorkResult wr : workResultRepository.findAllByMonthAndYearWithDetails(targetMonth, targetYear)) {
+                if (wr.getUser() != null) {
+                    workResultByUserId.putIfAbsent(wr.getUser().getId(), wr);
+                }
+            }
+        }
+
         for (Nq52Evaluation eval : evals) {
             User u = eval.getUser();
             if (u != null && exemptUserIds.contains(u.getId())) {
@@ -1187,6 +1329,7 @@ public class Nq52EvaluationService {
                             : (u != null ? resolveDefaultPositionTitle(u) : "Giáo viên/ Nhân viên"));
             item.setPositionTitle(resolvedPos);
 
+            item.setSelfTotalScore(eval.getSelfTotalScore());
             item.setSelfClassification(eval.getSelfClassification());
             item.setReviewerClassification(eval.getReviewerClassification());
 
@@ -1225,6 +1368,16 @@ public class Nq52EvaluationService {
             }
             item.setBghClassification(finalClass);
             item.setBghNotes(eval.getBghNotes() != null ? eval.getBghNotes() : eval.getReviewerNotes());
+
+            // Chỉ lấy nội dung phiếu tự đánh giá kết quả (Mẫu 01TKNV) đã được duyệt chính thức (COUNCIL_REVIEWED)
+            // cho người đã duyệt kết luận Hoàn thành xuất sắc nhiệm vụ
+            if (eval.getStatus() == Nq52Status.COUNCIL_REVIEWED && item.isExcellent() && u != null) {
+                Nq52WorkResult wr = workResultByUserId.get(u.getId());
+                if (wr != null && wr.getStatus() == Nq52Status.COUNCIL_REVIEWED
+                        && wr.getTasksDataJson() != null && !wr.getTasksDataJson().isBlank()) {
+                    item.setExcellentBasisSummary(formatWorkResultTasksAsBullets(wr.getTasksDataJson()));
+                }
+            }
 
             // 3. Kiểm tra chữ ký số BGH
             List<Nq52DigitalSignature> sigs = signatureRepository.findActiveSignatures("EVALUATION", eval.getId());
@@ -1298,7 +1451,9 @@ public class Nq52EvaluationService {
         }
 
         Comparator<Nq52EvaluationSummaryItemDto> summaryItemComparator = Comparator
-                .comparing((Nq52EvaluationSummaryItemDto i) -> i.getDepartmentName() != null ? i.getDepartmentName() : "", String.CASE_INSENSITIVE_ORDER)
+                .comparingInt(this::resolveSummaryRoleRank)
+                .thenComparingInt(this::resolveSummaryCampusRank)
+                .thenComparing(i -> i.getDepartmentName() != null ? i.getDepartmentName() : "", String.CASE_INSENSITIVE_ORDER)
                 .thenComparing(i -> i.getFullName() != null ? i.getFullName() : "", String.CASE_INSENSITIVE_ORDER);
         permanentItems.sort(summaryItemComparator);
         contractItems.sort(summaryItemComparator);
@@ -1315,6 +1470,7 @@ public class Nq52EvaluationService {
         List<Nq52EvaluationSummaryItemDto> items = new ArrayList<>(permanentItems.size() + contractItems.size());
         items.addAll(permanentItems);
         items.addAll(contractItems);
+        items.sort(summaryItemComparator);
 
         summary.setItems(items);
         summary.setTotalCount(items.size());
@@ -1328,6 +1484,49 @@ public class Nq52EvaluationService {
         summary.setBghSignedCount(bghSignedCount);
 
         return summary;
+    }
+
+    private int resolveSummaryRoleRank(Nq52EvaluationSummaryItemDto item) {
+        String pos = item != null && item.getPositionTitle() != null
+                ? item.getPositionTitle().trim().toLowerCase(Locale.ROOT)
+                : "";
+        if (pos.contains("hiệu trưởng") && !pos.contains("phó hiệu trưởng")) {
+            return 1;
+        }
+        if (pos.contains("phó hiệu trưởng")) {
+            return 2;
+        }
+        return 3;
+    }
+
+    private int resolveSummaryCampusRank(Nq52EvaluationSummaryItemDto item) {
+        String campus = item != null && item.getCampusName() != null
+                ? item.getCampusName().trim().toLowerCase(Locale.ROOT)
+                : "";
+        if (campus.contains("chính")) return 1;
+        if (campus.contains("1")) return 2;
+        if (campus.contains("2")) return 3;
+        return 4;
+    }
+
+    private String formatWorkResultTasksAsBullets(String tasksDataJson) {
+        try {
+            List<com.school.doceval.nq52.dto.Nq52WorkResultTaskItem> tasks = objectMapper.readValue(
+                    tasksDataJson,
+                    new TypeReference<List<com.school.doceval.nq52.dto.Nq52WorkResultTaskItem>>() {});
+            if (tasks == null || tasks.isEmpty()) return "";
+            StringBuilder sb = new StringBuilder();
+            for (var t : tasks) {
+                if (t.getContent() != null && !t.getContent().trim().isEmpty()) {
+                    if (sb.length() > 0) sb.append("\n");
+                    sb.append("- ").append(t.getContent().trim());
+                }
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            log.warn("Không thể đọc nội dung nhiệm vụ từ tasksDataJson: {}", e.getMessage());
+            return "";
+        }
     }
 
     private String resolveDefaultPositionTitle(User u) {

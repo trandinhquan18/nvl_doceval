@@ -220,13 +220,13 @@
                             <line x1="12" y1="18" x2="12" y2="12"></line>
                             <line x1="9" y1="15" x2="15" y2="15"></line>
                         </svg>
-                        Xuất file Word (Mẫu 03)
+                        <span th:text="${isLeaderTemplate ? 'Xuất file Word (Mẫu 02)' : 'Xuất file Word (Mẫu 03)'}">Xuất file Word (Mẫu 03)</span>
                     </button>
                 </th:block>
                 <th:block th:if="${!canEdit}">
                     <a th:href="@{'/nq52/evaluations/' + ${eval.id} + '/export'}" class="btn btn-outline btn-sm"
                         style="color: #2563eb; border-color: #93c5fd; background: #eff6ff;"
-                        title="Xuất file Word theo Mẫu 03 chuẩn và lưu bản sao vào cơ sở dữ liệu">
+                        title="Xuất file Word chuẩn và lưu bản sao vào cơ sở dữ liệu">
                         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                             stroke-width="2" style="margin-right: 4px;">
                             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -234,7 +234,7 @@
                             <line x1="12" y1="18" x2="12" y2="12"></line>
                             <line x1="9" y1="15" x2="15" y2="15"></line>
                         </svg>
-                        Xuất file Word (Mẫu 03)
+                        <span th:text="${isLeaderTemplate ? 'Xuất file Word (Mẫu 02)' : 'Xuất file Word (Mẫu 03)'}">Xuất file Word (Mẫu 03)</span>
                     </a>
                 </th:block>
                 <a th:href="@{'/nq52/evaluations/' + ${eval.id} + '/print'}" target="_blank"
@@ -245,7 +245,7 @@
                         <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
                         <rect x="6" y="14" width="12" height="8"></rect>
                     </svg>
-                    In phiếu (Mẫu 03)
+                    <span th:text="${isLeaderTemplate ? 'In phiếu (Mẫu 02)' : 'In phiếu (Mẫu 03)'}">In phiếu (Mẫu 03)</span>
                 </a>
                 <span th:if="${eval.status.name() == 'DRAFT'}" class="badge badge-secondary"
                     style="font-size: 13px; padding: 6px 12px;">Trạng thái: Bản nháp</span>
@@ -328,7 +328,7 @@
                         th:text="'Kỳ đánh giá: Tháng ' + ${eval.evaluationMonth} + ' / Năm ' + ${eval.evaluationYear}">
                         Kỳ đánh giá: Tháng 10/2026</div>
                     <div th:if="${!isContractLabor}" style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;"
-                        th:text="${(isManagementTarget or (eval.user != null and eval.user.bghByPositionGroup)) ? '(Dành cho viên chức giữ chức vụ quản lý)' : '(Dành cho viên chức không giữ chức vụ quản lý — Theo Nghị quyết 52)'}">(Dành cho viên chức
+                        th:text="${isLeaderTemplate ? '(Dành cho CBCCVC lãnh đạo, quản lý — Mẫu 02)' : (isManagementTarget ? '(Dành cho viên chức giữ chức vụ quản lý)' : '(Dành cho viên chức không giữ chức vụ quản lý — Theo Nghị quyết 52)')}">(Dành cho viên chức
                         không giữ chức vụ quản lý — Theo Nghị quyết 52)</div>
                 </div>
 
@@ -780,6 +780,7 @@
                                         -</td>
                                     <td></td>
                                 </tr>
+                                <th:block th:if="${!isLeaderTemplate}">
                                 <tr>
                                     <td style="text-align: center;">a</td>
                                     <td>Có kiến thức chuyên sâu, toàn diện về lĩnh vực công tác được phân công; hiểu
@@ -855,6 +856,38 @@
                                     <td><input type="text" class="explanation-input" name="explanations['A_II_1_c']"
                                             th:value="${form.explanations['A_II_1_c']}" th:disabled="${!canEdit}"></td>
                                 </tr>
+                                </th:block>
+                                <th:block th:if="${isLeaderTemplate}">
+                                <tr th:each="item : ${ {
+                                        {'a', 'A_II_1_a', 'Có kiến thức, hiểu biết đầy đủ, toàn diện, chuyên sâu về quy định của pháp luật liên quan ngành, lĩnh vực công tác được phân công phụ trách; chủ động nghiên cứu, đề xuất giải pháp thực hiện hiệu quả các công việc phát sinh có tính chất chuyên môn cao'},
+                                        {'b', 'A_II_1_b', 'Thường xuyên cập nhật kiến thức mới, có khả năng nghiên cứu, phân tích, tổng hợp và vận dụng sáng tạo vào công việc; đáp ứng yêu cầu đổi mới, cải cách hành chính'},
+                                        {'c', 'A_II_1_c', 'Có kỹ năng xử lý công việc độc lập, làm việc nhóm hiệu quả; sử dụng thành thạo công nghệ thông tin và các công cụ hỗ trợ phục vụ chuyên môn, nghiệp vụ; tích cực cập nhật, ứng dụng công nghệ mới trong công việc chuyên môn'},
+                                        {'d', 'A_II_1_d', 'Có năng lực lãnh đạo, chỉ đạo, điều hành, tổ chức triển khai thực hiện nhiệm vụ của cơ quan, tổ chức, đơn vị thuộc phạm vi phụ trách, quản lý đảm bảo kịp thời, khoa học, hiệu quả, không bỏ sót nhiệm vụ'},
+                                        {'d', 'A_II_1_dd', 'Có năng lực tập hợp, quy tụ cán bộ, công chức, viên chức thuộc phạm vi quản lý, xây dựng tập thể đoàn kết, thống nhất, vững mạnh; không để xảy ra tình trạng mâu thuẫn, mất đoàn kết nội bộ'}
+                                    } }">
+                                    <td style="text-align: center;" th:text="${item[0]}">a</td>
+                                    <td th:text="${item[2]}">Nội dung</td>
+                                    <td style="text-align: center;">0.5</td>
+                                    <td style="text-align: center;">
+                                        <input type="number" step="0.05" min="0" max="0.5"
+                                            class="score-input input-self-a" th:name="|selfScores['${item[1]}']|"
+                                            th:value="${form.selfScores[item[1]]}" placeholder="0"
+                                            th:disabled="${!canEdit}">
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <input type="number" step="0.05" min="0" max="0.5"
+                                            class="score-input input-rev-a" th:name="|reviewerScores['${item[1]}']|"
+                                            th:value="${form.reviewerScores[item[1]]}" th:disabled="${!canReview}">
+                                    </td>
+                                    <td style="text-align: center;">
+                                        <input type="number" step="0.05" min="0" max="0.5"
+                                            class="score-input input-bgh-a" th:name="|bghScores['${item[1]}']|"
+                                            th:value="${form.bghScores[item[1]]}" th:disabled="${!canBghReview}">
+                                    </td>
+                                    <td><input type="text" class="explanation-input" th:name="|explanations['${item[1]}']|"
+                                            th:value="${form.explanations[item[1]]}" th:disabled="${!canEdit}"></td>
+                                </tr>
+                                </th:block>
 
                                 <tr style="font-weight: 600; background-color: #fafafa;">
                                     <td style="text-align: center;">2</td>
@@ -1193,6 +1226,7 @@
                                     <td></td>
                                 </tr>
 
+                                <th:block th:if="${!isLeaderTemplate}">
                                 <!-- B.1 -->
                                 <tr class="row-subgroup" style="background-color: #f1f5f9; font-weight: 700;">
                                     <td style="text-align: center;">1</td>
@@ -1346,6 +1380,152 @@
                                     </td>
                                     <td></td>
                                 </tr>
+                                </th:block>
+
+                                <!-- PHẦN B MẪU 02 (Dành cho CBCCVC lãnh đạo, quản lý) -->
+                                <th:block th:if="${isLeaderTemplate}">
+                                <tr class="row-subgroup" style="background-color: #e2e8f0; font-weight: 700;">
+                                    <td style="text-align: center;">I</td>
+                                    <td>Nhiệm vụ được giao trực tiếp thực hiện và nhiệm vụ chỉ đạo, điều hành, tổ chức thực hiện nhiệm vụ</td>
+                                    <td style="text-align: center;">35</td>
+                                    <td style="text-align: center; font-weight: 700; color: #1e40af;" id="disp_row_bi_self">-</td>
+                                    <td style="text-align: center; font-weight: 700; color: #15803d;" id="disp_row_bi_rev">-</td>
+                                    <td style="text-align: center; font-weight: 700; color: #b45309;" id="disp_row_bi_bgh">-</td>
+                                    <td></td>
+                                </tr>
+                                <tr class="row-subgroup" style="background-color: #f1f5f9; font-weight: 700;">
+                                    <td style="text-align: center;">1</td>
+                                    <td><strong>Tỷ lệ số lượng công việc, sản phẩm hoàn thành</strong><br>
+                                        <span style="font-size: 11.5px; font-weight: normal; color: #475569;">Tỷ lệ = (Số lượng công việc, sản phẩm hoàn thành / Số lượng được giao) x 100. <em>(Chọn 01 mức bên dưới)</em></span>
+                                    </td>
+                                    <td style="text-align: center;">10</td>
+                                    <td style="text-align: center; font-weight: 700; color: #1e40af;" id="disp_row_b1_self" th:text="${#numbers.formatDecimal(form.selfScoreB1, 1, 2)}">0.00</td>
+                                    <td style="text-align: center; font-weight: 700; color: #15803d;" id="disp_row_b1_rev" th:text="${form.reviewerScoreB1 != null ? #numbers.formatDecimal(form.reviewerScoreB1, 1, 2) : '-'}">-</td>
+                                    <td style="text-align: center; font-weight: 700; color: #b45309;" id="disp_row_b1_bgh" th:text="${form.bghScoreB1 != null ? #numbers.formatDecimal(form.bghScoreB1, 1, 2) : '-'}">-</td>
+                                    <td></td>
+                                </tr>
+                                <tr th:each="opt : ${ { {'a', 'Hoàn thành 100% số lượng công việc, sản phẩm được giao', 10.0},
+                                                    {'b', 'Hoàn thành từ 90% đến dưới 100% số lượng công việc, sản phẩm được giao', 8.0},
+                                                    {'c', 'Hoàn thành từ 80% đến dưới 90% số lượng công việc, sản phẩm được giao', 6.0},
+                                                    {'d', 'Hoàn thành từ 70% đến dưới 80% số lượng công việc, sản phẩm được giao', 4.0},
+                                                    {'dd', 'Hoàn thành từ 60% đến dưới 70% số lượng công việc, sản phẩm được giao', 1.0},
+                                                    {'e', 'Hoàn thành dưới 60% số lượng công việc, sản phẩm được giao', 0.0} } }">
+                                    <td style="text-align: center;" th:text="${opt[0] == 'dd' ? 'đ' : opt[0]}">a</td>
+                                    <td th:text="${opt[1]}">Nội dung</td>
+                                    <td style="text-align: center;" th:text="${opt[2]}">10.0</td>
+                                    <td style="text-align: center;"><input type="radio" name="selectedB1" th:value="${opt[0]}" th:checked="${form.selectedB1 == opt[0]}" th:disabled="${!canEdit}" class="radio-self-b1" th:data-score="${opt[2]}"></td>
+                                    <td style="text-align: center;"><input type="radio" name="reviewerSelectedB1" th:value="${opt[0]}" th:checked="${form.reviewerSelectedB1 == opt[0]}" th:disabled="${!canReview}" class="radio-rev-b1" th:data-score="${opt[2]}"></td>
+                                    <td style="text-align: center;"><input type="radio" name="bghSelectedB1" th:value="${opt[0]}" th:checked="${form.bghSelectedB1 == opt[0]}" th:disabled="${!canBghReview}" class="radio-bgh-b1" th:data-score="${opt[2]}"></td>
+                                    <td></td>
+                                </tr>
+                                <tr class="row-subgroup" style="background-color: #f1f5f9; font-weight: 700;">
+                                    <td style="text-align: center;">2</td>
+                                    <td><strong>Tỷ lệ số lượng công việc, sản phẩm đảm bảo tiến độ</strong><br>
+                                        <span style="font-size: 11.5px; font-weight: normal; color: #475569;">Tỷ lệ = (Số lượng hoàn thành đúng tiến độ / Số lượng được giao) x 100. <em>(Chọn 01 mức bên dưới)</em></span>
+                                    </td>
+                                    <td style="text-align: center;">10</td>
+                                    <td style="text-align: center; font-weight: 700; color: #1e40af;" id="disp_row_b2_self" th:text="${#numbers.formatDecimal(form.selfScoreB2, 1, 2)}">0.00</td>
+                                    <td style="text-align: center; font-weight: 700; color: #15803d;" id="disp_row_b2_rev" th:text="${form.reviewerScoreB2 != null ? #numbers.formatDecimal(form.reviewerScoreB2, 1, 2) : '-'}">-</td>
+                                    <td style="text-align: center; font-weight: 700; color: #b45309;" id="disp_row_b2_bgh" th:text="${form.bghScoreB2 != null ? #numbers.formatDecimal(form.bghScoreB2, 1, 2) : '-'}">-</td>
+                                    <td></td>
+                                </tr>
+                                <tr th:each="opt : ${ { {'a', 'Có 100% công việc, sản phẩm đảm bảo đúng tiến độ được giao', 10.0},
+                                                    {'b', 'Có từ 90% đến dưới 100% công việc, sản phẩm đảm bảo đúng tiến độ', 8.0},
+                                                    {'c', 'Có từ 80% đến dưới 90% công việc, sản phẩm đảm bảo đúng tiến độ', 6.0},
+                                                    {'d', 'Có từ 70% đến dưới 80% công việc, sản phẩm đảm bảo đúng tiến độ', 4.0},
+                                                    {'dd', 'Có từ 60% đến dưới 70% công việc, sản phẩm đảm bảo đúng tiến độ', 1.0},
+                                                    {'e', 'Có dưới 60% công việc, sản phẩm đảm bảo đúng tiến độ', 0.0} } }">
+                                    <td style="text-align: center;" th:text="${opt[0] == 'dd' ? 'đ' : opt[0]}">a</td>
+                                    <td th:text="${opt[1]}">Nội dung</td>
+                                    <td style="text-align: center;" th:text="${opt[2]}">10.0</td>
+                                    <td style="text-align: center;"><input type="radio" name="selectedB2" th:value="${opt[0]}" th:checked="${form.selectedB2 == opt[0]}" th:disabled="${!canEdit}" class="radio-self-b2" th:data-score="${opt[2]}"></td>
+                                    <td style="text-align: center;"><input type="radio" name="reviewerSelectedB2" th:value="${opt[0]}" th:checked="${form.reviewerSelectedB2 == opt[0]}" th:disabled="${!canReview}" class="radio-rev-b2" th:data-score="${opt[2]}"></td>
+                                    <td style="text-align: center;"><input type="radio" name="bghSelectedB2" th:value="${opt[0]}" th:checked="${form.bghSelectedB2 == opt[0]}" th:disabled="${!canBghReview}" class="radio-bgh-b2" th:data-score="${opt[2]}"></td>
+                                    <td></td>
+                                </tr>
+                                <tr class="row-subgroup" style="background-color: #f1f5f9; font-weight: 700;">
+                                    <td style="text-align: center;">3</td>
+                                    <td><strong>Tỷ lệ số lượng công việc, sản phẩm đảm bảo chất lượng</strong><br>
+                                        <span style="font-size: 11.5px; font-weight: normal; color: #475569;">Tỷ lệ = (Số lượng đạt yêu cầu về nội dung / Số lượng được giao) x 100. <em>(Chọn 01 mức bên dưới)</em></span>
+                                    </td>
+                                    <td style="text-align: center;">15</td>
+                                    <td style="text-align: center; font-weight: 700; color: #1e40af;" id="disp_row_b3_self" th:text="${#numbers.formatDecimal(form.selfScoreB3, 1, 2)}">0.00</td>
+                                    <td style="text-align: center; font-weight: 700; color: #15803d;" id="disp_row_b3_rev" th:text="${form.reviewerScoreB3 != null ? #numbers.formatDecimal(form.reviewerScoreB3, 1, 2) : '-'}">-</td>
+                                    <td style="text-align: center; font-weight: 700; color: #b45309;" id="disp_row_b3_bgh" th:text="${form.bghScoreB3 != null ? #numbers.formatDecimal(form.bghScoreB3, 1, 2) : '-'}">-</td>
+                                    <td></td>
+                                </tr>
+                                <tr th:each="opt : ${ { {'a', 'Có từ 90 đến 100% công việc, sản phẩm đảm bảo chất lượng được cấp có thẩm quyền xác nhận, phê duyệt', 15.0},
+                                                    {'b', 'Có từ 80 đến dưới 90% công việc, sản phẩm đảm bảo chất lượng được cấp có thẩm quyền xác nhận, phê duyệt', 12.0},
+                                                    {'c', 'Có từ 70 đến dưới 80% công việc, sản phẩm đảm bảo chất lượng được cấp có thẩm quyền xác nhận, phê duyệt', 10.0},
+                                                    {'d', 'Có từ 60 đến dưới 70% công việc, sản phẩm đảm bảo chất lượng được cấp có thẩm quyền xác nhận, phê duyệt', 8.0},
+                                                    {'dd', 'Có từ 50 đến dưới 60% công việc, sản phẩm đảm bảo chất lượng được cấp có thẩm quyền xác nhận, phê duyệt', 5.0},
+                                                    {'e', 'Có dưới 50% công việc, sản phẩm đảm bảo chất lượng được cấp có thẩm quyền xác nhận, phê duyệt', 0.0} } }">
+                                    <td style="text-align: center;" th:text="${opt[0] == 'dd' ? 'đ' : opt[0]}">a</td>
+                                    <td th:text="${opt[1]}">Nội dung</td>
+                                    <td style="text-align: center;" th:text="${opt[2]}">15.0</td>
+                                    <td style="text-align: center;"><input type="radio" name="selectedB3" th:value="${opt[0]}" th:checked="${form.selectedB3 == opt[0]}" th:disabled="${!canEdit}" class="radio-self-b3" th:data-score="${opt[2]}"></td>
+                                    <td style="text-align: center;"><input type="radio" name="reviewerSelectedB3" th:value="${opt[0]}" th:checked="${form.reviewerSelectedB3 == opt[0]}" th:disabled="${!canReview}" class="radio-rev-b3" th:data-score="${opt[2]}"></td>
+                                    <td style="text-align: center;"><input type="radio" name="bghSelectedB3" th:value="${opt[0]}" th:checked="${form.bghSelectedB3 == opt[0]}" th:disabled="${!canBghReview}" class="radio-bgh-b3" th:data-score="${opt[2]}"></td>
+                                    <td></td>
+                                </tr>
+                                <tr class="row-subgroup" style="background-color: #f1f5f9; font-weight: 700;">
+                                    <td style="text-align: center;">II</td>
+                                    <td><strong>Kết quả hoạt động của cơ quan, tổ chức, đơn vị</strong></td>
+                                    <td style="text-align: center;">15</td>
+                                    <td style="text-align: center; font-weight: 700; color: #1e40af;" id="disp_row_bii_self" th:text="${#numbers.formatDecimal(form.selfScoreBII, 1, 2)}">0.00</td>
+                                    <td style="text-align: center; font-weight: 700; color: #15803d;" id="disp_row_bii_rev" th:text="${form.reviewerScoreBII != null ? #numbers.formatDecimal(form.reviewerScoreBII, 1, 2) : '-'}">-</td>
+                                    <td style="text-align: center; font-weight: 700; color: #b45309;" id="disp_row_bii_bgh" th:text="${form.bghScoreBII != null ? #numbers.formatDecimal(form.bghScoreBII, 1, 2) : '-'}">-</td>
+                                    <td></td>
+                                </tr>
+                                <tr th:each="opt : ${ { {'100', '100% công chức/viên chức thuộc thẩm quyền quản lý xếp loại hoàn thành nhiệm vụ trở lên (100% điểm)', 15.0},
+                                                    {'50', 'Có công chức/viên chức thuộc thẩm quyền quản lý xếp loại không hoàn thành nhiệm vụ (50% điểm)', 7.5} } }">
+                                    <td style="text-align: center;" th:text="${opt[0] + '%'}">100%</td>
+                                    <td th:text="${opt[1]}">Nội dung</td>
+                                    <td style="text-align: center;" th:text="${opt[2]}">15.0</td>
+                                    <td style="text-align: center;"><input type="radio" name="selectedBII" th:value="${opt[0]}" th:checked="${form.selectedBII == opt[0]}" th:disabled="${!canEdit}" class="radio-self-bii" th:data-score="${opt[2]}"></td>
+                                    <td style="text-align: center;"><input type="radio" name="reviewerSelectedBII" th:value="${opt[0]}" th:checked="${form.reviewerSelectedBII == opt[0]}" th:disabled="${!canReview}" class="radio-rev-bii" th:data-score="${opt[2]}"></td>
+                                    <td style="text-align: center;"><input type="radio" name="bghSelectedBII" th:value="${opt[0]}" th:checked="${form.bghSelectedBII == opt[0]}" th:disabled="${!canBghReview}" class="radio-bgh-bii" th:data-score="${opt[2]}"></td>
+                                    <td></td>
+                                </tr>
+                                <tr class="row-subgroup" style="background-color: #f1f5f9; font-weight: 700;">
+                                    <td style="text-align: center;">III</td>
+                                    <td><strong>Khả năng tổ chức triển khai thực hiện nhiệm vụ</strong></td>
+                                    <td style="text-align: center;">10</td>
+                                    <td style="text-align: center; font-weight: 700; color: #1e40af;" id="disp_row_biii_self" th:text="${#numbers.formatDecimal(form.selfScoreBIII, 1, 2)}">0.00</td>
+                                    <td style="text-align: center; font-weight: 700; color: #15803d;" id="disp_row_biii_rev" th:text="${form.reviewerScoreBIII != null ? #numbers.formatDecimal(form.reviewerScoreBIII, 1, 2) : '-'}">-</td>
+                                    <td style="text-align: center; font-weight: 700; color: #b45309;" id="disp_row_biii_bgh" th:text="${form.bghScoreBIII != null ? #numbers.formatDecimal(form.bghScoreBIII, 1, 2) : '-'}">-</td>
+                                    <td></td>
+                                </tr>
+                                <tr th:each="opt : ${ { {'100', 'Hoàn thành đầy đủ các nhiệm vụ theo kế hoạch đúng thời hạn, bảo đảm chất lượng, có sáng kiến hoặc giải pháp hiệu quả (100% điểm)', 10.0},
+                                                    {'50', 'Có tồn tại, hạn chế, chậm trễ kéo dài trong thực hiện chương trình, kế hoạch công tác được giao (50% điểm)', 5.0} } }">
+                                    <td style="text-align: center;" th:text="${opt[0] + '%'}">100%</td>
+                                    <td th:text="${opt[1]}">Nội dung</td>
+                                    <td style="text-align: center;" th:text="${opt[2]}">10.0</td>
+                                    <td style="text-align: center;"><input type="radio" name="selectedBIII" th:value="${opt[0]}" th:checked="${form.selectedBIII == opt[0]}" th:disabled="${!canEdit}" class="radio-self-biii" th:data-score="${opt[2]}"></td>
+                                    <td style="text-align: center;"><input type="radio" name="reviewerSelectedBIII" th:value="${opt[0]}" th:checked="${form.reviewerSelectedBIII == opt[0]}" th:disabled="${!canReview}" class="radio-rev-biii" th:data-score="${opt[2]}"></td>
+                                    <td style="text-align: center;"><input type="radio" name="bghSelectedBIII" th:value="${opt[0]}" th:checked="${form.bghSelectedBIII == opt[0]}" th:disabled="${!canBghReview}" class="radio-bgh-biii" th:data-score="${opt[2]}"></td>
+                                    <td></td>
+                                </tr>
+                                <tr class="row-subgroup" style="background-color: #f1f5f9; font-weight: 700;">
+                                    <td style="text-align: center;">IV</td>
+                                    <td><strong>Năng lực tập hợp, đoàn kết công chức thuộc phạm vi quản lý</strong></td>
+                                    <td style="text-align: center;">10</td>
+                                    <td style="text-align: center; font-weight: 700; color: #1e40af;" id="disp_row_biv_self" th:text="${#numbers.formatDecimal(form.selfScoreBIV, 1, 2)}">0.00</td>
+                                    <td style="text-align: center; font-weight: 700; color: #15803d;" id="disp_row_biv_rev" th:text="${form.reviewerScoreBIV != null ? #numbers.formatDecimal(form.reviewerScoreBIV, 1, 2) : '-'}">-</td>
+                                    <td style="text-align: center; font-weight: 700; color: #b45309;" id="disp_row_biv_bgh" th:text="${form.bghScoreBIV != null ? #numbers.formatDecimal(form.bghScoreBIV, 1, 2) : '-'}">-</td>
+                                    <td></td>
+                                </tr>
+                                <tr th:each="opt : ${ { {'100', 'Duy trì được môi trường làm việc đoàn kết, phối hợp hiệu quả giữa các cá nhân, bộ phận (100% điểm)', 10.0},
+                                                    {'50', 'Có phát sinh phản ánh, khiếu nại, kiến nghị về mâu thuẫn, mất đoàn kết nội bộ kéo dài (50% điểm)', 5.0} } }">
+                                    <td style="text-align: center;" th:text="${opt[0] + '%'}">100%</td>
+                                    <td th:text="${opt[1]}">Nội dung</td>
+                                    <td style="text-align: center;" th:text="${opt[2]}">10.0</td>
+                                    <td style="text-align: center;"><input type="radio" name="selectedBIV" th:value="${opt[0]}" th:checked="${form.selectedBIV == opt[0]}" th:disabled="${!canEdit}" class="radio-self-biv" th:data-score="${opt[2]}"></td>
+                                    <td style="text-align: center;"><input type="radio" name="reviewerSelectedBIV" th:value="${opt[0]}" th:checked="${form.reviewerSelectedBIV == opt[0]}" th:disabled="${!canReview}" class="radio-rev-biv" th:data-score="${opt[2]}"></td>
+                                    <td style="text-align: center;"><input type="radio" name="bghSelectedBIV" th:value="${opt[0]}" th:checked="${form.bghSelectedBIV == opt[0]}" th:disabled="${!canBghReview}" class="radio-bgh-biv" th:data-score="${opt[2]}"></td>
+                                    <td></td>
+                                </tr>
+                                </th:block>
 
                                 <!-- Subtotal A + B -->
                                 <tr class="row-highlight" style="background-color: #e0f2fe; font-weight: 800;">
@@ -2089,7 +2269,7 @@
                                             <line x1="22" y1="2" x2="11" y2="13"></line>
                                             <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                                         </svg>
-                                        <span th:text="${isManagementTarget ? 'Nộp cho Người có thẩm quyền Quản lý' : 'Nộp phiếu cho Tổ trưởng'}">Nộp phiếu cho Tổ trưởng</span>
+                                        <span th:text="${isPrincipalTarget ? 'Nộp phiếu' : (isManagementTarget ? 'Nộp cho Người có thẩm quyền Quản lý' : 'Nộp phiếu cho Tổ trưởng')}">Nộp phiếu cho Tổ trưởng</span>
                                     </button>
                                     <button type="button" class="btn btn-primary"
                                         sec:authorize="hasAuthority('NQ52_SIGNATURE')"
@@ -2226,7 +2406,8 @@
                 setText('disp_row_ai_self', aiSelf);
 
                 // A.II.1: Năng lực chuyên môn (tối đa 2.5)
-                let aii1Self = (getVal('A_II_1_a', false) || 0) + (getVal('A_II_1_b', false) || 0) + (getVal('A_II_1_c', false) || 0);
+                let aii1Self = (getVal('A_II_1_a', false) || 0) + (getVal('A_II_1_b', false) || 0) + (getVal('A_II_1_c', false) || 0)
+                    + (getVal('A_II_1_d', false) || 0) + (getVal('A_II_1_dd', false) || 0);
                 aii1Self = Math.min(2.5, aii1Self);
                 setText('disp_row_aii1_self', aii1Self);
 
@@ -2275,8 +2456,23 @@
                 const b3Self = b3Radio ? (parseFloat(b3Radio.getAttribute('data-score')) || 0) : 0;
                 setText('disp_row_b3_self', b3Self);
 
-                // ĐẦU MỤC B: KẾT QUẢ THỰC HIỆN NHIỆM VỤ (tối đa 70.0 = B.1 + B.2 + B.3)
-                const bSelf = Math.min(70.0, b1Self + b2Self + b3Self);
+                // B.II, B.III, B.IV (Mẫu 02)
+                const biiRadio = document.querySelector('input[name="selectedBII"]:checked');
+                const biiSelf = biiRadio ? (parseFloat(biiRadio.getAttribute('data-score')) || 0) : 0;
+                setText('disp_row_bii_self', biiSelf);
+
+                const biiiRadio = document.querySelector('input[name="selectedBIII"]:checked');
+                const biiiSelf = biiiRadio ? (parseFloat(biiiRadio.getAttribute('data-score')) || 0) : 0;
+                setText('disp_row_biii_self', biiiSelf);
+
+                const bivRadio = document.querySelector('input[name="selectedBIV"]:checked');
+                const bivSelf = bivRadio ? (parseFloat(bivRadio.getAttribute('data-score')) || 0) : 0;
+                setText('disp_row_biv_self', bivSelf);
+
+                setText('disp_row_bi_self', b1Self + b2Self + b3Self);
+
+                // ĐẦU MỤC B: KẾT QUẢ THỰC HIỆN NHIỆM VỤ (tối đa 70.0)
+                const bSelf = Math.min(70.0, b1Self + b2Self + b3Self + biiSelf + biiiSelf + bivSelf);
                 setText('disp_row_b_self', bSelf);
                 setText('disp_score_b', bSelf);
 
@@ -2333,7 +2529,10 @@
                 });
                 if (document.querySelector('input[name="reviewerSelectedB1"]:checked') ||
                     document.querySelector('input[name="reviewerSelectedB2"]:checked') ||
-                    document.querySelector('input[name="reviewerSelectedB3"]:checked')) {
+                    document.querySelector('input[name="reviewerSelectedB3"]:checked') ||
+                    document.querySelector('input[name="reviewerSelectedBII"]:checked') ||
+                    document.querySelector('input[name="reviewerSelectedBIII"]:checked') ||
+                    document.querySelector('input[name="reviewerSelectedBIV"]:checked')) {
                     revHasData = true;
                 }
 
@@ -2355,7 +2554,8 @@
                     setText('disp_row_ai_rev', aiRev);
 
                     // Rev A.II.1..4
-                    let aii1Rev = (getVal('A_II_1_a', true) || 0) + (getVal('A_II_1_b', true) || 0) + (getVal('A_II_1_c', true) || 0);
+                    let aii1Rev = (getVal('A_II_1_a', true) || 0) + (getVal('A_II_1_b', true) || 0) + (getVal('A_II_1_c', true) || 0)
+                        + (getVal('A_II_1_d', true) || 0) + (getVal('A_II_1_dd', true) || 0);
                     aii1Rev = Math.min(2.5, aii1Rev);
                     setText('disp_row_aii1_rev', aii1Rev);
 
@@ -2398,8 +2598,22 @@
                     const b3Rev = rb3 ? (parseFloat(rb3.getAttribute('data-score')) || 0) : 0;
                     setText('disp_row_b3_rev', b3Rev);
 
+                    const rbii = document.querySelector('input[name="reviewerSelectedBII"]:checked');
+                    const biiRev = rbii ? (parseFloat(rbii.getAttribute('data-score')) || 0) : 0;
+                    setText('disp_row_bii_rev', biiRev);
+
+                    const rbiii = document.querySelector('input[name="reviewerSelectedBIII"]:checked');
+                    const biiiRev = rbiii ? (parseFloat(rbiii.getAttribute('data-score')) || 0) : 0;
+                    setText('disp_row_biii_rev', biiiRev);
+
+                    const rbiv = document.querySelector('input[name="reviewerSelectedBIV"]:checked');
+                    const bivRev = rbiv ? (parseFloat(rbiv.getAttribute('data-score')) || 0) : 0;
+                    setText('disp_row_biv_rev', bivRev);
+
+                    setText('disp_row_bi_rev', b1Rev + b2Rev + b3Rev);
+
                     // Rev ĐẦU MỤC B
-                    const bRev = Math.min(70.0, b1Rev + b2Rev + b3Rev);
+                    const bRev = Math.min(70.0, b1Rev + b2Rev + b3Rev + biiRev + biiiRev + bivRev);
                     setText('disp_row_b_rev', bRev);
 
                     // Rev ĐẦU MỤC (A + B)
@@ -2435,7 +2649,10 @@
                 });
                 if (document.querySelector('input[name="bghSelectedB1"]:checked') ||
                     document.querySelector('input[name="bghSelectedB2"]:checked') ||
-                    document.querySelector('input[name="bghSelectedB3"]:checked')) {
+                    document.querySelector('input[name="bghSelectedB3"]:checked') ||
+                    document.querySelector('input[name="bghSelectedBII"]:checked') ||
+                    document.querySelector('input[name="bghSelectedBIII"]:checked') ||
+                    document.querySelector('input[name="bghSelectedBIV"]:checked')) {
                     bghHasData = true;
                 }
 
@@ -2457,7 +2674,8 @@
                     setText('disp_row_ai_bgh', aiBgh);
 
                     // Bgh A.II.1..4
-                    let aii1Bgh = (getVal('A_II_1_a', 'bgh') || 0) + (getVal('A_II_1_b', 'bgh') || 0) + (getVal('A_II_1_c', 'bgh') || 0);
+                    let aii1Bgh = (getVal('A_II_1_a', 'bgh') || 0) + (getVal('A_II_1_b', 'bgh') || 0) + (getVal('A_II_1_c', 'bgh') || 0)
+                        + (getVal('A_II_1_d', 'bgh') || 0) + (getVal('A_II_1_dd', 'bgh') || 0);
                     aii1Bgh = Math.min(2.5, aii1Bgh);
                     setText('disp_row_aii1_bgh', aii1Bgh);
 
@@ -2500,8 +2718,22 @@
                     const b3Bgh = bghB3Radio ? (parseFloat(bghB3Radio.getAttribute('data-score')) || 0) : 0;
                     setText('disp_row_b3_bgh', b3Bgh);
 
+                    const bghBiiRadio = document.querySelector('input[name="bghSelectedBII"]:checked');
+                    const biiBgh = bghBiiRadio ? (parseFloat(bghBiiRadio.getAttribute('data-score')) || 0) : 0;
+                    setText('disp_row_bii_bgh', biiBgh);
+
+                    const bghBiiiRadio = document.querySelector('input[name="bghSelectedBIII"]:checked');
+                    const biiiBgh = bghBiiiRadio ? (parseFloat(bghBiiiRadio.getAttribute('data-score')) || 0) : 0;
+                    setText('disp_row_biii_bgh', biiiBgh);
+
+                    const bghBivRadio = document.querySelector('input[name="bghSelectedBIV"]:checked');
+                    const bivBgh = bghBivRadio ? (parseFloat(bghBivRadio.getAttribute('data-score')) || 0) : 0;
+                    setText('disp_row_biv_bgh', bivBgh);
+
+                    setText('disp_row_bi_bgh', b1Bgh + b2Bgh + b3Bgh);
+
                     // Bgh ĐẦU MỤC B
-                    const bBgh = Math.min(70.0, b1Bgh + b2Bgh + b3Bgh);
+                    const bBgh = Math.min(70.0, b1Bgh + b2Bgh + b3Bgh + biiBgh + biiiBgh + bivBgh);
                     setText('disp_row_b_bgh', bBgh);
 
                     // Bgh ĐẦU MỤC (A + B)
@@ -2659,7 +2891,7 @@
                     input.addEventListener('change', enforceScoreInput);
                     input.addEventListener('blur', enforceScoreInput);
                 });
-                document.querySelectorAll('.radio-self-b1, .radio-self-b2, .radio-self-b3, .radio-rev-b1, .radio-rev-b2, .radio-rev-b3, .radio-bgh-b1, .radio-bgh-b2, .radio-bgh-b3').forEach(radio => {
+                document.querySelectorAll('.radio-self-b1, .radio-self-b2, .radio-self-b3, .radio-self-bii, .radio-self-biii, .radio-self-biv, .radio-rev-b1, .radio-rev-b2, .radio-rev-b3, .radio-rev-bii, .radio-rev-biii, .radio-rev-biv, .radio-bgh-b1, .radio-bgh-b2, .radio-bgh-b3, .radio-bgh-bii, .radio-bgh-biii, .radio-bgh-biv').forEach(radio => {
                     radio.addEventListener('change', calculateTotals);
                 });
 
@@ -2738,8 +2970,25 @@
                     const b1 = document.querySelector('input[name="selectedB1"]:checked');
                     const b2 = document.querySelector('input[name="selectedB2"]:checked');
                     const b3 = document.querySelector('input[name="selectedB3"]:checked');
-                    if (!b1 || !b2 || !b3) {
-                        alert('Vui lòng chọn đầy đủ kết quả thực hiện nhiệm vụ ở Phần B (B.1, B.2, B.3) trước khi ký số và nộp phiếu!');
+                    const bii = document.querySelector('input[name="selectedBII"]:checked');
+                    const biii = document.querySelector('input[name="selectedBIII"]:checked');
+                    const biv = document.querySelector('input[name="selectedBIV"]:checked');
+                    if (!b1 || !b2 || !b3 || (isLeaderTemplate && (!bii || !biii || !biv))) {
+                        alert('Vui lòng chọn đầy đủ kết quả thực hiện nhiệm vụ ở Phần B trước khi ký số và nộp phiếu!');
+                        return;
+                    }
+                    const sEl = document.querySelector('textarea[name="strengths"]');
+                    if (sEl && !sEl.value.trim()) {
+                        alert('Vui lòng nhập nội dung "Ưu điểm của bản thân" trước khi ký số và nộp phiếu!');
+                        sEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        sEl.focus();
+                        return;
+                    }
+                    const wEl = document.querySelector('textarea[name="weaknesses"]');
+                    if (wEl && !wEl.value.trim()) {
+                        alert('Vui lòng nhập nội dung "Hạn chế, khuyết điểm" trước khi ký số và nộp phiếu!');
+                        wEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        wEl.focus();
                         return;
                     }
                     if (!confirm('Xác nhận ký số điện tử và nộp Phiếu đánh giá này cho Tổ trưởng chuyên môn? Sau khi nộp, bạn sẽ không thể chỉnh sửa điểm.')) {
@@ -2791,14 +3040,27 @@
                 const weaknessesEl = document.querySelector('textarea[name="weaknesses"]');
                 const revNotesEl = document.querySelector('textarea[name="reviewerNotes"]');
 
+                const bii = document.querySelector('input[name="selectedBII"]:checked');
+                const biii = document.querySelector('input[name="selectedBIII"]:checked');
+                const biv = document.querySelector('input[name="selectedBIV"]:checked');
+                const rbii = document.querySelector('input[name="reviewerSelectedBII"]:checked');
+                const rbiii = document.querySelector('input[name="reviewerSelectedBIII"]:checked');
+                const rbiv = document.querySelector('input[name="reviewerSelectedBIV"]:checked');
+
                 const payload = {
                     id: docId,
                     selectedB1: b1 ? b1.value : null,
                     selectedB2: b2 ? b2.value : null,
                     selectedB3: b3 ? b3.value : null,
+                    selectedBII: bii ? bii.value : null,
+                    selectedBIII: biii ? biii.value : null,
+                    selectedBIV: biv ? biv.value : null,
                     reviewerSelectedB1: rb1 ? rb1.value : null,
                     reviewerSelectedB2: rb2 ? rb2.value : null,
                     reviewerSelectedB3: rb3 ? rb3.value : null,
+                    reviewerSelectedBII: rbii ? rbii.value : null,
+                    reviewerSelectedBIII: rbiii ? rbiii.value : null,
+                    reviewerSelectedBIV: rbiv ? rbiv.value : null,
                     selfScores: selfScores,
                     reviewerScores: reviewerScores,
                     bghScores: bghScores,
@@ -2865,6 +3127,8 @@
                 form.submit();
             }
 
+            const isLeaderTemplate = /*[[${isLeaderTemplate}]]*/ false;
+            const isPrincipalTarget = /*[[${isPrincipalTarget}]]*/ false;
             const submitRecipientLabel = /*[[${isManagementTarget ? 'Người có thẩm quyền Quản lý' : 'Tổ trưởng'}]]*/ 'Tổ trưởng';
 
             function confirmSubmit() {
@@ -2872,20 +3136,40 @@
                 const b1 = document.querySelector('input[name="selectedB1"]:checked');
                 const b2 = document.querySelector('input[name="selectedB2"]:checked');
                 const b3 = document.querySelector('input[name="selectedB3"]:checked');
-                if (!b1 || !b2 || !b3) {
-                    alert('Vui lòng chọn đầy đủ kết quả thực hiện nhiệm vụ ở Phần B (B.1, B.2, B.3) trước khi nộp phiếu cho ' + submitRecipientLabel + '!');
-                    const firstMissing = !b1 ? document.querySelector('input[name="selectedB1"]') : (!b2 ? document.querySelector('input[name="selectedB2"]') : document.querySelector('input[name="selectedB3"]'));
+                const bii = document.querySelector('input[name="selectedBII"]:checked');
+                const biii = document.querySelector('input[name="selectedBIII"]:checked');
+                const biv = document.querySelector('input[name="selectedBIV"]:checked');
+                if (!b1 || !b2 || !b3 || (isLeaderTemplate && (!bii || !biii || !biv))) {
+                    alert(isPrincipalTarget
+                        ? 'Vui lòng chọn đầy đủ kết quả thực hiện nhiệm vụ ở Phần B trước khi lưu phiếu!'
+                        : 'Vui lòng chọn đầy đủ kết quả thực hiện nhiệm vụ ở Phần B trước khi nộp phiếu cho ' + submitRecipientLabel + '!');
+                    const firstMissing = !b1 ? document.querySelector('input[name="selectedB1"]')
+                        : (!b2 ? document.querySelector('input[name="selectedB2"]')
+                        : (!b3 ? document.querySelector('input[name="selectedB3"]')
+                        : (!bii ? document.querySelector('input[name="selectedBII"]')
+                        : (!biii ? document.querySelector('input[name="selectedBIII"]')
+                        : document.querySelector('input[name="selectedBIV"]')))));
                     if (firstMissing) firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     return;
                 }
                 const strengthsEl = document.querySelector('textarea[name="strengths"]');
                 if (strengthsEl && !strengthsEl.value.trim()) {
-                    alert('Vui lòng nhập nội dung "Ưu điểm của bản thân" trước khi nộp phiếu!');
+                    alert('Vui lòng nhập nội dung "Ưu điểm của bản thân" trước khi ' + (isPrincipalTarget ? 'lưu phiếu!' : 'nộp phiếu!'));
                     strengthsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     strengthsEl.focus();
                     return;
                 }
-                if (confirm("Bạn có chắc chắn muốn nộp phiếu đánh giá này cho " + submitRecipientLabel + " không?\n\nSau khi nộp, bạn sẽ không thể chỉnh sửa điểm tự chấm nữa.")) {
+                const weaknessesEl = document.querySelector('textarea[name="weaknesses"]');
+                if (weaknessesEl && !weaknessesEl.value.trim()) {
+                    alert('Vui lòng nhập nội dung "Hạn chế, khuyết điểm" trước khi ' + (isPrincipalTarget ? 'lưu phiếu!' : 'nộp phiếu!'));
+                    weaknessesEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    weaknessesEl.focus();
+                    return;
+                }
+                const msg = isPrincipalTarget
+                    ? "Xác nhận lưu và hoàn tất phiếu tự đánh giá này?\n\nSau khi lưu, phiếu sẽ được chốt xếp loại chính thức và không cần cấp trên duyệt."
+                    : "Bạn có chắc chắn muốn nộp phiếu đánh giá này cho " + submitRecipientLabel + " không?\n\nSau khi nộp, bạn sẽ không thể chỉnh sửa điểm tự chấm nữa.";
+                if (confirm(msg)) {
                     submitForm('SUBMIT');
                 }
             }

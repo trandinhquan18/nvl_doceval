@@ -16,12 +16,15 @@ import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -1266,5 +1269,519 @@ public class Nq52ExcelExportService {
             log.error("Lỗi xuất file Excel tổng hợp đánh giá NQ52: {}", e.getMessage(), e);
             throw new RuntimeException("Không thể tạo file Excel tổng hợp NQ52: " + e.getMessage(), e);
         }
+    }
+
+    /**
+     * Mẫu 2: TỔNG HỢP ĐIỂM CHẤM TIÊU CHÍ LÀM CƠ SỞ XẾP LOẠI VIÊN CHỨC, NGƯỜI LAO ĐỘNG HÀNG THÁNG
+     */
+    public byte[] generateScoreBasisSummaryExcel(Nq52EvaluationSummaryDto summary) {
+        try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            Sheet sheet = workbook.createSheet("TONG_HOP");
+            sheet.setDisplayGridlines(true);
+
+            sheet.setColumnWidth(0, (int) (6.0 * 256));   // A: STT
+            sheet.setColumnWidth(1, (int) (26.0 * 256));  // B: Họ và tên
+            sheet.setColumnWidth(2, (int) (24.0 * 256));  // C: Chức vụ/chức danh
+            sheet.setColumnWidth(3, (int) (14.0 * 256));  // D: Tổng điểm chính thức (tự chấm)
+            sheet.setColumnWidth(4, (int) (14.0 * 256));  // E: Mức xếp loại (tự chấm)
+            sheet.setColumnWidth(5, (int) (14.0 * 256));  // F: Điểm chính thức
+            sheet.setColumnWidth(6, (int) (28.0 * 256));  // G: Kết quả xếp loại hoặc đề xuất xếp loại
+            sheet.setColumnWidth(7, (int) (16.0 * 256));  // H: Ghi chú
+
+            sheet.getPrintSetup().setPaperSize(PrintSetup.A4_PAPERSIZE);
+            sheet.getPrintSetup().setLandscape(true);
+            sheet.setFitToPage(true);
+            sheet.getPrintSetup().setFitWidth((short) 1);
+            sheet.getPrintSetup().setFitHeight((short) 0);
+            sheet.setMargin(Sheet.LeftMargin, 0.3);
+            sheet.setMargin(Sheet.RightMargin, 0.3);
+            sheet.setMargin(Sheet.TopMargin, 0.4);
+            sheet.setMargin(Sheet.BottomMargin, 0.4);
+
+            Font fontBold = workbook.createFont();
+            fontBold.setFontName("Times New Roman");
+            fontBold.setFontHeightInPoints((short) 11);
+            fontBold.setBold(true);
+
+            Font fontTitle = workbook.createFont();
+            fontTitle.setFontName("Times New Roman");
+            fontTitle.setFontHeightInPoints((short) 13);
+            fontTitle.setBold(true);
+
+            Font fontNormal = workbook.createFont();
+            fontNormal.setFontName("Times New Roman");
+            fontNormal.setFontHeightInPoints((short) 11);
+
+            Font fontItalic = workbook.createFont();
+            fontItalic.setFontName("Times New Roman");
+            fontItalic.setFontHeightInPoints((short) 11);
+            fontItalic.setItalic(true);
+
+            CellStyle orgStyle = workbook.createCellStyle();
+            orgStyle.setFont(fontBold);
+            orgStyle.setAlignment(HorizontalAlignment.CENTER);
+            orgStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+            orgStyle.setWrapText(true);
+
+            CellStyle titleStyle = workbook.createCellStyle();
+            titleStyle.setFont(fontTitle);
+            titleStyle.setAlignment(HorizontalAlignment.CENTER);
+            titleStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+            titleStyle.setWrapText(true);
+
+            CellStyle thStyle = workbook.createCellStyle();
+            thStyle.setFont(fontBold);
+            thStyle.setAlignment(HorizontalAlignment.CENTER);
+            thStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+            thStyle.setWrapText(true);
+            thStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+            thStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            setThinBorders(thStyle);
+
+            CellStyle cellCenter = workbook.createCellStyle();
+            cellCenter.setFont(fontNormal);
+            cellCenter.setAlignment(HorizontalAlignment.CENTER);
+            cellCenter.setVerticalAlignment(VerticalAlignment.CENTER);
+            cellCenter.setWrapText(true);
+            setThinBorders(cellCenter);
+
+            CellStyle cellLeft = workbook.createCellStyle();
+            cellLeft.setFont(fontNormal);
+            cellLeft.setAlignment(HorizontalAlignment.LEFT);
+            cellLeft.setVerticalAlignment(VerticalAlignment.CENTER);
+            cellLeft.setWrapText(true);
+            setThinBorders(cellLeft);
+
+            CellStyle noteItalicStyle = workbook.createCellStyle();
+            noteItalicStyle.setFont(fontItalic);
+            noteItalicStyle.setAlignment(HorizontalAlignment.LEFT);
+            noteItalicStyle.setWrapText(true);
+
+            // Row 0: Đơn vị
+            Row r0 = sheet.createRow(0);
+            r0.setHeightInPoints(32);
+            Cell cOrg = r0.createCell(0);
+            cOrg.setCellValue("UBND PHƯỜNG CẨM LỆ\nTRƯỜNG THCS NGUYỄN VĂN LINH");
+            cOrg.setCellStyle(orgStyle);
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 2));
+
+            // Row 1: Tiêu đề
+            Row r1 = sheet.createRow(1);
+            r1.setHeightInPoints(38);
+            Cell cTitle = r1.createCell(0);
+            cTitle.setCellValue("TỔNG HỢP ĐIỂM CHẤM TIÊU CHÍ LÀM CƠ SỞ XẾP LOẠI VIÊN CHỨC, NGƯỜI LAO ĐỘNG HÀNG THÁNG\nTháng " + summary.getMonth() + "/" + summary.getYear());
+            cTitle.setCellStyle(titleStyle);
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 7));
+
+            // Row 2-3: Header
+            Row r2 = sheet.createRow(2);
+            r2.setHeightInPoints(58);
+            Row r3 = sheet.createRow(3);
+            r3.setHeightInPoints(48);
+            for (int c = 0; c <= 7; c++) {
+                r2.createCell(c).setCellStyle(thStyle);
+                r3.createCell(c).setCellStyle(thStyle);
+            }
+            r2.getCell(0).setCellValue("STT");
+            r2.getCell(1).setCellValue("Họ và tên");
+            r2.getCell(2).setCellValue("Chức vụ/chức danh");
+            r2.getCell(3).setCellValue("Cá nhân tự đánh giá,\nxếp loại");
+            r2.getCell(5).setCellValue("Điểm tiêu chí chính thức được tập thể lãnh đạo đơn vị thống nhất làm cơ sở xếp loại và đề xuất xếp loại (đối với Hiệu trưởng)");
+            r2.getCell(7).setCellValue("Ghi chú");
+
+            r3.getCell(3).setCellValue("Tổng điểm\nchính thức");
+            r3.getCell(4).setCellValue("Mức\nxếp loại");
+            r3.getCell(5).setCellValue("Điểm");
+            r3.getCell(6).setCellValue("Kết quả xếp loại hoặc đề xuất xếp loại (đối với Hiệu trưởng)");
+
+            sheet.addMergedRegion(new CellRangeAddress(2, 3, 0, 0));
+            sheet.addMergedRegion(new CellRangeAddress(2, 3, 1, 1));
+            sheet.addMergedRegion(new CellRangeAddress(2, 3, 2, 2));
+            sheet.addMergedRegion(new CellRangeAddress(2, 2, 3, 4));
+            sheet.addMergedRegion(new CellRangeAddress(2, 2, 5, 6));
+            sheet.addMergedRegion(new CellRangeAddress(2, 3, 7, 7));
+
+            // Row 4: Đánh số cột 1..8
+            Row r4 = sheet.createRow(4);
+            r4.setHeightInPoints(20);
+            for (int c = 0; c <= 7; c++) {
+                Cell cell = r4.createCell(c);
+                cell.setCellValue(String.valueOf(c + 1));
+                cell.setCellStyle(thStyle);
+            }
+
+            // Sắp xếp ưu tiên: Hiệu trưởng -> Phó hiệu trưởng -> Điểm trường chính -> Phân hiệu 1 -> Phân hiệu 2 (trong mỗi nhóm xếp điểm cao xuống thấp)
+            List<Nq52EvaluationSummaryItemDto> sorted = new ArrayList<>(summary.getItems());
+            sorted.sort((a, b) -> {
+                if (a.isExempt() != b.isExempt()) return a.isExempt() ? 1 : -1;
+                int roleCmp = Integer.compare(resolveRoleRank(a), resolveRoleRank(b));
+                if (roleCmp != 0) return roleCmp;
+                int campusCmp = Integer.compare(resolveCampusRank(a), resolveCampusRank(b));
+                if (campusCmp != 0) return campusCmp;
+                BigDecimal sa = a.getBghTotalScore() != null ? a.getBghTotalScore() : BigDecimal.ZERO;
+                BigDecimal sb = b.getBghTotalScore() != null ? b.getBghTotalScore() : BigDecimal.ZERO;
+                return sb.compareTo(sa);
+            });
+
+            int rowIdx = 5;
+            int stt = 1;
+            for (Nq52EvaluationSummaryItemDto item : sorted) {
+                Row row = sheet.createRow(rowIdx++);
+
+                Cell c0 = row.createCell(0);
+                c0.setCellValue(stt++);
+                c0.setCellStyle(cellCenter);
+
+                String fullName = item.getFullName() != null ? item.getFullName() : "";
+                Cell c1 = row.createCell(1);
+                c1.setCellValue(fullName);
+                c1.setCellStyle(cellLeft);
+
+                String posTitle = item.getPositionTitle() != null ? item.getPositionTitle() : "";
+                Cell c2 = row.createCell(2);
+                c2.setCellValue(posTitle);
+                c2.setCellStyle(cellLeft);
+
+                Cell c3 = row.createCell(3);
+                c3.setCellValue(item.isExempt() || item.getSelfTotalScore() == null ? "" : formatDecimal(item.getSelfTotalScore()));
+                c3.setCellStyle(cellCenter);
+
+                Cell c4 = row.createCell(4);
+                c4.setCellValue(item.isExempt() ? "" : item.getSelfClassificationShort());
+                c4.setCellStyle(cellCenter);
+
+                Cell c5 = row.createCell(5);
+                c5.setCellValue(item.isExempt() || item.getBghTotalScore() == null ? "" : formatDecimal(item.getBghTotalScore()));
+                c5.setCellStyle(cellCenter);
+
+                String finalClass = item.isExempt() ? "" : item.getFinalClassification();
+                Cell c6 = row.createCell(6);
+                c6.setCellValue(finalClass);
+                c6.setCellStyle(cellLeft);
+
+                String noteVal = buildScoreBasisNote(item);
+                Cell c7 = row.createCell(7);
+                c7.setCellValue(noteVal);
+                c7.setCellStyle(cellCenter);
+
+                int maxLines = Math.max(
+                        Math.max(estimateWrappedLines(fullName, 24), estimateWrappedLines(posTitle, 22)),
+                        Math.max(estimateWrappedLines(finalClass, 26), estimateWrappedLines(noteVal, 14))
+                );
+                row.setHeightInPoints(Math.max(24, maxLines * 16 + 8));
+            }
+
+            // Ghi chú chân trang
+            Row noteRow = sheet.createRow(rowIdx++);
+            noteRow.setHeightInPoints(22);
+            Cell cNote = noteRow.createCell(0);
+            cNote.setCellValue("Ghi chú: Danh sách được thống kê theo thứ tự người có tổng điểm chấm chính thức (cột 6) từ cao đến thấp.");
+            cNote.setCellStyle(noteItalicStyle);
+            sheet.addMergedRegion(new CellRangeAddress(noteRow.getRowNum(), noteRow.getRowNum(), 0, 7));
+
+            rowIdx++;
+            Row sigRow = sheet.createRow(rowIdx);
+            sigRow.setHeightInPoints(30);
+            Cell cLeftSig = sigRow.createCell(1);
+            cLeftSig.setCellValue("Người lập bảng\n(Ký tên, ghi rõ họ tên)");
+            cLeftSig.setCellStyle(orgStyle);
+            sheet.addMergedRegion(new CellRangeAddress(rowIdx, rowIdx, 1, 2));
+
+            Cell cRightSig = sigRow.createCell(6);
+            cRightSig.setCellValue("THỦ TRƯỞNG ĐƠN VỊ\n(Ký tên, đóng dấu)");
+            cRightSig.setCellStyle(orgStyle);
+            sheet.addMergedRegion(new CellRangeAddress(rowIdx, rowIdx, 6, 7));
+
+            workbook.write(bos);
+            return bos.toByteArray();
+        } catch (IOException e) {
+            log.error("Lỗi xuất Excel Mẫu 2 tổng hợp điểm chấm tiêu chí: {}", e.getMessage(), e);
+            throw new RuntimeException("Không thể tạo file Excel Mẫu 2: " + e.getMessage(), e);
+        }
+    }
+
+    /**
+     * Mẫu 3: TỔNG HỢP KẾT QUẢ ĐÁNH GIÁ VÀ ĐỀ XUẤT XẾP LOẠI THÁNG ... NĂM ...
+     */
+    public byte[] generateProposalSummaryExcel(Nq52EvaluationSummaryDto summary) {
+        try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            Sheet sheet = workbook.createSheet("TONG_HOP_DE_XUAT");
+            sheet.setDisplayGridlines(true);
+
+            sheet.setColumnWidth(0, (int) (6.0 * 256));   // A: STT
+            sheet.setColumnWidth(1, (int) (25.0 * 256));  // B: Họ và tên
+            sheet.setColumnWidth(2, (int) (28.0 * 256));  // C: Chức vụ, đơn vị công tác
+            sheet.setColumnWidth(3, (int) (14.0 * 256));  // D: Tự chấm điểm
+            sheet.setColumnWidth(4, (int) (13.0 * 256));  // E: Tự chấm xếp loại
+            sheet.setColumnWidth(5, (int) (14.0 * 256));  // F: Đề xuất điểm
+            sheet.setColumnWidth(6, (int) (13.0 * 256));  // G: Đề xuất xếp loại
+            sheet.setColumnWidth(7, (int) (42.0 * 256));  // H: Tóm tắt căn cứ, cơ sở, lý do
+            sheet.setColumnWidth(8, (int) (18.0 * 256));  // I: Ghi chú các nội dung khác
+
+            sheet.getPrintSetup().setPaperSize(PrintSetup.A4_PAPERSIZE);
+            sheet.getPrintSetup().setLandscape(true);
+            sheet.setFitToPage(true);
+            sheet.getPrintSetup().setFitWidth((short) 1);
+            sheet.getPrintSetup().setFitHeight((short) 0);
+            sheet.setMargin(Sheet.LeftMargin, 0.3);
+            sheet.setMargin(Sheet.RightMargin, 0.3);
+            sheet.setMargin(Sheet.TopMargin, 0.4);
+            sheet.setMargin(Sheet.BottomMargin, 0.4);
+
+            Font fontBold = workbook.createFont();
+            fontBold.setFontName("Times New Roman");
+            fontBold.setFontHeightInPoints((short) 11);
+            fontBold.setBold(true);
+
+            Font fontTitle = workbook.createFont();
+            fontTitle.setFontName("Times New Roman");
+            fontTitle.setFontHeightInPoints((short) 13);
+            fontTitle.setBold(true);
+
+            Font fontNormal = workbook.createFont();
+            fontNormal.setFontName("Times New Roman");
+            fontNormal.setFontHeightInPoints((short) 11);
+
+            Font fontItalic = workbook.createFont();
+            fontItalic.setFontName("Times New Roman");
+            fontItalic.setFontHeightInPoints((short) 11);
+            fontItalic.setItalic(true);
+
+            CellStyle centerBold = workbook.createCellStyle();
+            centerBold.setFont(fontBold);
+            centerBold.setAlignment(HorizontalAlignment.CENTER);
+            centerBold.setVerticalAlignment(VerticalAlignment.CENTER);
+
+            CellStyle centerNormal = workbook.createCellStyle();
+            centerNormal.setFont(fontNormal);
+            centerNormal.setAlignment(HorizontalAlignment.CENTER);
+
+            CellStyle centerItalic = workbook.createCellStyle();
+            centerItalic.setFont(fontItalic);
+            centerItalic.setAlignment(HorizontalAlignment.CENTER);
+
+            CellStyle titleStyle = workbook.createCellStyle();
+            titleStyle.setFont(fontTitle);
+            titleStyle.setAlignment(HorizontalAlignment.CENTER);
+            titleStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+
+            CellStyle thStyle = workbook.createCellStyle();
+            thStyle.setFont(fontBold);
+            thStyle.setAlignment(HorizontalAlignment.CENTER);
+            thStyle.setVerticalAlignment(VerticalAlignment.CENTER);
+            thStyle.setWrapText(true);
+            thStyle.setFillForegroundColor(IndexedColors.GREY_25_PERCENT.getIndex());
+            thStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
+            setThinBorders(thStyle);
+
+            CellStyle cellCenter = workbook.createCellStyle();
+            cellCenter.setFont(fontNormal);
+            cellCenter.setAlignment(HorizontalAlignment.CENTER);
+            cellCenter.setVerticalAlignment(VerticalAlignment.CENTER);
+            cellCenter.setWrapText(true);
+            setThinBorders(cellCenter);
+
+            CellStyle cellLeft = workbook.createCellStyle();
+            cellLeft.setFont(fontNormal);
+            cellLeft.setAlignment(HorizontalAlignment.LEFT);
+            cellLeft.setVerticalAlignment(VerticalAlignment.CENTER);
+            cellLeft.setWrapText(true);
+            setThinBorders(cellLeft);
+
+            // Quốc hiệu
+            Row r0 = sheet.createRow(0);
+            r0.createCell(0).setCellValue("UBND PHƯỜNG CẨM LỆ");
+            r0.getCell(0).setCellStyle(centerNormal);
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, 2));
+            r0.createCell(5).setCellValue("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM");
+            r0.getCell(5).setCellStyle(centerBold);
+            sheet.addMergedRegion(new CellRangeAddress(0, 0, 5, 8));
+
+            Row r1 = sheet.createRow(1);
+            r1.createCell(0).setCellValue("TRƯỜNG THCS NGUYỄN VĂN LINH");
+            r1.getCell(0).setCellStyle(centerBold);
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, 2));
+            r1.createCell(5).setCellValue("Độc lập - Tự do - Hạnh phúc");
+            r1.getCell(5).setCellStyle(centerBold);
+            sheet.addMergedRegion(new CellRangeAddress(1, 1, 5, 8));
+
+            Row r2 = sheet.createRow(2);
+            r2.createCell(5).setCellValue("Cẩm Lệ, ngày ..... tháng ..... năm " + summary.getYear());
+            r2.getCell(5).setCellStyle(centerItalic);
+            sheet.addMergedRegion(new CellRangeAddress(2, 2, 5, 8));
+
+            Row r4 = sheet.createRow(4);
+            r4.setHeightInPoints(24);
+            r4.createCell(0).setCellValue("TỔNG HỢP KẾT QUẢ ĐÁNH GIÁ VÀ ĐỀ XUẤT XẾP LOẠI THÁNG " + summary.getMonth() + " NĂM " + summary.getYear());
+            r4.getCell(0).setCellStyle(titleStyle);
+            sheet.addMergedRegion(new CellRangeAddress(4, 4, 0, 8));
+
+            Row r5 = sheet.createRow(5);
+            r5.createCell(0).setCellValue("(Kèm theo Tờ trình số:        /TTr-TTHCSNVL của trường THCS Nguyễn Văn Linh)");
+            r5.getCell(0).setCellStyle(centerItalic);
+            sheet.addMergedRegion(new CellRangeAddress(5, 5, 0, 8));
+
+            // Header rows 6-7
+            Row r6 = sheet.createRow(6);
+            r6.setHeightInPoints(78);
+            Row r7 = sheet.createRow(7);
+            r7.setHeightInPoints(36);
+            for (int c = 0; c <= 8; c++) {
+                r6.createCell(c).setCellStyle(thStyle);
+                r7.createCell(c).setCellStyle(thStyle);
+            }
+            r6.getCell(0).setCellValue("STT");
+            r6.getCell(1).setCellValue("Họ và tên");
+            r6.getCell(2).setCellValue("Chức vụ,\nđơn vị công tác");
+            r6.getCell(3).setCellValue("Cá nhân tự đánh giá,\nxếp loại");
+            r6.getCell(5).setCellValue("Cơ quan, tổ chức, đơn vị, địa phương đề xuất đánh giá, xếp loại");
+            r6.getCell(7).setCellValue("Tóm tắt căn cứ, cơ sở, lý do trong trường hợp đề xuất mức xếp loại \"Hoàn thành xuất sắc nhiệm vụ\" hoặc mức xếp loại từ \"Hoàn thành nhiệm vụ\" trở xuống");
+            r6.getCell(8).setCellValue("Ghi chú các nội dung khác (Nếu có)");
+
+            r7.getCell(3).setCellValue("Tổng điểm\nchính thức");
+            r7.getCell(4).setCellValue("Mức\nxếp loại");
+            r7.getCell(5).setCellValue("Tổng điểm\nchính thức");
+            r7.getCell(6).setCellValue("Mức\nxếp loại");
+
+            sheet.addMergedRegion(new CellRangeAddress(6, 7, 0, 0));
+            sheet.addMergedRegion(new CellRangeAddress(6, 7, 1, 1));
+            sheet.addMergedRegion(new CellRangeAddress(6, 7, 2, 2));
+            sheet.addMergedRegion(new CellRangeAddress(6, 6, 3, 4));
+            sheet.addMergedRegion(new CellRangeAddress(6, 6, 5, 6));
+            sheet.addMergedRegion(new CellRangeAddress(6, 7, 7, 7));
+            sheet.addMergedRegion(new CellRangeAddress(6, 7, 8, 8));
+
+            Row r8 = sheet.createRow(8);
+            r8.setHeightInPoints(20);
+            for (int c = 0; c <= 8; c++) {
+                Cell cell = r8.createCell(c);
+                cell.setCellValue(String.valueOf(c + 1));
+                cell.setCellStyle(thStyle);
+            }
+
+            int rowIdx = 9;
+            int stt = 1;
+            for (Nq52EvaluationSummaryItemDto item : summary.getItems()) {
+                Row row = sheet.createRow(rowIdx++);
+
+                Cell c0 = row.createCell(0);
+                c0.setCellValue(stt++);
+                c0.setCellStyle(cellCenter);
+
+                String fullName = item.getFullName() != null ? item.getFullName() : "";
+                Cell c1 = row.createCell(1);
+                c1.setCellValue(fullName);
+                c1.setCellStyle(cellLeft);
+
+                String pos = item.getPositionTitle() != null ? item.getPositionTitle() : "";
+                String posUnit = pos.isEmpty() ? "Trường THCS Nguyễn Văn Linh" : pos + "\nTrường THCS Nguyễn Văn Linh";
+                Cell c2 = row.createCell(2);
+                c2.setCellValue(posUnit);
+                c2.setCellStyle(cellLeft);
+
+                Cell c3 = row.createCell(3);
+                c3.setCellValue(item.isExempt() || item.getSelfTotalScore() == null ? "" : formatDecimal(item.getSelfTotalScore()));
+                c3.setCellStyle(cellCenter);
+
+                Cell c4 = row.createCell(4);
+                c4.setCellValue(item.isExempt() ? "" : item.getSelfClassificationShort());
+                c4.setCellStyle(cellCenter);
+
+                Cell c5 = row.createCell(5);
+                c5.setCellValue(item.isExempt() || item.getBghTotalScore() == null ? "" : formatDecimal(item.getBghTotalScore()));
+                c5.setCellStyle(cellCenter);
+
+                Cell c6 = row.createCell(6);
+                c6.setCellValue(item.isExempt() ? "" : item.getFinalClassificationShort());
+                c6.setCellStyle(cellCenter);
+
+                Cell c7 = row.createCell(7);
+                String basis = !item.isExempt() && item.getExcellentBasisSummary() != null ? item.getExcellentBasisSummary() : "";
+                c7.setCellValue(basis);
+                c7.setCellStyle(cellLeft);
+
+                String noteVal = item.isExempt() ? (item.getSummaryNote() != null ? item.getSummaryNote() : "Không làm việc") : "";
+                Cell c8 = row.createCell(8);
+                c8.setCellValue(noteVal);
+                c8.setCellStyle(cellCenter);
+
+                int maxLines = Math.max(
+                        Math.max(estimateWrappedLines(fullName, 23), estimateWrappedLines(posUnit, 26)),
+                        Math.max(estimateWrappedLines(basis, 38), estimateWrappedLines(noteVal, 16))
+                );
+                row.setHeightInPoints(Math.max(28, maxLines * 16 + 10));
+            }
+
+            rowIdx++;
+            Row sigRow = sheet.createRow(rowIdx);
+            sigRow.setHeightInPoints(32);
+            Cell cSig = sigRow.createCell(5);
+            cSig.setCellValue("CẤP CÓ THẨM QUYỀN THEO DÕI, ĐÁNH GIÁ, ĐỀ XUẤT\n(Ký, ghi rõ họ tên và đóng dấu)");
+            cSig.setCellStyle(centerBold);
+            sheet.addMergedRegion(new CellRangeAddress(rowIdx, rowIdx, 5, 8));
+
+            workbook.write(bos);
+            return bos.toByteArray();
+        } catch (IOException e) {
+            log.error("Lỗi xuất Excel Mẫu 3 tổng hợp đề xuất xếp loại: {}", e.getMessage(), e);
+            throw new RuntimeException("Không thể tạo file Excel Mẫu 3: " + e.getMessage(), e);
+        }
+    }
+
+    private String formatDecimal(BigDecimal val) {
+        if (val == null) return "";
+        BigDecimal rounded = val.setScale(2, RoundingMode.HALF_UP);
+        if (rounded.remainder(BigDecimal.ONE).compareTo(BigDecimal.ZERO) == 0) {
+            return String.valueOf(rounded.intValue());
+        }
+        return rounded.stripTrailingZeros().toPlainString();
+    }
+
+    private String buildScoreBasisNote(Nq52EvaluationSummaryItemDto item) {
+        if (item.isExempt()) {
+            return item.getSummaryNote() != null ? item.getSummaryNote() : "Không làm việc";
+        }
+        String campus = item.getCampusName();
+        if (campus == null) return "";
+        String lower = campus.toLowerCase(Locale.ROOT);
+        if (lower.contains("chính")) return "ĐTC";
+        if (lower.contains("1")) return "PH1";
+        if (lower.contains("2")) return "PH2";
+        return campus;
+    }
+
+    private int resolveRoleRank(Nq52EvaluationSummaryItemDto item) {
+        String pos = item != null && item.getPositionTitle() != null
+                ? item.getPositionTitle().trim().toLowerCase(Locale.ROOT) : "";
+        if (pos.contains("hiệu trưởng") && !pos.contains("phó hiệu trưởng")) return 1;
+        if (pos.contains("phó hiệu trưởng")) return 2;
+        return 3;
+    }
+
+    private int resolveCampusRank(Nq52EvaluationSummaryItemDto item) {
+        String campus = item != null && item.getCampusName() != null
+                ? item.getCampusName().trim().toLowerCase(Locale.ROOT) : "";
+        if (campus.contains("chính")) return 1;
+        if (campus.contains("1")) return 2;
+        if (campus.contains("2")) return 3;
+        return 4;
+    }
+
+    private int estimateWrappedLines(String text, int colChars) {
+        if (text == null || text.isEmpty()) return 1;
+        int total = 0;
+        int effectiveWidth = Math.max(1, colChars);
+        for (String line : text.split("\n", -1)) {
+            int len = line.trim().length();
+            total += Math.max(1, (int) Math.ceil(len / (double) effectiveWidth));
+        }
+        return Math.max(1, total);
+    }
+
+    private void setThinBorders(CellStyle style) {
+        style.setBorderTop(BorderStyle.THIN);
+        style.setBorderBottom(BorderStyle.THIN);
+        style.setBorderLeft(BorderStyle.THIN);
+        style.setBorderRight(BorderStyle.THIN);
     }
 }

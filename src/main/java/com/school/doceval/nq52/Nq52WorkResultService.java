@@ -278,14 +278,30 @@ public class Nq52WorkResultService {
         recalculateSummary(wr, validTasks);
 
         if (isSubmit) {
-            wr.setStatus(Nq52Status.SUBMITTED);
-            wr.setSubmittedAt(Instant.now());
+            Instant now = Instant.now();
+            wr.setSubmittedAt(now);
             if (wr.getReviewerNotes() != null && wr.getReviewerNotes().startsWith("Cần chỉnh sửa lại")) {
                 wr.setReviewerNotes(null);
             }
             if (wr.getBghNotes() != null && wr.getBghNotes().startsWith("Cần chỉnh sửa lại")) {
                 wr.setBghNotes(null);
             }
+            if (isPrincipal(currentUser)) {
+                wr.setStatus(Nq52Status.COUNCIL_REVIEWED);
+                wr.setBghReviewer(currentUser);
+                wr.setBghReviewerNameSnapshot(currentUser.getFullName());
+                wr.setBghReviewedAt(now);
+                log.info("Hiệu trưởng {} đã tự đánh giá và lưu hoàn tất bảng kết quả Tháng {}/{}",
+                        currentUser.getEmail(), wr.getEvaluationMonth(), wr.getEvaluationYear());
+                Nq52WorkResult saved = workResultRepository.save(wr);
+                try {
+                    exportAndSaveExcel(saved.getId(), currentUser);
+                } catch (Exception e) {
+                    log.warn("Không thể tự động xuất lưu Excel sau khi Hiệu trưởng tự đánh giá: {}", e.getMessage());
+                }
+                return saved;
+            }
+            wr.setStatus(Nq52Status.SUBMITTED);
             log.info("Giáo viên {} đã nộp bảng tự đánh giá kết quả Tháng {}/{}",
                     currentUser.getEmail(), wr.getEvaluationMonth(), wr.getEvaluationYear());
         }

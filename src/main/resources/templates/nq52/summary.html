@@ -314,6 +314,37 @@
             color: #1e293b;
         }
 
+        /* Tab chọn 3 mẫu tổng hợp đơn giản, đồng bộ font hệ thống */
+        .summary-tabs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .summary-tab-btn {
+            font-family: inherit;
+            font-size: 13.5px;
+            font-weight: 600;
+            padding: 9px 16px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #334155;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .summary-tab-btn:hover {
+            border-color: #2563eb;
+            color: #1d4ed8;
+            background: #f8fafc;
+        }
+        .summary-tab-btn.is-active {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+            color: #ffffff;
+            font-weight: 700;
+        }
+
         /* Overview Table */
         .summary-table-card {
             background: #ffffff;
@@ -434,35 +465,6 @@
                 </span>
             </div>
         </div>
-        <div class="summary-actions">
-            <a href="javascript:void(0)" onclick="exportSummaryExcel()"
-               class="btn-excel" title="Tải file Excel đúng mẫu Mẫu tổng hợp A4 ngang">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                    <polyline points="14 2 14 8 20 8"></polyline>
-                    <line x1="8" y1="13" x2="16" y2="13"></line>
-                    <line x1="8" y1="17" x2="16" y2="17"></line>
-                    <polyline points="10 9 9 9 8 9"></polyline>
-                </svg>
-                Xuất file Excel đúng mẫu
-            </a>
-            <a href="javascript:void(0)" onclick="printSummaryReport()"
-               class="btn-print" title="Mở bản in A4">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                    <rect x="6" y="14" width="12" height="8"></rect>
-                </svg>
-                In báo cáo (A4)
-            </a>
-            <a th:href="@{/nq52/reviews}" class="btn-print" title="Vào màn hình thẩm định từng phiếu">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
-                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
-                </svg>
-                Duyệt & Ký số từng phiếu
-            </a>
-        </div>
     </div>
 
     <!-- Filter form -->
@@ -526,6 +528,19 @@
                 Đặt lại
             </a>
         </form>
+    </div>
+
+    <!-- 3 nút chọn mẫu tổng hợp (ngay dưới bộ lọc) -->
+    <div class="summary-tabs-bar" role="tablist" aria-label="Chọn mẫu tổng hợp">
+        <button type="button" class="summary-tab-btn is-active" data-tab="1" onclick="switchSummaryTab(1)" role="tab" aria-selected="true">
+            1. Tổng hợp xếp loại (Mẫu 1)
+        </button>
+        <button type="button" class="summary-tab-btn" data-tab="2" onclick="switchSummaryTab(2)" role="tab" aria-selected="false">
+            2. Tổng hợp điểm chấm tiêu chí làm cơ sở xếp loại (Mẫu 2)
+        </button>
+        <button type="button" class="summary-tab-btn" data-tab="3" onclick="switchSummaryTab(3)" role="tab" aria-selected="false">
+            3. Tổng hợp kết quả đánh giá và đề xuất xếp loại (Mẫu 3)
+        </button>
     </div>
 
     <!-- Compact Unified KPI Strip -->
@@ -640,8 +655,25 @@
         </div>
     </div>
 
-    <!-- Overview Table Card -->
-    <div class="summary-table-card">
+    <!-- MỤC 1: MẪU 1 (HIỆN TẠI) -->
+    <div class="summary-table-card summary-tab-panel" id="summaryTab1">
+        <div style="padding: 16px 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div>
+                <h2 style="margin: 0; font-size: 16px; font-weight: 800; color: #0f172a;">
+                    TỔNG HỢP KẾT QUẢ ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC &amp; NGƯỜI LAO ĐỘNG
+                </h2>
+                <div style="font-size: 12.5px; color: #64748b; margin-top: 2px;"
+                     th:text="'Tháng ' + ${summary.month} + '/' + ${summary.year}">Tháng 12/2026</div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" onclick="exportSummaryExcel()" class="btn-excel">
+                    Xuất Excel (Mẫu 1)
+                </button>
+                <button type="button" onclick="printSummaryReport()" class="btn-print">
+                    In báo cáo (A4)
+                </button>
+            </div>
+        </div>
         <div style="overflow-x: auto;">
             <table class="summary-table">
                 <thead>
@@ -737,7 +769,130 @@
         </div>
     </div>
 
+    <!-- MỤC 2: TỔNG HỢP ĐIỂM CHẤM TIÊU CHÍ LÀM CƠ SỞ XẾP LOẠI HÀNG THÁNG -->
+    <div class="summary-table-card summary-tab-panel" id="summaryTab2" style="display: none;">
+        <div style="padding: 16px 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div>
+                <h2 style="margin: 0; font-size: 16px; font-weight: 800; color: #0f172a;">
+                    TỔNG HỢP ĐIỂM CHẤM TIÊU CHÍ LÀM CƠ SỞ XẾP LOẠI VIÊN CHỨC, NGƯỜI LAO ĐỘNG HÀNG THÁNG
+                </h2>
+                <div style="font-size: 12.5px; color: #64748b; margin-top: 2px;"
+                     th:text="'Tháng ' + ${summary.month} + '/' + ${summary.year}">Tháng 12/2026</div>
+            </div>
+            <button type="button" onclick="exportScoreBasisExcel()" class="btn-excel">
+                Xuất Excel (Mẫu 2)
+            </button>
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th rowspan="2" style="width: 45px;">STT</th>
+                        <th rowspan="2" style="min-width: 170px;">Họ và tên</th>
+                        <th rowspan="2" style="min-width: 160px;">Chức vụ/chức danh</th>
+                        <th colspan="2" style="background: #eff6ff; font-weight: 800;">Cá nhân tự đánh giá, xếp loại</th>
+                        <th colspan="2" style="background: #f0fdf4; font-weight: 800;">Điểm tiêu chí chính thức được tập thể lãnh đạo đơn vị thống nhất làm cơ sở xếp loại và đề xuất xếp loại (đối với Hiệu trưởng)</th>
+                        <th rowspan="2" style="min-width: 110px;">Ghi chú</th>
+                    </tr>
+                    <tr>
+                        <th style="width: 110px; background: #eff6ff;">Tổng điểm<br>chính thức</th>
+                        <th style="width: 100px; background: #eff6ff;">Mức<br>xếp loại</th>
+                        <th style="width: 100px; background: #f0fdf4;">Điểm</th>
+                        <th style="min-width: 190px; background: #f0fdf4;">Kết quả xếp loại hoặc đề xuất xếp loại (đối với Hiệu trưởng)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${#lists.isEmpty(summary.items)}">
+                        <td colspan="8" style="text-align: center; padding: 36px; color: #64748b;">Chưa có dữ liệu tổng hợp.</td>
+                    </tr>
+                    <tr th:each="item, st : ${summary.items}">
+                        <td style="text-align: center;" th:text="${st.count}">1</td>
+                        <td style="font-weight: 600;" th:text="${item.fullName}">Họ tên</td>
+                        <td th:text="${item.positionTitle}">Chức vụ</td>
+                        <td style="text-align: center;" th:text="${!item.exempt and item.selfTotalScore != null ? #numbers.formatDecimal(item.selfTotalScore, 1, 2) : ''}">88</td>
+                        <td style="text-align: center; font-weight: 600;" th:text="${!item.exempt ? item.selfClassificationShort : ''}">HTTNV</td>
+                        <td style="text-align: center; font-weight: 700;" th:text="${!item.exempt and item.bghTotalScore != null ? #numbers.formatDecimal(item.bghTotalScore, 1, 2) : ''}">88</td>
+                        <td th:text="${!item.exempt ? item.finalClassification : ''}">Hoàn thành tốt nhiệm vụ</td>
+                        <td style="text-align: center;" th:text="${item.exempt ? (item.summaryNote != null ? item.summaryNote : 'Không làm việc') : item.campusName}">ĐTC</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MỤC 3: TỔNG HỢP KẾT QUẢ ĐÁNH GIÁ VÀ ĐỀ XUẤT XẾP LOẠI -->
+    <div class="summary-table-card summary-tab-panel" id="summaryTab3" style="display: none;">
+        <div style="padding: 16px 20px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+            <div>
+                <h2 style="margin: 0; font-size: 16px; font-weight: 800; color: #0f172a;"
+                    th:text="'TỔNG HỢP KẾT QUẢ ĐÁNH GIÁ VÀ ĐỀ XUẤT XẾP LOẠI THÁNG ' + ${summary.month} + ' NĂM ' + ${summary.year}">
+                    TỔNG HỢP KẾT QUẢ ĐÁNH GIÁ VÀ ĐỀ XUẤT XẾP LOẠI
+                </h2>
+                <div style="font-size: 12.5px; color: #64748b; margin-top: 2px;">(Kèm theo Tờ trình của Trường THCS Nguyễn Văn Linh)</div>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <button type="button" onclick="exportProposalExcel()" class="btn-excel">
+                    Xuất Excel (Mẫu 3)
+                </button>
+                <button type="button" onclick="exportProposalDocx()" class="btn-print" style="background: #1d4ed8; color: #fff; border-color: #1d4ed8;">
+                    Xuất Word (Mẫu 3)
+                </button>
+            </div>
+        </div>
+        <div style="overflow-x: auto;">
+            <table class="summary-table">
+                <thead>
+                    <tr>
+                        <th rowspan="2" style="width: 45px;">STT</th>
+                        <th rowspan="2" style="min-width: 160px;">Họ và tên</th>
+                        <th rowspan="2" style="min-width: 180px;">Chức vụ, đơn vị công tác</th>
+                        <th colspan="2" style="background: #eff6ff; font-weight: 800;">Cá nhân tự đánh giá, xếp loại</th>
+                        <th colspan="2" style="background: #f0fdf4; font-weight: 800;">Cơ quan, tổ chức, đơn vị đề xuất đánh giá, xếp loại</th>
+                        <th rowspan="2" style="min-width: 220px;">Tóm tắt căn cứ, cơ sở, lý do (Xuất sắc / Từ Hoàn thành trở xuống)</th>
+                        <th rowspan="2" style="min-width: 120px;">Ghi chú các nội dung khác (Nếu có)</th>
+                    </tr>
+                    <tr>
+                        <th style="width: 100px; background: #eff6ff;">Tổng điểm<br>chính thức</th>
+                        <th style="width: 95px; background: #eff6ff;">Mức<br>xếp loại</th>
+                        <th style="width: 100px; background: #f0fdf4;">Tổng điểm<br>chính thức</th>
+                        <th style="width: 95px; background: #f0fdf4;">Mức<br>xếp loại</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:if="${#lists.isEmpty(summary.items)}">
+                        <td colspan="9" style="text-align: center; padding: 36px; color: #64748b;">Chưa có dữ liệu tổng hợp.</td>
+                    </tr>
+                    <tr th:each="item, st : ${summary.items}">
+                        <td style="text-align: center;" th:text="${st.count}">1</td>
+                        <td style="font-weight: 600;" th:text="${item.fullName}">Họ tên</td>
+                        <td>
+                            <div th:text="${item.positionTitle}">Giáo viên</div>
+                            <div style="font-size: 11.5px; color: #64748b;">Trường THCS Nguyễn Văn Linh</div>
+                        </td>
+                        <td style="text-align: center;" th:text="${!item.exempt and item.selfTotalScore != null ? #numbers.formatDecimal(item.selfTotalScore, 1, 2) : ''}">88</td>
+                        <td style="text-align: center; font-weight: 600;" th:text="${!item.exempt ? item.selfClassificationShort : ''}">HTTNV</td>
+                        <td style="text-align: center; font-weight: 700;" th:text="${!item.exempt and item.bghTotalScore != null ? #numbers.formatDecimal(item.bghTotalScore, 1, 2) : ''}">88</td>
+                        <td style="text-align: center; font-weight: 700;" th:text="${!item.exempt ? item.finalClassificationShort : ''}">HTTNV</td>
+                        <td style="white-space: pre-line; text-align: left;" th:text="${!item.exempt and item.excellentBasisSummary != null ? item.excellentBasisSummary : ''}"></td>
+                        <td style="text-align: center;" th:text="${item.exempt ? (item.summaryNote != null ? item.summaryNote : 'Không làm việc') : ''}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
     <script th:inline="javascript">
+        function switchSummaryTab(tabNum) {
+            document.querySelectorAll('.summary-tab-panel').forEach(p => p.style.display = 'none');
+            const target = document.getElementById('summaryTab' + tabNum);
+            if (target) target.style.display = 'block';
+            document.querySelectorAll('.summary-tab-btn').forEach(btn => {
+                const active = btn.getAttribute('data-tab') === String(tabNum);
+                btn.classList.toggle('is-active', active);
+                btn.setAttribute('aria-selected', active ? 'true' : 'false');
+            });
+        }
+
         function getFilterParams() {
             const month = document.getElementById('filterMonth') ? document.getElementById('filterMonth').value : '';
             const year = document.getElementById('filterYear') ? document.getElementById('filterYear').value : '';
@@ -754,6 +909,24 @@
         function exportSummaryExcel() {
             const query = getFilterParams();
             const baseUrl = /*[[@{/nq52/summary/export-excel}]]*/ '/nq52/summary/export-excel';
+            window.location.href = baseUrl + (query ? '?' + query : '');
+        }
+
+        function exportScoreBasisExcel() {
+            const query = getFilterParams();
+            const baseUrl = /*[[@{/nq52/summary/export-score-basis-excel}]]*/ '/nq52/summary/export-score-basis-excel';
+            window.location.href = baseUrl + (query ? '?' + query : '');
+        }
+
+        function exportProposalExcel() {
+            const query = getFilterParams();
+            const baseUrl = /*[[@{/nq52/summary/export-proposal-excel}]]*/ '/nq52/summary/export-proposal-excel';
+            window.location.href = baseUrl + (query ? '?' + query : '');
+        }
+
+        function exportProposalDocx() {
+            const query = getFilterParams();
+            const baseUrl = /*[[@{/nq52/summary/export-proposal-docx}]]*/ '/nq52/summary/export-proposal-docx';
             window.location.href = baseUrl + (query ? '?' + query : '');
         }
 

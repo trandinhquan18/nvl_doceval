@@ -244,6 +244,7 @@ public class Nq52WorkResultController {
         model.addAttribute("canBghReview", canBghReview);
         model.addAttribute("isWaitingDeptReview", isWaitingDeptReview);
         model.addAttribute("isManagementTarget", isManagementTarget);
+        model.addAttribute("isPrincipalTarget", wr.getUser() != null && wr.getUser().isPrincipalByPositionGroup());
         model.addAttribute("isDeptHeadTarget", isDeptHeadTarget);
         model.addAttribute("isDeptLeader", isDeptLeader);
         model.addAttribute("isReviewer", workResultService.isReviewer(user));
@@ -280,13 +281,21 @@ public class Nq52WorkResultController {
                 return "redirect:/nq52/work-results/" + id + "/export";
             }
             if (isSubmit) {
-                auditService.log("NQ52_WR_SUBMIT", "NQ52_WORK_RESULT", saved.getId(),
-                        "Nộp bảng tự đánh giá kết quả (Mẫu 01TKNV) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear(), request);
-                String targetRecipient = user.isManagementPositionByPositionGroup()
-                        ? "Người có thẩm quyền Quản lý"
-                        : "Tổ trưởng";
-                redirectAttributes.addFlashAttribute("successMessage",
-                        "Đã nộp Bảng tự đánh giá kết quả Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " đến " + targetRecipient + " thành công!");
+                if (workResultService.isPrincipal(user)) {
+                    auditService.log("NQ52_WR_SUBMIT", "NQ52_WORK_RESULT", saved.getId(),
+                            "Hiệu trưởng tự đánh giá và lưu hoàn tất bảng kết quả (Mẫu 01TKNV) Tháng "
+                                    + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear(), request);
+                    redirectAttributes.addFlashAttribute("successMessage",
+                            "Đã lưu và hoàn tất Bảng tự đánh giá kết quả Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " thành công!");
+                } else {
+                    auditService.log("NQ52_WR_SUBMIT", "NQ52_WORK_RESULT", saved.getId(),
+                            "Nộp bảng tự đánh giá kết quả (Mẫu 01TKNV) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear(), request);
+                    String targetRecipient = user.isManagementPositionByPositionGroup()
+                            ? "Người có thẩm quyền Quản lý"
+                            : "Tổ trưởng";
+                    redirectAttributes.addFlashAttribute("successMessage",
+                            "Đã nộp Bảng tự đánh giá kết quả Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " đến " + targetRecipient + " thành công!");
+                }
             } else {
                 auditService.log("NQ52_WR_SAVE_DRAFT", "NQ52_WORK_RESULT", saved.getId(),
                         "Lưu nháp bảng tự đánh giá kết quả (Mẫu 01TKNV) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear(), request);

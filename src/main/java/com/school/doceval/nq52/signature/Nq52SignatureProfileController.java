@@ -208,6 +208,34 @@ public class Nq52SignatureProfileController {
         }
     }
 
+    /**
+     * Callback OAuth2 / SSO từ cổng nhà cung cấp chữ ký số (Redirect URL)
+     * URL đăng ký với đối tác CA: https://<domain>/nq52/digital-signature/callback
+     */
+    @GetMapping("/nq52/digital-signature/callback")
+    public String handleCaCallback(
+            @AuthenticationPrincipal CurrentUser currentUser,
+            @RequestParam(value = "code", required = false) String code,
+            @RequestParam(value = "state", required = false) String state,
+            @RequestParam(value = "error", required = false) String error,
+            @RequestParam(value = "error_description", required = false) String errorDescription,
+            org.springframework.web.servlet.mvc.support.RedirectAttributes redirectAttributes) {
+        User user = resolveUser(currentUser);
+        if (error != null && !error.isBlank()) {
+            String detail = (errorDescription != null && !errorDescription.isBlank()) ? errorDescription : error;
+            log.warn("CA callback returned error for userId={}: {}", user.getId(), detail);
+            redirectAttributes.addFlashAttribute("caCallbackError", "Xác thực cổng chữ ký số không thành công: " + detail);
+            return "redirect:/nq52/digital-signature";
+        }
+        if (code != null && !code.isBlank()) {
+            log.info("CA callback received authorization code for userId={}, statePresent={}",
+                    user.getId(), state != null && !state.isBlank());
+            redirectAttributes.addFlashAttribute("caCallbackSuccess",
+                    "Đã tiếp nhận phản hồi xác thực từ cổng chữ ký số thành công.");
+        }
+        return "redirect:/nq52/digital-signature";
+    }
+
     private User resolveUser(CurrentUser currentUser) {
         if (currentUser == null) {
             throw new org.springframework.security.access.AccessDeniedException("Người dùng chưa đăng nhập");
