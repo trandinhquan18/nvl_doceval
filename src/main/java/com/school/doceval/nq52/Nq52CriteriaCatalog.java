@@ -53,7 +53,23 @@ public class Nq52CriteriaCatalog {
         MAX_SCORES_PART_A.put("A_III_4", 2.50);
     }
 
-    // Các lựa chọn thang điểm phần B
+    // Danh mục tiêu chí Phần A (Mẫu 02 - Dành cho CBCCVC lãnh đạo, quản lý: Hiệu trưởng, Phó Hiệu trưởng)
+    public static final Map<String, Double> MAX_SCORES_PART_A_M02 = new LinkedHashMap<>();
+
+    static {
+        MAX_SCORES_PART_A_M02.putAll(MAX_SCORES_PART_A);
+        MAX_SCORES_PART_A_M02.put("A_II_1_a", 0.50);
+        MAX_SCORES_PART_A_M02.put("A_II_1_b", 0.50);
+        MAX_SCORES_PART_A_M02.put("A_II_1_c", 0.50);
+        MAX_SCORES_PART_A_M02.put("A_II_1_d", 0.50);
+        MAX_SCORES_PART_A_M02.put("A_II_1_dd", 0.50);
+    }
+
+    public static Map<String, Double> getPartAMap(boolean isM02) {
+        return isM02 ? MAX_SCORES_PART_A_M02 : MAX_SCORES_PART_A;
+    }
+
+    // Các lựa chọn thang điểm phần B (Mẫu 03)
     public static final Map<String, Double> SCORES_B1 = Map.of(
             "a", 20.0,
             "b", 15.0,
@@ -82,6 +98,55 @@ public class Nq52CriteriaCatalog {
             "g", 0.0
     );
 
+    // Các lựa chọn thang điểm phần B (Mẫu 02 - Lãnh đạo, quản lý)
+    public static final Map<String, Double> SCORES_B1_M02 = Map.of(
+            "a", 10.0,
+            "b", 8.0,
+            "c", 6.0,
+            "d", 4.0,
+            "dd", 1.0,
+            "e", 0.0
+    );
+
+    public static final Map<String, Double> SCORES_B2_M02 = Map.of(
+            "a", 10.0,
+            "b", 8.0,
+            "c", 6.0,
+            "d", 4.0,
+            "dd", 1.0,
+            "e", 0.0
+    );
+
+    public static final Map<String, Double> SCORES_B3_M02 = Map.of(
+            "a", 15.0,
+            "b", 12.0,
+            "c", 10.0,
+            "d", 8.0,
+            "dd", 5.0,
+            "e", 0.0
+    );
+
+    public static final Map<String, Double> SCORES_B_II_M02 = Map.of(
+            "100", 15.0,
+            "50", 7.5,
+            "a", 15.0,
+            "b", 7.5
+    );
+
+    public static final Map<String, Double> SCORES_B_III_M02 = Map.of(
+            "100", 10.0,
+            "50", 5.0,
+            "a", 10.0,
+            "b", 5.0
+    );
+
+    public static final Map<String, Double> SCORES_B_IV_M02 = Map.of(
+            "100", 10.0,
+            "50", 5.0,
+            "a", 10.0,
+            "b", 5.0
+    );
+
     // Điểm cộng tối đa từng mục C.I
     public static final Map<String, Double> MAX_SCORES_PART_C1 = Map.of(
             "C_I_1", 1.00,
@@ -100,18 +165,48 @@ public class Nq52CriteriaCatalog {
     }
 
     public static double getScoreB1(String option) {
+        return getScoreB1(option, false);
+    }
+
+    public static double getScoreB1(String option, boolean isM02) {
         String opt = normalizeOption(option, "B_1_");
-        return opt != null ? SCORES_B1.getOrDefault(opt, 0.0) : 0.0;
+        if (opt == null) return 0.0;
+        return (isM02 ? SCORES_B1_M02 : SCORES_B1).getOrDefault(opt, 0.0);
     }
 
     public static double getScoreB2(String option) {
+        return getScoreB2(option, false);
+    }
+
+    public static double getScoreB2(String option, boolean isM02) {
         String opt = normalizeOption(option, "B_2_");
-        return opt != null ? SCORES_B2.getOrDefault(opt, 0.0) : 0.0;
+        if (opt == null) return 0.0;
+        return (isM02 ? SCORES_B2_M02 : SCORES_B2).getOrDefault(opt, 0.0);
     }
 
     public static double getScoreB3(String option) {
+        return getScoreB3(option, false);
+    }
+
+    public static double getScoreB3(String option, boolean isM02) {
         String opt = normalizeOption(option, "B_3_");
-        return opt != null ? SCORES_B3.getOrDefault(opt, 0.0) : 0.0;
+        if (opt == null) return 0.0;
+        return (isM02 ? SCORES_B3_M02 : SCORES_B3).getOrDefault(opt, 0.0);
+    }
+
+    public static double getScoreBII(String option) {
+        String opt = normalizeOption(option, "B_II_");
+        return opt != null ? SCORES_B_II_M02.getOrDefault(opt, 0.0) : 0.0;
+    }
+
+    public static double getScoreBIII(String option) {
+        String opt = normalizeOption(option, "B_III_");
+        return opt != null ? SCORES_B_III_M02.getOrDefault(opt, 0.0) : 0.0;
+    }
+
+    public static double getScoreBIV(String option) {
+        String opt = normalizeOption(option, "B_IV_");
+        return opt != null ? SCORES_B_IV_M02.getOrDefault(opt, 0.0) : 0.0;
     }
 
     /**

@@ -314,12 +314,13 @@
 
         <!-- Tiêu đề -->
         <div class="title-block">
+            <div th:if="${isLeaderTemplate}" style="text-align: right; font-style: italic; font-size: 11pt; margin-bottom: 2px;">Mẫu 02</div>
             <h1
                 th:text="${isContractLabor ? 'PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG HỢP ĐỒNG LAO ĐỘNG' : 'PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC'}">
                 PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC
             </h1>
             <div class="sub-type" th:if="${!isContractLabor}"
-                th:text="${isManagementTarget ? '(Dành cho viên chức giữ chức vụ quản lý)' : '(Dành cho viên chức không giữ chức vụ quản lý)'}">
+                th:text="${isLeaderTemplate ? '(Dành cho CBCCVC lãnh đạo, quản lý)' : (isManagementTarget ? '(Dành cho viên chức giữ chức vụ quản lý)' : '(Dành cho viên chức không giữ chức vụ quản lý)')}">
                 (Dành cho viên chức không giữ chức vụ quản lý)
             </div>
             <div class="sub-period" th:text="'Tháng ' + ${eval.evaluationMonth} + ' năm ' + ${eval.evaluationYear}">

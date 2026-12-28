@@ -17,10 +17,13 @@ public class Nq52EvaluationForm {
     private String weaknesses;
     private String selfClassification;
 
-    // Lựa chọn phần B (Mục 1, 2, 3)
+    // Lựa chọn phần B (Mục 1, 2, 3 và II, III, IV cho Mẫu 02)
     private String selectedB1;
     private String selectedB2;
     private String selectedB3;
+    private String selectedBII;
+    private String selectedBIII;
+    private String selectedBIV;
 
     // Điểm tự chấm cho từng tiêu chí phần A và C
     private Map<String, Double> selfScores = new HashMap<>();
@@ -32,6 +35,9 @@ public class Nq52EvaluationForm {
     private String reviewerSelectedB1;
     private String reviewerSelectedB2;
     private String reviewerSelectedB3;
+    private String reviewerSelectedBII;
+    private String reviewerSelectedBIII;
+    private String reviewerSelectedBIV;
     private Map<String, Double> reviewerScores = new HashMap<>();
     private String reviewerNotes;
     private String reviewerClassification;
@@ -40,14 +46,21 @@ public class Nq52EvaluationForm {
     private String bghSelectedB1;
     private String bghSelectedB2;
     private String bghSelectedB3;
+    private String bghSelectedBII;
+    private String bghSelectedBIII;
+    private String bghSelectedBIV;
     private Map<String, Double> bghScores = new HashMap<>();
     private String bghNotes;
     private String bghClassification;
 
     // Hành động submit: "SAVE" (Lưu nháp), "SUBMIT" (Nộp cho Tổ trưởng), "REVIEW" (Tổ trưởng đánh giá), "COUNCIL_REVIEW" (Hội đồng TĐ-KT đánh giá)
     private String action;
+    private boolean leaderTemplate;
 
     public Nq52EvaluationForm() {}
+
+    public boolean isLeaderTemplate() { return leaderTemplate; }
+    public void setLeaderTemplate(boolean leaderTemplate) { this.leaderTemplate = leaderTemplate; }
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -82,6 +95,15 @@ public class Nq52EvaluationForm {
     public String getSelectedB3() { return selectedB3; }
     public void setSelectedB3(String selectedB3) { this.selectedB3 = selectedB3; }
 
+    public String getSelectedBII() { return selectedBII; }
+    public void setSelectedBII(String selectedBII) { this.selectedBII = selectedBII; }
+
+    public String getSelectedBIII() { return selectedBIII; }
+    public void setSelectedBIII(String selectedBIII) { this.selectedBIII = selectedBIII; }
+
+    public String getSelectedBIV() { return selectedBIV; }
+    public void setSelectedBIV(String selectedBIV) { this.selectedBIV = selectedBIV; }
+
     public Map<String, Double> getSelfScores() { return selfScores; }
     public void setSelfScores(Map<String, Double> selfScores) { this.selfScores = selfScores; }
 
@@ -96,6 +118,15 @@ public class Nq52EvaluationForm {
 
     public String getReviewerSelectedB3() { return reviewerSelectedB3; }
     public void setReviewerSelectedB3(String reviewerSelectedB3) { this.reviewerSelectedB3 = reviewerSelectedB3; }
+
+    public String getReviewerSelectedBII() { return reviewerSelectedBII; }
+    public void setReviewerSelectedBII(String reviewerSelectedBII) { this.reviewerSelectedBII = reviewerSelectedBII; }
+
+    public String getReviewerSelectedBIII() { return reviewerSelectedBIII; }
+    public void setReviewerSelectedBIII(String reviewerSelectedBIII) { this.reviewerSelectedBIII = reviewerSelectedBIII; }
+
+    public String getReviewerSelectedBIV() { return reviewerSelectedBIV; }
+    public void setReviewerSelectedBIV(String reviewerSelectedBIV) { this.reviewerSelectedBIV = reviewerSelectedBIV; }
 
     public Map<String, Double> getReviewerScores() { return reviewerScores; }
     public void setReviewerScores(Map<String, Double> reviewerScores) { this.reviewerScores = reviewerScores; }
@@ -114,6 +145,15 @@ public class Nq52EvaluationForm {
 
     public String getBghSelectedB3() { return bghSelectedB3; }
     public void setBghSelectedB3(String bghSelectedB3) { this.bghSelectedB3 = bghSelectedB3; }
+
+    public String getBghSelectedBII() { return bghSelectedBII; }
+    public void setBghSelectedBII(String bghSelectedBII) { this.bghSelectedBII = bghSelectedBII; }
+
+    public String getBghSelectedBIII() { return bghSelectedBIII; }
+    public void setBghSelectedBIII(String bghSelectedBIII) { this.bghSelectedBIII = bghSelectedBIII; }
+
+    public String getBghSelectedBIV() { return bghSelectedBIV; }
+    public void setBghSelectedBIV(String bghSelectedBIV) { this.bghSelectedBIV = bghSelectedBIV; }
 
     public Map<String, Double> getBghScores() { return bghScores; }
     public void setBghScores(Map<String, Double> bghScores) { this.bghScores = bghScores; }
@@ -165,7 +205,9 @@ public class Nq52EvaluationForm {
     }
 
     public double getSelfScoreAii1() {
-        return Math.min(2.5, sumScores(selfScores, "A_II_1_a", "A_II_1_b", "A_II_1_c"));
+        return leaderTemplate
+                ? Math.min(2.5, sumScores(selfScores, "A_II_1_a", "A_II_1_b", "A_II_1_c", "A_II_1_d", "A_II_1_dd"))
+                : Math.min(2.5, sumScores(selfScores, "A_II_1_a", "A_II_1_b", "A_II_1_c"));
     }
 
     public double getSelfScoreAii2() {
@@ -193,19 +235,32 @@ public class Nq52EvaluationForm {
     }
 
     public double getSelfScoreB1() {
-        return com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB1(selectedB1);
+        return com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB1(selectedB1, leaderTemplate);
     }
 
     public double getSelfScoreB2() {
-        return com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB2(selectedB2);
+        return com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB2(selectedB2, leaderTemplate);
     }
 
     public double getSelfScoreB3() {
-        return com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB3(selectedB3);
+        return com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB3(selectedB3, leaderTemplate);
+    }
+
+    public double getSelfScoreBII() {
+        return leaderTemplate ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreBII(selectedBII) : 0.0;
+    }
+
+    public double getSelfScoreBIII() {
+        return leaderTemplate ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreBIII(selectedBIII) : 0.0;
+    }
+
+    public double getSelfScoreBIV() {
+        return leaderTemplate ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreBIV(selectedBIV) : 0.0;
     }
 
     public double getSelfScoreB() {
-        return Math.min(70.0, getSelfScoreB1() + getSelfScoreB2() + getSelfScoreB3());
+        return Math.min(70.0, getSelfScoreB1() + getSelfScoreB2() + getSelfScoreB3()
+                + getSelfScoreBII() + getSelfScoreBIII() + getSelfScoreBIV());
     }
 
     public double getSelfScoreAb() {
@@ -243,7 +298,10 @@ public class Nq52EvaluationForm {
     }
 
     public Double getReviewerScoreAii1() {
-        return hasReviewerData() ? Math.min(2.5, sumScores(reviewerScores, "A_II_1_a", "A_II_1_b", "A_II_1_c")) : null;
+        if (!hasReviewerData()) return null;
+        return leaderTemplate
+                ? Math.min(2.5, sumScores(reviewerScores, "A_II_1_a", "A_II_1_b", "A_II_1_c", "A_II_1_d", "A_II_1_dd"))
+                : Math.min(2.5, sumScores(reviewerScores, "A_II_1_a", "A_II_1_b", "A_II_1_c"));
     }
 
     public Double getReviewerScoreAii2() {
@@ -273,20 +331,35 @@ public class Nq52EvaluationForm {
     }
 
     public Double getReviewerScoreB1() {
-        return hasReviewerData() ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB1(reviewerSelectedB1) : null;
+        return hasReviewerData() ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB1(reviewerSelectedB1, leaderTemplate) : null;
     }
 
     public Double getReviewerScoreB2() {
-        return hasReviewerData() ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB2(reviewerSelectedB2) : null;
+        return hasReviewerData() ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB2(reviewerSelectedB2, leaderTemplate) : null;
     }
 
     public Double getReviewerScoreB3() {
-        return hasReviewerData() ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB3(reviewerSelectedB3) : null;
+        return hasReviewerData() ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB3(reviewerSelectedB3, leaderTemplate) : null;
+    }
+
+    public Double getReviewerScoreBII() {
+        return hasReviewerData() && leaderTemplate ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreBII(reviewerSelectedBII) : null;
+    }
+
+    public Double getReviewerScoreBIII() {
+        return hasReviewerData() && leaderTemplate ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreBIII(reviewerSelectedBIII) : null;
+    }
+
+    public Double getReviewerScoreBIV() {
+        return hasReviewerData() && leaderTemplate ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreBIV(reviewerSelectedBIV) : null;
     }
 
     public Double getReviewerScoreB() {
         if (!hasReviewerData()) return null;
-        return Math.min(70.0, getReviewerScoreB1() + getReviewerScoreB2() + getReviewerScoreB3());
+        double extra = (getReviewerScoreBII() != null ? getReviewerScoreBII() : 0.0)
+                + (getReviewerScoreBIII() != null ? getReviewerScoreBIII() : 0.0)
+                + (getReviewerScoreBIV() != null ? getReviewerScoreBIV() : 0.0);
+        return Math.min(70.0, getReviewerScoreB1() + getReviewerScoreB2() + getReviewerScoreB3() + extra);
     }
 
     public Double getReviewerScoreAb() {
@@ -337,7 +410,10 @@ public class Nq52EvaluationForm {
     }
 
     public Double getBghScoreAii1() {
-        return hasBghData() ? Math.min(2.5, sumScores(bghScores, "A_II_1_a", "A_II_1_b", "A_II_1_c")) : null;
+        if (!hasBghData()) return null;
+        return leaderTemplate
+                ? Math.min(2.5, sumScores(bghScores, "A_II_1_a", "A_II_1_b", "A_II_1_c", "A_II_1_d", "A_II_1_dd"))
+                : Math.min(2.5, sumScores(bghScores, "A_II_1_a", "A_II_1_b", "A_II_1_c"));
     }
 
     public Double getBghScoreAii2() {
@@ -367,20 +443,38 @@ public class Nq52EvaluationForm {
     }
 
     public Double getBghScoreB1() {
-        return hasBghData() ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB1(bghSelectedB1) : null;
+        return hasBghData() ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB1(bghSelectedB1, leaderTemplate) : null;
     }
 
     public Double getBghScoreB2() {
-        return hasBghData() ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB2(bghSelectedB2) : null;
+        return hasBghData() ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB2(bghSelectedB2, leaderTemplate) : null;
     }
 
     public Double getBghScoreB3() {
-        return hasBghData() ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB3(bghSelectedB3) : null;
+        return hasBghData() ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreB3(bghSelectedB3, leaderTemplate) : null;
+    }
+
+    public Double getBghScoreBII() {
+        return hasBghData() && leaderTemplate ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreBII(bghSelectedBII) : null;
+    }
+
+    public Double getBghScoreBIII() {
+        return hasBghData() && leaderTemplate ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreBIII(bghSelectedBIII) : null;
+    }
+
+    public Double getBghScoreBIV() {
+        return hasBghData() && leaderTemplate ? com.school.doceval.nq52.Nq52CriteriaCatalog.getScoreBIV(bghSelectedBIV) : null;
     }
 
     public Double getBghScoreB() {
         if (!hasBghData()) return null;
-        return Math.min(70.0, (getBghScoreB1() != null ? getBghScoreB1() : 0.0) + (getBghScoreB2() != null ? getBghScoreB2() : 0.0) + (getBghScoreB3() != null ? getBghScoreB3() : 0.0));
+        return Math.min(70.0,
+                (getBghScoreB1() != null ? getBghScoreB1() : 0.0)
+                + (getBghScoreB2() != null ? getBghScoreB2() : 0.0)
+                + (getBghScoreB3() != null ? getBghScoreB3() : 0.0)
+                + (getBghScoreBII() != null ? getBghScoreBII() : 0.0)
+                + (getBghScoreBIII() != null ? getBghScoreBIII() : 0.0)
+                + (getBghScoreBIV() != null ? getBghScoreBIV() : 0.0));
     }
 
     public Double getBghScoreAb() {

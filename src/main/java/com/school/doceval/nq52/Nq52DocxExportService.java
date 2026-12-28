@@ -130,6 +130,9 @@ public class Nq52DocxExportService {
     }
 
     public byte[] generateM03Docx(Nq52Evaluation eval, Nq52EvaluationForm form, List<Nq52DigitalSignature> signatures) {
+        if (isLeaderTemplate(eval)) {
+            return generateM02Docx(eval, form, signatures);
+        }
         try {
             ClassPathResource templateResource = new ClassPathResource("templates/nq52/template_mau_03.docx");
             try (InputStream is = templateResource.getInputStream();
@@ -1127,6 +1130,9 @@ public class Nq52DocxExportService {
      * để bản in A4 hiển thị đầy đủ và đồng nhất 100% với file Word xuất ra.
      */
     public List<PrintRow> buildPrintTableRows(Nq52Evaluation eval, Nq52EvaluationForm form) {
+        if (isLeaderTemplate(eval)) {
+            return buildLeaderPrintTableRows(eval, form);
+        }
         List<PrintRow> rows = new ArrayList<>();
         try {
             ClassPathResource templateResource = new ClassPathResource("templates/nq52/template_mau_03.docx");
@@ -1178,5 +1184,554 @@ public class Nq52DocxExportService {
             return String.valueOf(rounded.intValue());
         }
         return SCORE_FMT.format(rounded);
+    }
+
+    private boolean isLeaderTemplate(Nq52Evaluation eval) {
+        return eval != null && eval.getUser() != null && eval.getUser().isBghByPositionGroup();
+    }
+
+    private String fmtDbl(Double d) {
+        if (d == null) return "";
+        return formatScore(BigDecimal.valueOf(d));
+    }
+
+    private String markX(String selected, String expected) {
+        return selected != null && selected.equalsIgnoreCase(expected) ? "X" : "";
+    }
+
+    private String revScore(Nq52EvaluationForm form, String key) {
+        if (form == null || !form.hasReviewerData() || form.getReviewerScores() == null) return "";
+        Double v = form.getReviewerScores().get(key);
+        return v != null ? fmtDbl(v) : "";
+    }
+
+    private String bghScore(Nq52EvaluationForm form, String key) {
+        if (form == null || !form.hasBghData() || form.getBghScores() == null) return "";
+        Double v = form.getBghScores().get(key);
+        return v != null ? fmtDbl(v) : "";
+    }
+
+    private String selfScore(Nq52EvaluationForm form, String key) {
+        if (form == null || form.getSelfScores() == null) return "";
+        Double v = form.getSelfScores().get(key);
+        return v != null ? fmtDbl(v) : "";
+    }
+
+    private String expNote(Nq52EvaluationForm form, String key) {
+        if (form == null || form.getExplanations() == null) return "";
+        String v = form.getExplanations().get(key);
+        return v != null ? v.trim() : "";
+    }
+
+    private PrintRow m02Crit(String tt, String label, String max, String key, Nq52EvaluationForm form) {
+        return new PrintRow(tt, label, max, selfScore(form, key), revScore(form, key), bghScore(form, key), expNote(form, key), false, false);
+    }
+
+    private PrintRow m02Radio(String tt, String label, String max, String optKey,
+                              String selfSel, String revSel, String bghSel,
+                              boolean hasRev, boolean hasBgh) {
+        return new PrintRow(
+                tt, label, max,
+                markX(selfSel, optKey),
+                hasRev ? markX(revSel, optKey) : "",
+                hasBgh ? markX(bghSel, optKey) : "",
+                "", false, false
+        );
+    }
+
+    /**
+     * Dựng toàn bộ bảng tiêu chí Mẫu 02 (Dành cho CBCCVC lãnh đạo, quản lý: Hiệu trưởng, Phó Hiệu trưởng)
+     */
+    private List<PrintRow> buildLeaderPrintTableRows(Nq52Evaluation eval, Nq52EvaluationForm form) {
+        List<PrintRow> rows = new ArrayList<>();
+        boolean hasRev = form.hasReviewerData();
+        boolean hasBgh = form.hasBghData();
+
+        rows.add(new PrintRow("A", "TIÊU CHÍ CHUNG", "30",
+                fmtDbl(form.getSelfScoreA()), hasRev ? fmtDbl(form.getReviewerScoreA()) : "", hasBgh ? fmtDbl(form.getBghScoreA()) : "", "", true, true));
+        rows.add(new PrintRow("I", "Phẩm chất chính trị, phẩm chất đạo đức, văn hóa thực thi công vụ và ý thức kỷ luật, kỷ cương trong thực thi công vụ", "10",
+                fmtDbl(form.getSelfScoreAi()), hasRev ? fmtDbl(form.getReviewerScoreAi()) : "", hasBgh ? fmtDbl(form.getBghScoreAi()) : "", "", true, false));
+        rows.add(new PrintRow("1", "Phẩm chất chính trị, phẩm chất đạo đức, văn hóa thực thi công vụ", "5",
+                fmtDbl(form.getSelfScoreAi1()), hasRev ? fmtDbl(form.getReviewerScoreAi1()) : "", hasBgh ? fmtDbl(form.getBghScoreAi1()) : "", "", true, false));
+        rows.add(m02Crit("a", "Chấp hành nghiêm túc đường lối, chủ trương của Đảng, chính sách pháp luật của Nhà nước và các nguyên tắc tổ chức, kỷ luật của Đảng", "0,75", "A_I_1_a", form));
+        rows.add(m02Crit("b", "Có quan điểm, bản lĩnh chính trị vững vàng; kiên định lập trường; không dao động trước mọi khó khăn, thách thức", "0,5", "A_I_1_b", form));
+        rows.add(m02Crit("c", "Có ý thức nghiên cứu, học tập, vận dụng chủ nghĩa Mác - Lênin, tư tưởng Hồ Chí Minh, nghị quyết, chỉ thị, quyết định và các văn bản của Đảng và Nhà nước", "0,5", "A_I_1_c", form));
+        rows.add(m02Crit("d", "Giữ gìn phẩm chất đạo đức, lối sống trong sáng, trung thực, khiêm tốn, chân thành, giản dị; cần, kiệm, liêm, chính, chí công vô tư trong thực thi công vụ; không có biểu hiện suy thoái về tư tưởng chính trị, đạo đức, lối sống, “tự diễn biến”, “tự chuyển hóa”", "0,75", "A_I_1_d", form));
+        rows.add(m02Crit("d", "Không tham ô, tham nhũng, lãng phí, tiêu cực, quan liêu, hách dịch, cửa quyền, vụ lợi; không để người thân, người quen lợi dụng chức vụ, quyền hạn của mình để trục lợi", "0,75", "A_I_1_dd", form));
+        rows.add(m02Crit("e", "Có tinh thần đoàn kết, ý thức xây dựng cơ quan, tổ chức, đơn vị trong sạch, vững mạnh; tích cực tham gia các hoạt động tập thể", "0,75", "A_I_1_e", form));
+        rows.add(m02Crit("g", "Thực hiện văn hóa công vụ: có thái độ đúng mực, phong cách làm việc chuẩn mực, chuyên nghiệp trong quan hệ công tác", "0,5", "A_I_1_ee", form));
+        rows.add(m02Crit("h", "Tinh thần tự phê bình; tự soi, tự sửa; mức độ tự giác nhận diện hạn chế, khuyết điểm của bản thân và kết quả khắc phục sau khi đã được chỉ ra", "0,5", "A_I_1_g", form));
+
+        rows.add(new PrintRow("2", "Ý thức kỷ luật, kỷ cương trong thực thi công vụ", "5",
+                fmtDbl(form.getSelfScoreAi2()), hasRev ? fmtDbl(form.getReviewerScoreAi2()) : "", hasBgh ? fmtDbl(form.getBghScoreAi2()) : "", "", true, false));
+        rows.add(m02Crit("a", "Chấp hành sự phân công của tổ chức", "1", "A_I_2_a", form));
+        rows.add(m02Crit("b", "Thực hiện các quy định, quy chế, nội quy của cơ quan, tổ chức, đơn vị nơi công tác", "1", "A_I_2_b", form));
+        rows.add(m02Crit("c", "Thực hiện việc kê khai và công khai tài sản, thu nhập theo quy định", "1", "A_I_2_c", form));
+        rows.add(m02Crit("d", "Báo cáo đầy đủ, trung thực, cung cấp thông tin chính xác, khách quan về những nội dung liên quan đến việc thực hiện chức trách, nhiệm vụ được giao và hoạt động của cơ quan, tổ chức, đơn vị với cấp trên khi được yêu cầu", "2", "A_I_2_d", form));
+
+        rows.add(new PrintRow("II", "Năng lực chuyên môn, nghiệp vụ theo yêu cầu của vị trí việc làm; khả năng đáp ứng yêu cầu thực thi nhiệm vụ được giao; tinh thần trách nhiệm trong thực thi công vụ; thái độ phục vụ người dân, doanh nghiệp và khả năng phối hợp với đồng nghiệp", "10",
+                fmtDbl(form.getSelfScoreAii()), hasRev ? fmtDbl(form.getReviewerScoreAii()) : "", hasBgh ? fmtDbl(form.getBghScoreAii()) : "", "", true, false));
+        rows.add(new PrintRow("1", "Năng lực chuyên môn, nghiệp vụ theo yêu cầu của vị trí việc làm", "2,5",
+                fmtDbl(form.getSelfScoreAii1()), hasRev ? fmtDbl(form.getReviewerScoreAii1()) : "", hasBgh ? fmtDbl(form.getBghScoreAii1()) : "", "", true, false));
+        rows.add(m02Crit("a", "Có kiến thức, hiểu biết đầy đủ, toàn diện, chuyên sâu về quy định của pháp luật liên quan ngành, lĩnh vực công tác được phân công phụ trách; chủ động nghiên cứu, đề xuất giải pháp thực hiện hiệu quả các công việc phát sinh có tính chất chuyên môn cao", "0,5", "A_II_1_a", form));
+        rows.add(m02Crit("b", "Thường xuyên cập nhật kiến thức mới, có khả năng nghiên cứu, phân tích, tổng hợp và vận dụng sáng tạo vào công việc; đáp ứng yêu cầu đổi mới, cải cách hành chính", "0,5", "A_II_1_b", form));
+        rows.add(m02Crit("c", "Có kỹ năng xử lý công việc độc lập, làm việc nhóm hiệu quả; sử dụng thành thạo công nghệ thông tin và các công cụ hỗ trợ phục vụ chuyên môn, nghiệp vụ; tích cực cập nhật, ứng dụng công nghệ mới trong công việc chuyên môn", "0,5", "A_II_1_c", form));
+        rows.add(m02Crit("d", "Có năng lực lãnh đạo, chỉ đạo, điều hành, tổ chức triển khai thực hiện nhiệm vụ của cơ quan, tổ chức, đơn vị thuộc phạm vi phụ trách, quản lý đảm bảo kịp thời, khoa học, hiệu quả, không bỏ sót nhiệm vụ", "0,5", "A_II_1_d", form));
+        rows.add(m02Crit("d", "Có năng lực tập hợp, quy tụ cán bộ, công chức, viên chức thuộc phạm vi quản lý, xây dựng tập thể đoàn kết, thống nhất, vững mạnh; không để xảy ra tình trạng mâu thuẫn, mất đoàn kết nội bộ", "0,5", "A_II_1_dd", form));
+
+        rows.add(new PrintRow("2", "Khả năng đáp ứng yêu cầu thực thi nhiệm vụ được giao thường xuyên, đột xuất", "2,5",
+                fmtDbl(form.getSelfScoreAii2()), hasRev ? fmtDbl(form.getReviewerScoreAii2()) : "", hasBgh ? fmtDbl(form.getBghScoreAii2()) : "", "", true, false));
+        rows.add(m02Crit("a", "Nhiệm vụ thường xuyên: Có khả năng vận dụng thành thạo kiến thức chuyên môn, nghiệp vụ để xử lý công việc chuyên môn theo kế hoạch định kỳ; duy trì ổn định chất lượng chuyên môn", "1,5", "A_II_2_a", form));
+        rows.add(m02Crit("b", "Nhiệm vụ đột xuất: Chủ động đề xuất giải pháp, thực hiện hiệu quả các công việc phát sinh có tính chất chuyên môn cao; có khả năng phản ứng nhanh, chính xác với yêu cầu mới", "1", "A_II_2_b", form));
+
+        rows.add(new PrintRow("3", "Tinh thần trách nhiệm trong thực thi công vụ", "2,5",
+                fmtDbl(form.getSelfScoreAii3()), hasRev ? fmtDbl(form.getReviewerScoreAii3()) : "", hasBgh ? fmtDbl(form.getBghScoreAii3()) : "", "", true, false));
+        rows.add(m02Crit("a", "Có tinh thần trách nhiệm trong việc nghiên cứu, đề xuất, tham mưu nội dung chuyên môn; chủ động tiếp cận thông tin, kịp thời điều chỉnh cách làm để phù hợp với yêu cầu mới", "1,5", "A_II_3_a", form));
+        rows.add(m02Crit("b", "Tích cực cập nhật, ứng dụng kiến thức, công nghệ mới trong công việc chuyên môn; có tinh thần cầu thị, phối hợp tốt trong các hoạt động liên quan đến chuyên môn", "1", "A_II_3_b", form));
+
+        rows.add(new PrintRow("4", "Thái độ phục vụ người dân, doanh nghiệp và khả năng phối hợp với đồng nghiệp", "2,5",
+                fmtDbl(form.getSelfScoreAii4()), hasRev ? fmtDbl(form.getReviewerScoreAii4()) : "", hasBgh ? fmtDbl(form.getBghScoreAii4()) : "", "", true, false));
+        rows.add(m02Crit("a", "Được người dân, doanh nghiệp đánh giá tích cực về tính chuyên nghiệp, rõ ràng, minh bạch trong tiếp nhận, giải quyết thủ tục hành chính, cung cấp thông tin, tư vấn chuyên môn (đối với các vị trí việc làm tiếp xúc trực tiếp với người dân, doanh nghiệp).", "1,5", "A_II_4_a", form));
+        rows.add(m02Crit("b", "Được đánh giá có tinh thần trách nhiệm, hợp tác trong chuyên môn; bảo đảm phối hợp hiệu quả trong xử lý liên thông các thủ tục, công việc (đối với các vị trí việc làm không tiếp xúc trực tiếp với người dân, doanh nghiệp).", "1", "A_II_4_b", form));
+
+        rows.add(new PrintRow("III", "Năng lực đổi mới, sáng tạo, dám nghĩ, dám làm, dám chịu trách nhiệm vì lợi ích chung trong thực thi công vụ", "10",
+                fmtDbl(form.getSelfScoreAiii()), hasRev ? fmtDbl(form.getReviewerScoreAiii()) : "", hasBgh ? fmtDbl(form.getBghScoreAiii()) : "", "", true, false));
+        rows.add(m02Crit("1", "Có sản phẩm, giải pháp đột phá, sáng tạo, đem lại giá trị, hiệu quả thiết thực, tác động tích cực đến kết quả thực hiện nhiệm vụ của cơ quan, tổ chức, đơn vị", "2,5", "A_III_1", form));
+        rows.add(m02Crit("2", "Có năng lực đổi mới, sáng tạo, dám nghĩ, dám làm, dám chịu trách nhiệm vì lợi ích chung trong thực thi công vụ; dám đương đầu với khó khăn, thách thức, sẵn sàng tham gia thực hiện nhiệm vụ chính trị đặc biệt quan trọng, nhiệm vụ có tính chất đột xuất, phức tạp hoặc trong điều kiện khó khăn", "2,5", "A_III_2", form));
+        rows.add(m02Crit("3", "Có tinh thần chịu trách nhiệm trước kết quả công việc; chủ động nhận trách nhiệm khi có sai sót và có biện pháp khắc phục rõ ràng, cụ thể", "2,5", "A_III_3", form));
+        rows.add(m02Crit("4", "Chủ động đưa ra quyết định trong phạm vi thẩm quyền, không có biểu hiện né tránh, đùn đẩy, không làm đúng, đầy đủ chức trách, nhiệm vụ, quyền hạn được giao theo quy định của cơ quan có thẩm quyền; có tinh thần tiên phong trong thực hiện những nhiệm vụ mới", "2,5", "A_III_4", form));
+
+        // PHẦN B - MẪU 02
+        rows.add(new PrintRow("B", "KẾT QUẢ THỰC HIỆN NHIỆM VỤ ĐƯỢC GIAO", "70",
+                fmtDbl(form.getSelfScoreB()), hasRev ? fmtDbl(form.getReviewerScoreB()) : "", hasBgh ? fmtDbl(form.getBghScoreB()) : "", "", true, true));
+        double biSelf = form.getSelfScoreB1() + form.getSelfScoreB2() + form.getSelfScoreB3();
+        Double biRev = hasRev ? ((form.getReviewerScoreB1() != null ? form.getReviewerScoreB1() : 0.0)
+                + (form.getReviewerScoreB2() != null ? form.getReviewerScoreB2() : 0.0)
+                + (form.getReviewerScoreB3() != null ? form.getReviewerScoreB3() : 0.0)) : null;
+        Double biBgh = hasBgh ? ((form.getBghScoreB1() != null ? form.getBghScoreB1() : 0.0)
+                + (form.getBghScoreB2() != null ? form.getBghScoreB2() : 0.0)
+                + (form.getBghScoreB3() != null ? form.getBghScoreB3() : 0.0)) : null;
+        rows.add(new PrintRow("I", "Nhiệm vụ được giao trực tiếp thực hiện và nhiệm vụ chỉ đạo, điều hành, tổ chức thực hiện nhiệm vụ", "35",
+                fmtDbl(biSelf), hasRev ? fmtDbl(biRev) : "", hasBgh ? fmtDbl(biBgh) : "", "", true, false));
+
+        rows.add(new PrintRow("1", "Tỷ lệ số lượng công việc, sản phẩm hoàn thành", "10",
+                fmtDbl(form.getSelfScoreB1()), hasRev ? fmtDbl(form.getReviewerScoreB1()) : "", hasBgh ? fmtDbl(form.getBghScoreB1()) : "", "", true, false));
+        rows.add(m02Radio("a", "Hoàn thành 100% số lượng công việc, sản phẩm được giao", "10", "a", form.getSelectedB1(), form.getReviewerSelectedB1(), form.getBghSelectedB1(), hasRev, hasBgh));
+        rows.add(m02Radio("b", "Hoàn thành từ 90% đến dưới 100% số lượng công việc, sản phẩm được giao", "8", "b", form.getSelectedB1(), form.getReviewerSelectedB1(), form.getBghSelectedB1(), hasRev, hasBgh));
+        rows.add(m02Radio("c", "Hoàn thành từ 80% đến dưới 90% số lượng công việc, sản phẩm được giao", "6", "c", form.getSelectedB1(), form.getReviewerSelectedB1(), form.getBghSelectedB1(), hasRev, hasBgh));
+        rows.add(m02Radio("d", "Hoàn thành từ 70% đến dưới 80% số lượng công việc, sản phẩm được giao", "4", "d", form.getSelectedB1(), form.getReviewerSelectedB1(), form.getBghSelectedB1(), hasRev, hasBgh));
+        rows.add(m02Radio("d", "Hoàn thành từ 60% đến dưới 70% số lượng công việc, sản phẩm được giao", "1", "dd", form.getSelectedB1(), form.getReviewerSelectedB1(), form.getBghSelectedB1(), hasRev, hasBgh));
+        rows.add(m02Radio("e", "Hoàn thành dưới 60% số lượng công việc, sản phẩm được giao", "0", "e", form.getSelectedB1(), form.getReviewerSelectedB1(), form.getBghSelectedB1(), hasRev, hasBgh));
+
+        rows.add(new PrintRow("2", "Tỷ lệ số lượng công việc, sản phẩm đảm bảo tiến độ", "10",
+                fmtDbl(form.getSelfScoreB2()), hasRev ? fmtDbl(form.getReviewerScoreB2()) : "", hasBgh ? fmtDbl(form.getBghScoreB2()) : "", "", true, false));
+        rows.add(m02Radio("a", "Có 100% công việc, sản phẩm đảm bảo đúng tiến độ được giao", "10", "a", form.getSelectedB2(), form.getReviewerSelectedB2(), form.getBghSelectedB2(), hasRev, hasBgh));
+        rows.add(m02Radio("b", "Có từ 90% đến dưới 100% công việc, sản phẩm đảm bảo đúng tiến độ", "8", "b", form.getSelectedB2(), form.getReviewerSelectedB2(), form.getBghSelectedB2(), hasRev, hasBgh));
+        rows.add(m02Radio("c", "Có từ 80% đến dưới 90% công việc, sản phẩm đảm bảo đúng tiến độ", "6", "c", form.getSelectedB2(), form.getReviewerSelectedB2(), form.getBghSelectedB2(), hasRev, hasBgh));
+        rows.add(m02Radio("d", "Có từ 70% đến dưới 80% công việc, sản phẩm đảm bảo đúng tiến độ", "4", "d", form.getSelectedB2(), form.getReviewerSelectedB2(), form.getBghSelectedB2(), hasRev, hasBgh));
+        rows.add(m02Radio("đ", "Có từ 60% đến dưới 70% công việc, sản phẩm đảm bảo đúng tiến độ", "1", "dd", form.getSelectedB2(), form.getReviewerSelectedB2(), form.getBghSelectedB2(), hasRev, hasBgh));
+        rows.add(m02Radio("e", "Có dưới 60% công việc, sản phẩm đảm bảo đúng tiến độ", "0", "e", form.getSelectedB2(), form.getReviewerSelectedB2(), form.getBghSelectedB2(), hasRev, hasBgh));
+
+        rows.add(new PrintRow("3", "Tỷ lệ số lượng công việc, sản phẩm đảm bảo chất lượng", "15",
+                fmtDbl(form.getSelfScoreB3()), hasRev ? fmtDbl(form.getReviewerScoreB3()) : "", hasBgh ? fmtDbl(form.getBghScoreB3()) : "", "", true, false));
+        rows.add(m02Radio("a", "Có từ 90 đến 100% công việc, sản phẩm đảm bảo chất lượng được cấp có thẩm quyền xác nhận, phê duyệt", "15", "a", form.getSelectedB3(), form.getReviewerSelectedB3(), form.getBghSelectedB3(), hasRev, hasBgh));
+        rows.add(m02Radio("b", "Có từ 80 đến dưới 90% công việc, sản phẩm đảm bảo chất lượng được cấp có thẩm quyền xác nhận, phê duyệt", "12", "b", form.getSelectedB3(), form.getReviewerSelectedB3(), form.getBghSelectedB3(), hasRev, hasBgh));
+        rows.add(m02Radio("c", "Có từ 70 đến dưới 80% công việc, sản phẩm đảm bảo chất lượng được cấp có thẩm quyền xác nhận, phê duyệt", "10", "c", form.getSelectedB3(), form.getReviewerSelectedB3(), form.getBghSelectedB3(), hasRev, hasBgh));
+        rows.add(m02Radio("d", "Có từ 60 đến dưới 70% công việc, sản phẩm đảm bảo chất lượng được cấp có thẩm quyền xác nhận, phê duyệt", "8", "d", form.getSelectedB3(), form.getReviewerSelectedB3(), form.getBghSelectedB3(), hasRev, hasBgh));
+        rows.add(m02Radio("đ", "Có từ 50 đến dưới 60% công việc, sản phẩm đảm bảo chất lượng được cấp có thẩm quyền xác nhận, phê duyệt", "5", "dd", form.getSelectedB3(), form.getReviewerSelectedB3(), form.getBghSelectedB3(), hasRev, hasBgh));
+        rows.add(m02Radio("e", "Có dưới 50% công việc, sản phẩm đảm bảo chất lượng được cấp có thẩm quyền xác nhận, phê duyệt", "0", "e", form.getSelectedB3(), form.getReviewerSelectedB3(), form.getBghSelectedB3(), hasRev, hasBgh));
+
+        rows.add(new PrintRow("II", "Kết quả hoạt động của cơ quan, tổ chức, đơn vị (100% công chức/viên chức đạt hoàn thành nhiệm vụ trở lên: 15đ; có trường hợp không hoàn thành nhiệm vụ: 7,5đ)", "15",
+                fmtDbl(form.getSelfScoreBII()), hasRev ? fmtDbl(form.getReviewerScoreBII()) : "", hasBgh ? fmtDbl(form.getBghScoreBII()) : "", "", true, false));
+        rows.add(new PrintRow("III", "Khả năng tổ chức triển khai thực hiện nhiệm vụ (Hoàn thành đầy đủ, đúng hạn, chất lượng, có sáng kiến: 10đ; có tồn tại, chậm trễ kéo dài: 5đ)", "10",
+                fmtDbl(form.getSelfScoreBIII()), hasRev ? fmtDbl(form.getReviewerScoreBIII()) : "", hasBgh ? fmtDbl(form.getBghScoreBIII()) : "", "", true, false));
+        rows.add(new PrintRow("IV", "Năng lực tập hợp, đoàn kết công chức thuộc phạm vi quản lý (Đoàn kết, phối hợp hiệu quả: 10đ; phát sinh mâu thuẫn kéo dài: 5đ)", "10",
+                fmtDbl(form.getSelfScoreBIV()), hasRev ? fmtDbl(form.getReviewerScoreBIV()) : "", hasBgh ? fmtDbl(form.getBghScoreBIV()) : "", "", true, false));
+
+        rows.add(new PrintRow("", "TỔNG SỐ ĐIỂM CHÍNH THỨC ĐẠT ĐƯỢC (A+B)", "100",
+                fmtDbl(form.getSelfScoreAb()), hasRev ? fmtDbl(form.getReviewerScoreAb()) : "", hasBgh ? fmtDbl(form.getBghScoreAb()) : "", "", true, true));
+
+        // PHẦN C
+        rows.add(new PrintRow("C", "ĐIỂM CỘNG, ĐIỂM TRỪ (nếu có)", "", "", "", "", "", true, true));
+        rows.add(new PrintRow("I", "ĐIỂM CỘNG", "", "", "", "", "", true, false));
+        rows.add(m02Crit("1", "Có công việc, sản phẩm phát sinh đột xuất, ngoài kế hoạch, công việc chuyên môn thường xuyên được hoàn thành (Mỗi công việc cộng 0,5 điểm; tối đa 01 điểm)", "1", "C_I_1", form));
+        rows.add(m02Crit("2", "Có công việc, sản phẩm được giao hoàn thành sớm tiến độ (Từ 50% đến dưới 80%: +0,5đ; Từ 80% trở lên: +1đ)", "1", "C_I_2", form));
+        rows.add(m02Crit("3", "Có công việc, sản phẩm hoàn thành đảm bảo chất lượng, được cấp có thẩm quyền biểu dương, khen thưởng hoặc có thành tích xuất sắc (Mỗi công việc +1đ; tối đa 02 điểm)", "2", "C_I_3", form));
+        rows.add(m02Crit("4", "Hoàn thành công việc có tính chất phức tạp, nội dung hoàn toàn mới, có tác động tích cực trên phạm vi rộng (Mỗi công việc +1đ; tối đa 02 điểm)", "2", "C_I_4", form));
+        rows.add(new PrintRow("II", "ĐIỂM TRỪ", "", "", "", "", "", true, false));
+        rows.add(m02Crit("1", "Có hành vi vi phạm quy định (Mỗi hành vi bị nhắc nhở, phê bình trừ 01 điểm/lần)", "", "C_II_1", form));
+        rows.add(m02Crit("2", "Có công việc, sản phẩm được giao chưa hoàn thành hoặc hoàn thành chậm tiến độ gây ảnh hưởng đến kết quả chung (Chậm: -1đ; Chưa hoàn thành: -2đ)", "", "C_II_2", form));
+        rows.add(m02Crit("3", "Có công việc, sản phẩm không đảm bảo chất lượng, gây hậu quả nghiêm trọng, ảnh hưởng đến kết quả chung (Trừ 02 điểm/công việc)", "", "C_II_3", form));
+        return rows;
+    }
+
+    /**
+     * Tạo file Word Mẫu 02 (.docx) chuẩn cho CBCCVC lãnh đạo, quản lý (Hiệu trưởng, Phó Hiệu trưởng)
+     */
+    public byte[] generateM02Docx(Nq52Evaluation eval, Nq52EvaluationForm form, List<Nq52DigitalSignature> signatures) {
+        try (XWPFDocument doc = new XWPFDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            // Quốc hiệu
+            XWPFTable hdrTable = doc.createTable(1, 2);
+            hdrTable.setWidth("100%");
+            hdrTable.removeBorders();
+            XWPFTableCell leftCell = hdrTable.getRow(0).getCell(0);
+            XWPFParagraph lp1 = leftCell.getParagraphs().get(0);
+            lp1.setAlignment(ParagraphAlignment.CENTER);
+            XWPFRun lr1 = lp1.createRun();
+            lr1.setText("UBND PHƯỜNG CẨM LỆ");
+            lr1.setFontFamily("Times New Roman");
+            lr1.setFontSize(11);
+            XWPFParagraph lp2 = leftCell.addParagraph();
+            lp2.setAlignment(ParagraphAlignment.CENTER);
+            XWPFRun lr2 = lp2.createRun();
+            lr2.setText("TRƯỜNG THCS NGUYỄN VĂN LINH");
+            lr2.setBold(true);
+            lr2.setFontFamily("Times New Roman");
+            lr2.setFontSize(11);
+
+            XWPFTableCell rightCell = hdrTable.getRow(0).getCell(1);
+            XWPFParagraph rp1 = rightCell.getParagraphs().get(0);
+            rp1.setAlignment(ParagraphAlignment.CENTER);
+            XWPFRun rr1 = rp1.createRun();
+            rr1.setText("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM");
+            rr1.setBold(true);
+            rr1.setFontFamily("Times New Roman");
+            rr1.setFontSize(11);
+            XWPFParagraph rp2 = rightCell.addParagraph();
+            rp2.setAlignment(ParagraphAlignment.CENTER);
+            XWPFRun rr2 = rp2.createRun();
+            rr2.setText("Độc lập – Tự do – Hạnh phúc");
+            rr2.setBold(true);
+            rr2.setFontFamily("Times New Roman");
+            rr2.setFontSize(11);
+
+            XWPFParagraph pMau = doc.createParagraph();
+            pMau.setAlignment(ParagraphAlignment.RIGHT);
+            XWPFRun rMau = pMau.createRun();
+            rMau.setText("Mẫu 02");
+            rMau.setItalic(true);
+            rMau.setFontFamily("Times New Roman");
+            rMau.setFontSize(11);
+
+            XWPFParagraph pTitle = doc.createParagraph();
+            pTitle.setAlignment(ParagraphAlignment.CENTER);
+            XWPFRun rTitle = pTitle.createRun();
+            rTitle.setText("PHIẾU THEO DÕI, ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC");
+            rTitle.setBold(true);
+            rTitle.setFontFamily("Times New Roman");
+            rTitle.setFontSize(13);
+
+            XWPFParagraph pPeriod = doc.createParagraph();
+            pPeriod.setAlignment(ParagraphAlignment.CENTER);
+            XWPFRun rPeriod = pPeriod.createRun();
+            rPeriod.setText("Kỳ đánh giá: Tháng " + eval.getEvaluationMonth() + "/" + eval.getEvaluationYear());
+            rPeriod.setBold(true);
+            rPeriod.setFontFamily("Times New Roman");
+            rPeriod.setFontSize(12);
+
+            XWPFParagraph pSub = doc.createParagraph();
+            pSub.setAlignment(ParagraphAlignment.CENTER);
+            XWPFRun rSub = pSub.createRun();
+            rSub.setText("(Dành cho CBCCVC lãnh đạo, quản lý)");
+            rSub.setFontFamily("Times New Roman");
+            rSub.setFontSize(12);
+
+            String posDisplay = eval.getUser() != null ? eval.getUser().resolveDisplayPositionTitle() : eval.getPositionTitle();
+            addM02Line(doc, "Họ và tên: " + (eval.getTeacherNameSnapshot() != null ? eval.getTeacherNameSnapshot() : ""), false);
+            addM02Line(doc, "Chức vụ, chức danh: " + (posDisplay != null ? posDisplay : ""), false);
+            addM02Line(doc, "Đơn vị công tác: Trường THCS Nguyễn Văn Linh", false);
+            addM02Line(doc, "I. KẾT QUẢ THEO DÕI, ĐÁNH GIÁ VIÊN CHỨC:", true);
+
+            List<PrintRow> rows = buildLeaderPrintTableRows(eval, form);
+            XWPFTable table = doc.createTable(rows.size() + 1, 7);
+            int[] m02ColWidths = {620, 4400, 820, 880, 960, 980, 980};
+            configureWordTableLayout(table, m02ColWidths);
+            String[] headers = {
+                "STT", "Tiêu chí chấm điểm", "Thang điểm tối đa",
+                "Điểm cá nhân tự chấm",
+                "Điểm đánh giá của cấp có thẩm quyền quản lý trực tiếp",
+                "Điểm đánh giá chính thức (do cấp có thẩm quyền đánh giá, xếp loại)",
+                "Giải trình (nếu có)"
+            };
+            XWPFTableRow hRow = table.getRow(0);
+            markHeaderRow(hRow);
+            for (int c = 0; c < 7; c++) {
+                setCellWidthTwips(hRow.getCell(c), m02ColWidths[c]);
+                setM02Cell(hRow.getCell(c), headers[c], true, ParagraphAlignment.CENTER);
+            }
+            for (int i = 0; i < rows.size(); i++) {
+                PrintRow pr = rows.get(i);
+                XWPFTableRow tr = table.getRow(i + 1);
+                preventRowSplit(tr);
+                setCellWidthTwips(tr.getCell(0), m02ColWidths[0]);
+                setCellWidthTwips(tr.getCell(1), m02ColWidths[1]);
+                setCellWidthTwips(tr.getCell(2), m02ColWidths[2]);
+                setCellWidthTwips(tr.getCell(3), m02ColWidths[3]);
+                setCellWidthTwips(tr.getCell(4), m02ColWidths[4]);
+                setCellWidthTwips(tr.getCell(5), m02ColWidths[5]);
+                setCellWidthTwips(tr.getCell(6), m02ColWidths[6]);
+                setM02Cell(tr.getCell(0), pr.tt(), pr.bold(), ParagraphAlignment.CENTER);
+                setM02Cell(tr.getCell(1), pr.criteria(), pr.bold(), ParagraphAlignment.LEFT);
+                setM02Cell(tr.getCell(2), pr.maxScore(), pr.bold(), ParagraphAlignment.CENTER);
+                setM02Cell(tr.getCell(3), pr.selfScore(), pr.bold(), ParagraphAlignment.CENTER);
+                setM02Cell(tr.getCell(4), pr.reviewerScore(), pr.bold(), ParagraphAlignment.CENTER);
+                setM02Cell(tr.getCell(5), pr.bghScore(), pr.bold(), ParagraphAlignment.CENTER);
+                setM02Cell(tr.getCell(6), pr.note(), false, ParagraphAlignment.LEFT);
+            }
+
+            addM02Line(doc, "", false);
+            addM02Line(doc, "II. TỔNG HỢP KẾT QUẢ THEO DÕI, ĐÁNH GIÁ CÁN BỘ/CÔNG CHỨC/VIÊN CHỨC:", true);
+            BigDecimal finalA = eval.getBghScoreA() != null ? eval.getBghScoreA() : eval.getSelfScoreA();
+            BigDecimal finalB = eval.getBghScoreB() != null ? eval.getBghScoreB() : eval.getSelfScoreB();
+            BigDecimal finalCPlus = eval.getBghScoreCPlus() != null ? eval.getBghScoreCPlus() : eval.getSelfScoreCPlus();
+            BigDecimal finalCMinus = eval.getBghScoreCMinus() != null ? eval.getBghScoreCMinus() : eval.getSelfScoreCMinus();
+            BigDecimal finalTotal = eval.getBghTotalScore() != null ? eval.getBghTotalScore() : eval.getSelfTotalScore();
+            String finalClass = eval.getBghClassification() != null && !eval.getBghClassification().isBlank()
+                    ? eval.getBghClassification() : eval.getSelfClassification();
+
+            addM02Line(doc, "1. Điểm tiêu chí chung: " + formatScore(finalA), false);
+            addM02Line(doc, "2. Điểm tiêu chí kết quả thực hiện nhiệm vụ: " + formatScore(finalB), false);
+            addM02Line(doc, "3. Tổng điểm theo dõi, đánh giá chính thức: " + formatScore(finalTotal), false);
+            addM02Line(doc, "4. Tổng điểm cộng (nếu có): " + formatScore(finalCPlus), false);
+            addM02Line(doc, "5. Tổng điểm trừ (nếu có): " + formatScore(finalCMinus), false);
+            addM02Line(doc, "6. Ưu điểm: " + (eval.getStrengths() != null ? eval.getStrengths().trim() : ""), false);
+            addM02Line(doc, "7. Hạn chế, khuyết điểm: " + (eval.getWeaknesses() != null ? eval.getWeaknesses().trim() : ""), false);
+            addM02Line(doc, "8. Tự đề xuất xếp loại chất lượng: " + (eval.getSelfClassification() != null ? eval.getSelfClassification() : ""), false);
+
+            addM02Line(doc, "III. NHẬN XÉT, ĐÁNH GIÁ, XẾP LOẠI CỦA CƠ QUAN, TỔ CHỨC, ĐƠN VỊ TRỰC TIẾP SỬ DỤNG CÁN BỘ/CÔNG CHỨC/VIÊN CHỨC:", true);
+            addM02Line(doc, "Nhận xét: " + (eval.getReviewerNotes() != null ? eval.getReviewerNotes().trim() : ""), false);
+            addM02Line(doc, "Đề xuất mức xếp loại chất lượng: " + (eval.getReviewerClassification() != null ? eval.getReviewerClassification() : ""), false);
+
+            addM02Line(doc, "IV. KẾT LUẬN CỦA CƠ QUAN CÓ THẨM QUYỀN: Xếp loại: " + (finalClass != null ? finalClass : ""), true);
+            String bghSigner = eval.getBghReviewerNameSnapshot() != null ? eval.getBghReviewerNameSnapshot() : "";
+            addM02Line(doc, "Người có thẩm quyền đánh giá, xếp loại: " + bghSigner, false);
+
+            doc.write(out);
+            return out.toByteArray();
+        } catch (Exception e) {
+            log.error("Lỗi tạo file Word Mẫu 02", e);
+            throw new RuntimeException("Không thể tạo file Word Mẫu 02: " + e.getMessage(), e);
+        }
+    }
+
+    private void addM02Line(XWPFDocument doc, String text, boolean bold) {
+        XWPFParagraph p = doc.createParagraph();
+        p.setSpacingAfter(60);
+        XWPFRun r = p.createRun();
+        r.setText(text);
+        r.setBold(bold);
+        r.setFontFamily("Times New Roman");
+        r.setFontSize(12);
+    }
+
+    private void setM02Cell(XWPFTableCell cell, String text, boolean bold, ParagraphAlignment align) {
+        XWPFParagraph p = cell.getParagraphs().get(0);
+        p.setAlignment(align);
+        p.setSpacingBefore(20);
+        p.setSpacingAfter(20);
+        XWPFRun r = p.createRun();
+        r.setText(text != null ? text : "");
+        r.setBold(bold);
+        r.setFontFamily("Times New Roman");
+        r.setFontSize(11);
+    }
+
+    private void setM02CellMultiline(XWPFTableCell cell, String text, boolean bold, ParagraphAlignment align) {
+        if (text == null || text.isEmpty()) {
+            setM02Cell(cell, "", bold, align);
+            return;
+        }
+        String[] lines = text.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            XWPFParagraph p = (i == 0) ? cell.getParagraphs().get(0) : cell.addParagraph();
+            p.setAlignment(align);
+            p.setSpacingBefore(15);
+            p.setSpacingAfter(15);
+            XWPFRun r = p.createRun();
+            r.setText(lines[i]);
+            r.setBold(bold);
+            r.setFontFamily("Times New Roman");
+            r.setFontSize(11);
+        }
+    }
+
+    /**
+     * Mẫu 3: TỔNG HỢP KẾT QUẢ ĐÁNH GIÁ VÀ ĐỀ XUẤT XẾP LOẠI THÁNG ... NĂM ... (.docx)
+     */
+    public byte[] generateProposalSummaryDocx(com.school.doceval.nq52.dto.Nq52EvaluationSummaryDto summary) {
+        try (XWPFDocument doc = new XWPFDocument(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            // A4 Ngang (Landscape)
+            org.openxmlformats.schemas.wordprocessingml.x2006.main.CTDocument1 ctDoc = doc.getDocument();
+            org.openxmlformats.schemas.wordprocessingml.x2006.main.CTBody body = ctDoc.getBody();
+            org.openxmlformats.schemas.wordprocessingml.x2006.main.CTSectPr sectPr = body.isSetSectPr() ? body.getSectPr() : body.addNewSectPr();
+            org.openxmlformats.schemas.wordprocessingml.x2006.main.CTPageSz pageSz = sectPr.isSetPgSz() ? sectPr.getPgSz() : sectPr.addNewPgSz();
+            pageSz.setOrient(org.openxmlformats.schemas.wordprocessingml.x2006.main.STPageOrientation.LANDSCAPE);
+            pageSz.setW(BigInteger.valueOf(16840));
+            pageSz.setH(BigInteger.valueOf(11906));
+
+            XWPFTable hdrTable = doc.createTable(1, 2);
+            hdrTable.setWidth("100%");
+            hdrTable.removeBorders();
+            XWPFTableCell left = hdrTable.getRow(0).getCell(0);
+            XWPFParagraph lp1 = left.getParagraphs().get(0);
+            lp1.setAlignment(ParagraphAlignment.CENTER);
+            XWPFRun lr1 = lp1.createRun();
+            lr1.setText("UBND PHƯỜNG CẨM LỆ");
+            lr1.setFontFamily("Times New Roman");
+            lr1.setFontSize(11);
+            XWPFParagraph lp2 = left.addParagraph();
+            lp2.setAlignment(ParagraphAlignment.CENTER);
+            XWPFRun lr2 = lp2.createRun();
+            lr2.setText("TRƯỜNG THCS NGUYỄN VĂN LINH");
+            lr2.setBold(true);
+            lr2.setFontFamily("Times New Roman");
+            lr2.setFontSize(11);
+
+            XWPFTableCell right = hdrTable.getRow(0).getCell(1);
+            XWPFParagraph rp1 = right.getParagraphs().get(0);
+            rp1.setAlignment(ParagraphAlignment.CENTER);
+            XWPFRun rr1 = rp1.createRun();
+            rr1.setText("CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM");
+            rr1.setBold(true);
+            rr1.setFontFamily("Times New Roman");
+            rr1.setFontSize(11);
+            XWPFParagraph rp2 = right.addParagraph();
+            rp2.setAlignment(ParagraphAlignment.CENTER);
+            XWPFRun rr2 = rp2.createRun();
+            rr2.setText("Độc lập - Tự do - Hạnh phúc");
+            rr2.setBold(true);
+            rr2.setFontFamily("Times New Roman");
+            rr2.setFontSize(11);
+            XWPFParagraph rp3 = right.addParagraph();
+            rp3.setAlignment(ParagraphAlignment.CENTER);
+            XWPFRun rr3 = rp3.createRun();
+            rr3.setText("Cẩm Lệ, ngày     tháng     năm " + summary.getYear());
+            rr3.setItalic(true);
+            rr3.setFontFamily("Times New Roman");
+            rr3.setFontSize(11);
+
+            XWPFParagraph pTitle = doc.createParagraph();
+            pTitle.setAlignment(ParagraphAlignment.CENTER);
+            XWPFRun rTitle = pTitle.createRun();
+            rTitle.setText("TỔNG HỢP KẾT QUẢ ĐÁNH GIÁ VÀ ĐỀ XUẤT XẾP LOẠI THÁNG " + summary.getMonth() + " NĂM " + summary.getYear());
+            rTitle.setBold(true);
+            rTitle.setFontFamily("Times New Roman");
+            rTitle.setFontSize(13);
+
+            XWPFParagraph pSub = doc.createParagraph();
+            pSub.setAlignment(ParagraphAlignment.CENTER);
+            XWPFRun rSub = pSub.createRun();
+            rSub.setText("(Kèm theo Tờ trình số:        /TTr-TTHCSNVL của trường THCS Nguyễn Văn Linh)");
+            rSub.setItalic(true);
+            rSub.setFontFamily("Times New Roman");
+            rSub.setFontSize(11);
+
+            var items = summary.getItems();
+            XWPFTable table = doc.createTable(items.size() + 1, 9);
+            int[] m3ColWidths = {560, 2100, 2300, 950, 950, 950, 950, 4600, 1480};
+            configureWordTableLayout(table, m3ColWidths);
+            String[] headers = {
+                "STT", "Họ và tên", "Chức vụ, đơn vị công tác",
+                "Cá nhân tự đánh giá (Điểm)", "Cá nhân tự đánh giá (Xếp loại)",
+                "Cơ quan đề xuất (Điểm)", "Cơ quan đề xuất (Xếp loại)",
+                "Tóm tắt căn cứ, cơ sở, lý do (Xuất sắc / Từ Hoàn thành trở xuống)",
+                "Ghi chú các nội dung khác (Nếu có)"
+            };
+            XWPFTableRow hRow = table.getRow(0);
+            markHeaderRow(hRow);
+            for (int c = 0; c < 9; c++) {
+                setCellWidthTwips(hRow.getCell(c), m3ColWidths[c]);
+                setM02Cell(hRow.getCell(c), headers[c], true, ParagraphAlignment.CENTER);
+            }
+
+            int stt = 1;
+            for (int i = 0; i < items.size(); i++) {
+                var item = items.get(i);
+                XWPFTableRow tr = table.getRow(i + 1);
+                preventRowSplit(tr);
+                for (int c = 0; c < 9; c++) {
+                    setCellWidthTwips(tr.getCell(c), m3ColWidths[c]);
+                }
+                setM02Cell(tr.getCell(0), String.valueOf(stt++), false, ParagraphAlignment.CENTER);
+                setM02Cell(tr.getCell(1), item.getFullName() != null ? item.getFullName() : "", false, ParagraphAlignment.LEFT);
+                String pos = item.getPositionTitle() != null ? item.getPositionTitle() : "";
+                setM02CellMultiline(tr.getCell(2), pos.isEmpty() ? "Trường THCS Nguyễn Văn Linh" : pos + "\nTrường THCS Nguyễn Văn Linh", false, ParagraphAlignment.LEFT);
+                setM02Cell(tr.getCell(3), item.isExempt() || item.getSelfTotalScore() == null ? "" : formatScore(item.getSelfTotalScore()), false, ParagraphAlignment.CENTER);
+                setM02Cell(tr.getCell(4), item.isExempt() ? "" : item.getSelfClassificationShort(), false, ParagraphAlignment.CENTER);
+                setM02Cell(tr.getCell(5), item.isExempt() || item.getBghTotalScore() == null ? "" : formatScore(item.getBghTotalScore()), false, ParagraphAlignment.CENTER);
+                setM02Cell(tr.getCell(6), item.isExempt() ? "" : item.getFinalClassificationShort(), false, ParagraphAlignment.CENTER);
+                String reason = !item.isExempt() && item.getExcellentBasisSummary() != null ? item.getExcellentBasisSummary() : "";
+                setM02CellMultiline(tr.getCell(7), reason, false, ParagraphAlignment.LEFT);
+                String note = item.isExempt() ? (item.getSummaryNote() != null ? item.getSummaryNote() : "Không làm việc") : "";
+                setM02Cell(tr.getCell(8), note, false, ParagraphAlignment.CENTER);
+            }
+
+            XWPFParagraph pSig = doc.createParagraph();
+            pSig.setAlignment(ParagraphAlignment.RIGHT);
+            pSig.setSpacingBefore(200);
+            XWPFRun rSig = pSig.createRun();
+            rSig.setText("CẤP CÓ THẨM QUYỀN THEO DÕI, ĐÁNH GIÁ, ĐỀ XUẤT");
+            rSig.setBold(true);
+            rSig.setFontFamily("Times New Roman");
+            rSig.setFontSize(11);
+
+            doc.write(out);
+            return out.toByteArray();
+        } catch (Exception e) {
+            log.error("Lỗi tạo file Word Mẫu 3 tổng hợp đề xuất xếp loại", e);
+            throw new RuntimeException("Không thể tạo file Word Mẫu 3: " + e.getMessage(), e);
+        }
+    }
+
+    private void configureWordTableLayout(XWPFTable table, int[] colWidthsTwips) {
+        int totalWidth = 0;
+        for (int w : colWidthsTwips) totalWidth += w;
+        org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTbl ctTbl = table.getCTTbl();
+        org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblPr tblPr =
+                ctTbl.getTblPr() != null ? ctTbl.getTblPr() : ctTbl.addNewTblPr();
+        org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblWidth tblW =
+                tblPr.isSetTblW() ? tblPr.getTblW() : tblPr.addNewTblW();
+        tblW.setType(org.openxmlformats.schemas.wordprocessingml.x2006.main.STTblWidth.DXA);
+        tblW.setW(BigInteger.valueOf(totalWidth));
+        org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblLayoutType layout =
+                tblPr.isSetTblLayout() ? tblPr.getTblLayout() : tblPr.addNewTblLayout();
+        layout.setType(org.openxmlformats.schemas.wordprocessingml.x2006.main.STTblLayoutType.FIXED);
+
+        org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblGrid tblGrid =
+                ctTbl.getTblGrid() != null ? ctTbl.getTblGrid() : ctTbl.addNewTblGrid();
+        while (tblGrid.sizeOfGridColArray() > 0) {
+            tblGrid.removeGridCol(0);
+        }
+        for (int w : colWidthsTwips) {
+            tblGrid.addNewGridCol().setW(BigInteger.valueOf(w));
+        }
+    }
+
+    private void setCellWidthTwips(XWPFTableCell cell, int widthTwips) {
+        org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTcPr tcPr =
+                cell.getCTTc().isSetTcPr() ? cell.getCTTc().getTcPr() : cell.getCTTc().addNewTcPr();
+        org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTblWidth tcW =
+                tcPr.isSetTcW() ? tcPr.getTcW() : tcPr.addNewTcW();
+        tcW.setType(org.openxmlformats.schemas.wordprocessingml.x2006.main.STTblWidth.DXA);
+        tcW.setW(BigInteger.valueOf(widthTwips));
+        org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTcMar mar =
+                tcPr.isSetTcMar() ? tcPr.getTcMar() : tcPr.addNewTcMar();
+        (mar.isSetTop() ? mar.getTop() : mar.addNewTop()).setW(BigInteger.valueOf(60));
+        (mar.isSetBottom() ? mar.getBottom() : mar.addNewBottom()).setW(BigInteger.valueOf(60));
+        (mar.isSetLeft() ? mar.getLeft() : mar.addNewLeft()).setW(BigInteger.valueOf(90));
+        (mar.isSetRight() ? mar.getRight() : mar.addNewRight()).setW(BigInteger.valueOf(90));
+    }
+
+    private void markHeaderRow(XWPFTableRow row) {
+        org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTrPr trPr =
+                row.getCtRow().isSetTrPr() ? row.getCtRow().getTrPr() : row.getCtRow().addNewTrPr();
+        trPr.addNewTblHeader();
+        trPr.addNewCantSplit();
+    }
+
+    private void preventRowSplit(XWPFTableRow row) {
+        org.openxmlformats.schemas.wordprocessingml.x2006.main.CTTrPr trPr =
+                row.getCtRow().isSetTrPr() ? row.getCtRow().getTrPr() : row.getCtRow().addNewTrPr();
+        trPr.addNewCantSplit();
     }
 }

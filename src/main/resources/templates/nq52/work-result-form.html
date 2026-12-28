@@ -766,7 +766,7 @@
                                 <line x1="22" y1="2" x2="11" y2="13"></line>
                                 <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                             </svg>
-                            <span th:text="${(wr.user != null and wr.user.managementPositionByPositionGroup) or (user != null and user.managementPositionByPositionGroup) ? 'Nộp cho Người có thẩm quyền Quản lý' : 'Nộp phiếu cho Tổ trưởng'}">Nộp phiếu cho Tổ trưởng</span>
+                            <span th:text="${isPrincipalTarget ? 'Nộp phiếu' : ((wr.user != null and wr.user.managementPositionByPositionGroup) or (user != null and user.managementPositionByPositionGroup) ? 'Nộp cho Người có thẩm quyền Quản lý' : 'Nộp phiếu cho Tổ trưởng')}">Nộp phiếu cho Tổ trưởng</span>
                         </button>
                         <a th:href="@{'/nq52/work-results/' + ${wr.id} + '/print'}" target="_blank" class="btn btn-outline"
                             style="font-weight: 600; padding: 8px 16px; display: inline-flex; align-items: center; gap: 6px;">
@@ -1254,13 +1254,18 @@
                 directSignWorkResult(docId, 'TEACHER');
             }
 
+            const isPrincipalWrTarget = /*[[${isPrincipalTarget}]]*/ false;
+
             function confirmSubmit() {
                 const validTasks = tasks.filter(t => t.content && t.content.trim().length > 0);
                 if (validTasks.length === 0) {
-                    alert('Vui lòng nhập nội dung cho ít nhất một công việc trước khi nộp!');
+                    alert('Vui lòng nhập nội dung cho ít nhất một công việc trước khi ' + (isPrincipalWrTarget ? 'lưu!' : 'nộp!'));
                     return;
                 }
-                if (confirm('Bạn có chắc chắn muốn nộp Bảng tự đánh giá kết quả thực hiện nhiệm vụ? Sau khi nộp bạn sẽ không thể chỉnh sửa.')) {
+                const msg = isPrincipalWrTarget
+                    ? 'Bạn có chắc chắn muốn lưu và hoàn tất Bảng tự đánh giá kết quả thực hiện nhiệm vụ? Sau khi lưu, phiếu sẽ được chốt hoàn tất và không cần cấp trên duyệt.'
+                    : 'Bạn có chắc chắn muốn nộp Bảng tự đánh giá kết quả thực hiện nhiệm vụ? Sau khi nộp bạn sẽ không thể chỉnh sửa.';
+                if (confirm(msg)) {
                     submitAction('SUBMIT');
                 }
             }

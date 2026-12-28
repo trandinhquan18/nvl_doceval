@@ -160,6 +160,8 @@ public class Nq52EvaluationController {
         model.addAttribute("canBghReview", canBghReview);
         model.addAttribute("isAdmin", isAdmin);
         model.addAttribute("isPrincipal", isPrincipal);
+        model.addAttribute("isPrincipalTarget", eval.getUser() != null && eval.getUser().isPrincipalByPositionGroup());
+        model.addAttribute("isLeaderTemplate", evaluationService.isLeaderTemplate(eval));
         model.addAttribute("isManagementTarget", isManagementTarget);
         model.addAttribute("isDeptHeadTarget", isDeptHeadTarget);
         model.addAttribute("isDeptLeader", isDeptLeader);
@@ -195,14 +197,23 @@ public class Nq52EvaluationController {
                 return "redirect:/nq52/evaluations/" + id + "/export";
             }
             if (isSubmit) {
-                auditService.log("NQ52_EVAL_SUBMIT", "NQ52_EVALUATION", saved.getId(),
-                        "Nộp phiếu đánh giá (Mẫu 03) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear()
-                                + " (Điểm tự chấm: " + saved.getSelfTotalScore() + ")", request);
-                String targetRecipient = user.isManagementPositionByPositionGroup()
-                        ? "Người có thẩm quyền Quản lý"
-                        : "Tổ trưởng";
-                redirectAttributes.addFlashAttribute("successMessage",
-                        "Đã nộp phiếu đánh giá Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " đến " + targetRecipient + " thành công!");
+                if (evaluationService.isPrincipal(user)) {
+                    auditService.log("NQ52_EVAL_SUBMIT", "NQ52_EVALUATION", saved.getId(),
+                            "Hiệu trưởng tự đánh giá và lưu hoàn tất phiếu (Mẫu 03) Tháng "
+                                    + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear()
+                                    + " (Điểm tự chấm: " + saved.getSelfTotalScore() + ")", request);
+                    redirectAttributes.addFlashAttribute("successMessage",
+                            "Đã lưu và hoàn tất phiếu tự đánh giá Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " thành công!");
+                } else {
+                    auditService.log("NQ52_EVAL_SUBMIT", "NQ52_EVALUATION", saved.getId(),
+                            "Nộp phiếu đánh giá (Mẫu 03) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear()
+                                    + " (Điểm tự chấm: " + saved.getSelfTotalScore() + ")", request);
+                    String targetRecipient = user.isManagementPositionByPositionGroup()
+                            ? "Người có thẩm quyền Quản lý"
+                            : "Tổ trưởng";
+                    redirectAttributes.addFlashAttribute("successMessage",
+                            "Đã nộp phiếu đánh giá Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " đến " + targetRecipient + " thành công!");
+                }
             } else {
                 auditService.log("NQ52_EVAL_SAVE_DRAFT", "NQ52_EVALUATION", saved.getId(),
                         "Lưu nháp phiếu đánh giá (Mẫu 03) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear()
@@ -549,6 +560,7 @@ public class Nq52EvaluationController {
         model.addAttribute("docId", id);
         model.addAttribute("isContractLabor", eval.getUser() != null && eval.getUser().isContractLabor());
         model.addAttribute("isManagementTarget", eval.getUser() != null && eval.getUser().isManagementPositionByPositionGroup());
+        model.addAttribute("isLeaderTemplate", evaluationService.isLeaderTemplate(eval));
         model.addAttribute("printRows", docxExportService.buildPrintTableRows(eval, form));
 
         return "nq52/evaluation-print";
@@ -626,6 +638,90 @@ public class Nq52EvaluationController {
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"; filename*=UTF-8''" + encodedFilename)
                 .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
                 .body(excelBytes);
+    }
+
+    /**
+     * Xuất Excel Mẫu 2: Tổng hợp điểm chấm tiêu chí làm cơ sở xếp loại hàng tháng
+     */
+    @GetMapping("/summary/export-score-basis-excel")
+    public ResponseEntity<byte[]> exportScoreBasisSummaryExcel(@AuthenticationPrincipal CurrentUser currentUser,
+                                                               @RequestParam(name = "month", required = false) Integer month,
+                                                               @RequestParam(name = "year", required = false) Integer year,
+                                                               @RequestParam(name = "campusId", required = false) Long campusId,
+                                                               @RequestParam(name = "departmentId", required = false) Long departmentId,
+                                                               HttpServletRequest request) {
+        User user = getUser(currentUser);
+        if (!evaluationService.canViewSummary(user)) {
+            throw new AccessDeniedException("Bạn không có quyền xuất file tổng hợp.");
+        }
+        int targetMonth = (month != null && month >= 1 && month <= 12) ? month : LocalDate.now().getMonthValue();
+        int targetYear = (year != null && year >= 2020) ? year : LocalDate.now().getYear();
+        Nq52EvaluationSummaryDto summary = evaluationService.getSummaryReport(targetMonth, targetYear, campusId, departmentId, user);
+        byte[] excelBytes = excelExportService.generateScoreBasisSummaryExcel(summary);
+        auditService.log("NQ52_SUMMARY_EXPORT_SCORE_BASIS", "NQ52_SUMMARY", null,
+                "Xuất Excel Tổng hợp điểm chấm tiêu chí Tháng " + targetMonth + "/" + targetYear, request);
+        String filename = "Tong_hop_diem_cham_tieu_chi_Thang_" + targetMonth + "_" + targetYear + ".xlsx";
+        String encodedFilename = URLEncoder.encode(filename, StandardCharsets.UTF_8).replace("+", "%20");
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"; filename*=UTF-8''" + encodedFilename)
+                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(excelBytes);
+    }
+
+    /**
+     * Xuất Excel Mẫu 3: Tổng hợp kết quả đánh giá và đề xuất xếp loại tháng/năm
+     */
+    @GetMapping("/summary/export-proposal-excel")
+    public ResponseEntity<byte[]> exportProposalSummaryExcel(@AuthenticationPrincipal CurrentUser currentUser,
+                                                             @RequestParam(name = "month", required = false) Integer month,
+                                                             @RequestParam(name = "year", required = false) Integer year,
+                                                             @RequestParam(name = "campusId", required = false) Long campusId,
+                                                             @RequestParam(name = "departmentId", required = false) Long departmentId,
+                                                             HttpServletRequest request) {
+        User user = getUser(currentUser);
+        if (!evaluationService.canViewSummary(user)) {
+            throw new AccessDeniedException("Bạn không có quyền xuất file tổng hợp.");
+        }
+        int targetMonth = (month != null && month >= 1 && month <= 12) ? month : LocalDate.now().getMonthValue();
+        int targetYear = (year != null && year >= 2020) ? year : LocalDate.now().getYear();
+        Nq52EvaluationSummaryDto summary = evaluationService.getSummaryReport(targetMonth, targetYear, campusId, departmentId, user);
+        byte[] excelBytes = excelExportService.generateProposalSummaryExcel(summary);
+        auditService.log("NQ52_SUMMARY_EXPORT_PROPOSAL_EXCEL", "NQ52_SUMMARY", null,
+                "Xuất Excel Tổng hợp đề xuất xếp loại Tháng " + targetMonth + "/" + targetYear, request);
+        String filename = "Tong_hop_de_xuat_xep_loai_Thang_" + targetMonth + "_" + targetYear + ".xlsx";
+        String encodedFilename = URLEncoder.encode(filename, StandardCharsets.UTF_8).replace("+", "%20");
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"; filename*=UTF-8''" + encodedFilename)
+                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
+                .body(excelBytes);
+    }
+
+    /**
+     * Xuất Word Mẫu 3: Tổng hợp kết quả đánh giá và đề xuất xếp loại tháng/năm
+     */
+    @GetMapping("/summary/export-proposal-docx")
+    public ResponseEntity<byte[]> exportProposalSummaryDocx(@AuthenticationPrincipal CurrentUser currentUser,
+                                                            @RequestParam(name = "month", required = false) Integer month,
+                                                            @RequestParam(name = "year", required = false) Integer year,
+                                                            @RequestParam(name = "campusId", required = false) Long campusId,
+                                                            @RequestParam(name = "departmentId", required = false) Long departmentId,
+                                                            HttpServletRequest request) {
+        User user = getUser(currentUser);
+        if (!evaluationService.canViewSummary(user)) {
+            throw new AccessDeniedException("Bạn không có quyền xuất file tổng hợp.");
+        }
+        int targetMonth = (month != null && month >= 1 && month <= 12) ? month : LocalDate.now().getMonthValue();
+        int targetYear = (year != null && year >= 2020) ? year : LocalDate.now().getYear();
+        Nq52EvaluationSummaryDto summary = evaluationService.getSummaryReport(targetMonth, targetYear, campusId, departmentId, user);
+        byte[] docxBytes = docxExportService.generateProposalSummaryDocx(summary);
+        auditService.log("NQ52_SUMMARY_EXPORT_PROPOSAL_DOCX", "NQ52_SUMMARY", null,
+                "Xuất Word Tổng hợp đề xuất xếp loại Tháng " + targetMonth + "/" + targetYear, request);
+        String filename = "Tong_hop_de_xuat_xep_loai_Thang_" + targetMonth + "_" + targetYear + ".docx";
+        String encodedFilename = URLEncoder.encode(filename, StandardCharsets.UTF_8).replace("+", "%20");
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"; filename*=UTF-8''" + encodedFilename)
+                .contentType(MediaType.parseMediaType("application/vnd.openxmlformats-officedocument.wordprocessingml.document"))
+                .body(docxBytes);
     }
 
     /**

@@ -23,6 +23,7 @@ public class Nq52EvaluationSummaryItemDto {
     private String statusDisplayName;
 
     // Xếp loại của các cấp
+    private BigDecimal selfTotalScore;
     private String selfClassification;
     private String reviewerClassification;
     private String bghClassification;
@@ -36,6 +37,7 @@ public class Nq52EvaluationSummaryItemDto {
     private boolean contractLabor;
     private boolean exempt;
     private String summaryNote;
+    private String excellentBasisSummary;
 
     public Nq52EvaluationSummaryItemDto() {}
 
@@ -75,6 +77,9 @@ public class Nq52EvaluationSummaryItemDto {
     public String getStatusDisplayName() { return statusDisplayName; }
     public void setStatusDisplayName(String statusDisplayName) { this.statusDisplayName = statusDisplayName; }
 
+    public BigDecimal getSelfTotalScore() { return selfTotalScore; }
+    public void setSelfTotalScore(BigDecimal selfTotalScore) { this.selfTotalScore = selfTotalScore; }
+
     public String getSelfClassification() { return selfClassification; }
     public void setSelfClassification(String selfClassification) { this.selfClassification = selfClassification; }
 
@@ -107,6 +112,9 @@ public class Nq52EvaluationSummaryItemDto {
 
     public String getSummaryNote() { return summaryNote; }
     public void setSummaryNote(String summaryNote) { this.summaryNote = summaryNote; }
+
+    public String getExcellentBasisSummary() { return excellentBasisSummary; }
+    public void setExcellentBasisSummary(String excellentBasisSummary) { this.excellentBasisSummary = excellentBasisSummary; }
 
     // === Helpers xác định mức độ xếp loại cuối cùng của Ban Giám Hiệu ===
 
@@ -159,6 +167,24 @@ public class Nq52EvaluationSummaryItemDto {
             return "SATISFACTORY";
         }
         return "NONE";
+    }
+
+    public static String abbreviate(String text) {
+        return switch (categorize(text)) {
+            case "EXCELLENT" -> "HTXSNV";
+            case "GOOD" -> "HTTNV";
+            case "SATISFACTORY" -> "HTNV";
+            case "UNSATISFACTORY" -> "KHTNV";
+            default -> "";
+        };
+    }
+
+    public String getSelfClassificationShort() {
+        return abbreviate(selfClassification);
+    }
+
+    public String getFinalClassificationShort() {
+        return exempt ? "" : abbreviate(getFinalClassification());
     }
 }
 
