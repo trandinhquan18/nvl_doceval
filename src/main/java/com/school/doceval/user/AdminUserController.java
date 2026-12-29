@@ -148,7 +148,9 @@ public class AdminUserController {
         model.addAttribute("departments", departmentRepository.findAll());
         model.addAttribute("campuses", campusRepository.findAll());
         model.addAttribute("allRoles", roleRepository.findAll());
-        model.addAttribute("planCount", evaluationRepository.findByUserIdOrderByEvaluationYearDescEvaluationMonthDesc(id).size());
+        var userEvaluations = evaluationRepository.findByUserIdOrderByEvaluationYearDescEvaluationMonthDesc(id);
+        model.addAttribute("planCount", userEvaluations.size());
+        model.addAttribute("latestEvalId", userEvaluations.isEmpty() ? null : userEvaluations.get(0).getId());
 
         if (!model.containsAttribute("userForm")) {
             AdminUserUpdateForm form = new AdminUserUpdateForm();

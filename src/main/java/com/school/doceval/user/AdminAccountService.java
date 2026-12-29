@@ -84,6 +84,7 @@ public class AdminAccountService {
     public User updateAccountInfo(Long userId,
                                   String fullName,
                                   LocalDate dateOfBirth,
+                                  String gender,
                                   String positionTitle,
                                   String jobPosition,
                                   String positionGroup,
@@ -104,6 +105,7 @@ public class AdminAccountService {
         splitAndSetName(user, fullName);
 
         user.setDateOfBirth(dateOfBirth);
+        user.setGender(trimToNull(gender));
         user.setPositionTitle(trimToNull(positionTitle));
         user.setJobPosition(trimToNull(jobPosition));
         user.setPositionGroup(trimToNull(positionGroup));
@@ -194,6 +196,7 @@ public class AdminAccountService {
                 "Họ và Tên",
                 "Email",
                 "Ngày sinh",
+                "Giới tính",
                 "Điểm trường/Phân hiệu",
                 "Vị trí việc làm",
                 "Nhóm chức vụ",
@@ -264,11 +267,12 @@ public class AdminAccountService {
                 String fullName = getCellText(row.getCell(0), formatter);
                 String emailRaw = getCellText(row.getCell(1), formatter);
                 LocalDate dob = parseDateCell(row.getCell(2), formatter);
-                String campusName = getCellText(row.getCell(3), formatter);
-                String jobPosition = getCellText(row.getCell(4), formatter);
-                String positionGroup = getCellText(row.getCell(5), formatter);
-                String contractType = getCellText(row.getCell(6), formatter);
-                String teachingSubject = getCellText(row.getCell(7), formatter);
+                String genderRaw = getCellText(row.getCell(3), formatter);
+                String campusName = getCellText(row.getCell(4), formatter);
+                String jobPosition = getCellText(row.getCell(5), formatter);
+                String positionGroup = getCellText(row.getCell(6), formatter);
+                String contractType = getCellText(row.getCell(7), formatter);
+                String teachingSubject = getCellText(row.getCell(8), formatter);
 
                 if (fullName == null || fullName.isBlank()) {
                     result.incrementSkipped();
@@ -308,6 +312,7 @@ public class AdminAccountService {
                 splitAndSetName(user, fullName);
                 user.setEmail(email);
                 user.setDateOfBirth(dob);
+                user.setGender(normalizeGender(genderRaw));
                 user.setPositionTitle(resolveImportedPositionTitle(jobPosition, positionGroup, teachingSubject));
                 user.setJobPosition(trimToNull(jobPosition));
                 user.setPositionGroup(trimToNull(positionGroup));
@@ -513,6 +518,16 @@ public class AdminAccountService {
             if (val != null && !val.isBlank()) return false;
         }
         return true;
+    }
+
+    private String normalizeGender(String raw) {
+        String val = trimToNull(raw);
+        if (val == null) return null;
+        String lower = val.toLowerCase(Locale.ROOT);
+        if ("nam".equals(lower) || "male".equals(lower) || "m".equals(lower)) return "Nam";
+        if ("nữ".equals(lower) || "nu".equals(lower) || "female".equals(lower) || "f".equals(lower)) return "Nữ";
+        if ("khác".equals(lower) || "khac".equals(lower) || "other".equals(lower)) return "Khác";
+        return val;
     }
 
     private String trimToNull(String val) {

@@ -27,6 +27,7 @@ public class Permission {
     public static final String NQ52_TRACKING = "NQ52_TRACKING";
     public static final String NQ52_ARCHIVE_EXPORT = "NQ52_ARCHIVE_EXPORT";
     public static final String NQ52_EXEMPTION = "NQ52_EXEMPTION";
+    public static final String NQ52_USER_FORMS_VIEW = "NQ52_USER_FORMS_VIEW";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -85,6 +86,7 @@ public class Permission {
             case NQ52_TRACKING -> "Theo dõi & thống kê tiến độ nộp phiếu NQ52, NQ109";
             case NQ52_ARCHIVE_EXPORT -> "Thống kê & xuất nén toàn bộ hồ sơ NQ52, NQ109 (.zip)";
             case NQ52_EXEMPTION -> "Quản lý nhân sự không đánh giá NQ52, NQ109 (Không làm việc / Thai sản...)";
+            case NQ52_USER_FORMS_VIEW -> "Xem tất cả phiếu & nội dung đánh giá của người dùng";
             default -> code;
         };
     }
