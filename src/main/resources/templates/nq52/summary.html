@@ -469,7 +469,8 @@
 
     <!-- Filter form -->
     <div class="filter-card">
-        <form th:action="@{/nq52/summary}" method="get" class="filter-form">
+        <form id="summaryFilterForm" th:action="@{/nq52/summary}" method="get" class="filter-form">
+            <input type="hidden" id="activeTabInput" name="tab" value="1">
             <div class="filter-group">
                 <label for="filterMonth">Tháng đánh giá</label>
                 <select id="filterMonth" name="month">
@@ -662,7 +663,7 @@
                 <h2 style="margin: 0; font-size: 16px; font-weight: 800; color: #0f172a;">
                     TỔNG HỢP KẾT QUẢ ĐÁNH GIÁ, XẾP LOẠI CHẤT LƯỢNG VIÊN CHỨC &amp; NGƯỜI LAO ĐỘNG
                 </h2>
-                <div style="font-size: 12.5px; color: #64748b; margin-top: 2px;"
+                <div style="display: inline-flex; align-items: center; margin-top: 6px; padding: 4px 12px; border-radius: 999px; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 14.5px; font-weight: 700; color: #1d4ed8;"
                      th:text="'Tháng ' + ${summary.month} + '/' + ${summary.year}">Tháng 12/2026</div>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -776,7 +777,7 @@
                 <h2 style="margin: 0; font-size: 16px; font-weight: 800; color: #0f172a;">
                     TỔNG HỢP ĐIỂM CHẤM TIÊU CHÍ LÀM CƠ SỞ XẾP LOẠI VIÊN CHỨC, NGƯỜI LAO ĐỘNG HÀNG THÁNG
                 </h2>
-                <div style="font-size: 12.5px; color: #64748b; margin-top: 2px;"
+                <div style="display: inline-flex; align-items: center; margin-top: 6px; padding: 4px 12px; border-radius: 999px; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 14.5px; font-weight: 700; color: #1d4ed8;"
                      th:text="'Tháng ' + ${summary.month} + '/' + ${summary.year}">Tháng 12/2026</div>
             </div>
             <button type="button" onclick="exportScoreBasisExcel()" class="btn-excel">
@@ -802,18 +803,28 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr th:if="${#lists.isEmpty(summary.items)}">
+                    <tr th:if="${#lists.isEmpty(summary.scoreBasisRows)}">
                         <td colspan="8" style="text-align: center; padding: 36px; color: #64748b;">Chưa có dữ liệu tổng hợp.</td>
                     </tr>
-                    <tr th:each="item, st : ${summary.items}">
-                        <td style="text-align: center;" th:text="${st.count}">1</td>
-                        <td style="font-weight: 600;" th:text="${item.fullName}">Họ tên</td>
-                        <td th:text="${item.positionTitle}">Chức vụ</td>
-                        <td style="text-align: center;" th:text="${!item.exempt and item.selfTotalScore != null ? #numbers.formatDecimal(item.selfTotalScore, 1, 2) : ''}">88</td>
-                        <td style="text-align: center; font-weight: 600;" th:text="${!item.exempt ? item.selfClassificationShort : ''}">HTTNV</td>
-                        <td style="text-align: center; font-weight: 700;" th:text="${!item.exempt and item.bghTotalScore != null ? #numbers.formatDecimal(item.bghTotalScore, 1, 2) : ''}">88</td>
-                        <td th:text="${!item.exempt ? item.finalClassification : ''}">Hoàn thành tốt nhiệm vụ</td>
-                        <td style="text-align: center;" th:text="${item.exempt ? (item.summaryNote != null ? item.summaryNote : 'Không làm việc') : item.campusName}">ĐTC</td>
+                    <tr th:each="row : ${summary.scoreBasisRows}">
+                        <td style="text-align: center;" th:text="${row.stt}">1</td>
+                        <td style="font-weight: 600;" th:text="${row.item.fullName}">Họ tên</td>
+                        <td th:text="${row.item.positionTitle}">Chức vụ</td>
+                        <th:block th:if="${!row.item.exempt}">
+                            <td style="text-align: center;" th:text="${row.item.selfTotalScore != null ? #numbers.formatDecimal(row.item.selfTotalScore, 1, 2) : ''}">88</td>
+                            <td style="text-align: center; font-weight: 600;" th:text="${row.item.selfClassificationShort}">HTTNV</td>
+                            <td style="text-align: center; font-weight: 700;" th:text="${row.item.bghTotalScore != null ? #numbers.formatDecimal(row.item.bghTotalScore, 1, 2) : ''}">88</td>
+                            <td th:text="${row.item.finalClassification}">Hoàn thành tốt nhiệm vụ</td>
+                            <td style="text-align: center;" th:text="${row.item.campusName}">ĐTC</td>
+                        </th:block>
+                        <th:block th:if="${row.item.exempt}">
+                            <td th:if="${row.exemptGroupFirst}"
+                                colspan="4"
+                                th:rowspan="${row.exemptRowspan}"
+                                style="text-align: center; vertical-align: middle; font-weight: 600; color: #475569; background: #f8fafc;"
+                                th:text="${row.exemptReason}">Nghỉ thai sản</td>
+                            <td></td>
+                        </th:block>
                     </tr>
                 </tbody>
             </table>
@@ -828,7 +839,11 @@
                     th:text="'TỔNG HỢP KẾT QUẢ ĐÁNH GIÁ VÀ ĐỀ XUẤT XẾP LOẠI THÁNG ' + ${summary.month} + ' NĂM ' + ${summary.year}">
                     TỔNG HỢP KẾT QUẢ ĐÁNH GIÁ VÀ ĐỀ XUẤT XẾP LOẠI
                 </h2>
-                <div style="font-size: 12.5px; color: #64748b; margin-top: 2px;">(Kèm theo Tờ trình của Trường THCS Nguyễn Văn Linh)</div>
+                <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 6px;">
+                    <span style="display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 14.5px; font-weight: 700; color: #1d4ed8;"
+                          th:text="'Tháng ' + ${summary.month} + '/' + ${summary.year}">Tháng 12/2026</span>
+                    <span style="font-size: 12.5px; color: #64748b;">(Kèm theo Tờ trình của Trường THCS Nguyễn Văn Linh)</span>
+                </div>
             </div>
             <div style="display: flex; gap: 8px; flex-wrap: wrap;">
                 <button type="button" onclick="exportProposalExcel()" class="btn-excel">
@@ -883,15 +898,41 @@
 
     <script th:inline="javascript">
         function switchSummaryTab(tabNum) {
+            const tabStr = String(tabNum);
             document.querySelectorAll('.summary-tab-panel').forEach(p => p.style.display = 'none');
-            const target = document.getElementById('summaryTab' + tabNum);
+            const target = document.getElementById('summaryTab' + tabStr);
             if (target) target.style.display = 'block';
             document.querySelectorAll('.summary-tab-btn').forEach(btn => {
-                const active = btn.getAttribute('data-tab') === String(tabNum);
+                const active = btn.getAttribute('data-tab') === tabStr;
                 btn.classList.toggle('is-active', active);
                 btn.setAttribute('aria-selected', active ? 'true' : 'false');
             });
+            const tabInput = document.getElementById('activeTabInput');
+            if (tabInput) tabInput.value = tabStr;
         }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const urlTab = new URLSearchParams(window.location.search).get('tab');
+            if (urlTab === '1' || urlTab === '2' || urlTab === '3') {
+                switchSummaryTab(urlTab);
+            }
+
+            const filterForm = document.getElementById('summaryFilterForm');
+            if (filterForm) {
+                ['filterMonth', 'filterYear', 'filterCampus', 'filterDept'].forEach(function (id) {
+                    const el = document.getElementById(id);
+                    if (el) {
+                        el.addEventListener('change', function () {
+                            if (typeof filterForm.requestSubmit === 'function') {
+                                filterForm.requestSubmit();
+                            } else {
+                                filterForm.submit();
+                            }
+                        });
+                    }
+                });
+            }
+        });
 
         function getFilterParams() {
             const month = document.getElementById('filterMonth') ? document.getElementById('filterMonth').value : '';

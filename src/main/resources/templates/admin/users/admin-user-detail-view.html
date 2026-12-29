@@ -1637,6 +1637,15 @@
                             th:if="${#fields.hasErrors('confirmEmail')}" th:text="${#fields.errors('confirmEmail')[0]}">
                         </p>
                     </div>
+                    <div class="form-group" style="margin-top: 12px; margin-bottom: 0;">
+                        <label style="display: flex; align-items: flex-start; gap: 9px; cursor: pointer; font-size: 13px; color: #991b1b; background: #fff5f5; border: 1px solid #fca5a5; border-radius: 8px; padding: 10px 12px;">
+                            <input type="checkbox" th:field="*{deleteAllData}"
+                                   style="margin-top: 2px; width: 16px; height: 16px; accent-color: #dc2626; cursor: pointer; flex-shrink: 0;">
+                            <span>
+                                <strong>Xoá toàn bộ dữ liệu đã tạo</strong> (phiếu đánh giá Mẫu 03, tự đánh giá 01TKNV, chữ ký số, miễn đánh giá và gỡ tên khỏi danh sách tổng hợp xếp loại). Không thể khôi phục.
+                            </span>
+                        </label>
+                    </div>
                     <div class="detail-form-actions" style="margin-top: 20px; padding-top: 16px;">
                         <button type="button" class="btn-detail btn-detail-secondary" data-modal-close>Huỷ</button>
                         <button type="submit" class="btn-detail action-btn-danger"

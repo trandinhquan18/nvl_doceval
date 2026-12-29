@@ -7,6 +7,7 @@ import com.school.doceval.user.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,6 +35,7 @@ public class Nq52SignatureController {
      * Chuẩn bị thông tin và mã băm SHA-256 trước khi ký
      */
     @GetMapping("/prepare")
+    @PreAuthorize("hasAuthority('NQ52_SIGNATURE')")
     public ResponseEntity<PrepareSigningResponse> prepareSigning(
             @RequestParam("docType") String docType,
             @RequestParam("docId") Long docId,
@@ -47,6 +49,7 @@ public class Nq52SignatureController {
      * Ký số trực tiếp bằng Username & Password của tài khoản chứng thư số (VNPT SmartCA, Viettel Cloud-CA, VNeID)
      */
     @PostMapping("/direct-sign")
+    @PreAuthorize("hasAuthority('NQ52_SIGNATURE')")
     public ResponseEntity<?> directSignWithCertificate(
             @RequestBody CertificateDirectSignRequest request,
             @AuthenticationPrincipal CurrentUser currentUser,
@@ -83,6 +86,7 @@ public class Nq52SignatureController {
      * Khởi tạo giao dịch ký số từ xa (Remote Signing - VNPT SmartCA / Viettel Cloud-CA / VNeID)
      */
     @PostMapping("/remote/initiate")
+    @PreAuthorize("hasAuthority('NQ52_SIGNATURE')")
     public ResponseEntity<RemoteSignInitiateResponse> initiateRemoteSigning(
             @RequestBody RemoteSignInitiateRequest request,
             @AuthenticationPrincipal CurrentUser currentUser) {
@@ -95,6 +99,7 @@ public class Nq52SignatureController {
      * Kiểm tra trạng thái ký số từ xa Realtime (Polling từ Web App)
      */
     @GetMapping("/remote/status/{txId}")
+    @PreAuthorize("hasAuthority('NQ52_SIGNATURE')")
     public ResponseEntity<RemoteSignStatusResponse> getRemoteSignStatus(
             @PathVariable("txId") String txId,
             HttpServletRequest httpRequest) {
@@ -106,6 +111,7 @@ public class Nq52SignatureController {
      * Mô phỏng xác thực trên ứng dụng di động (Realtime App Approval qua FaceID / Vân tay)
      */
     @PostMapping("/remote/simulate-app-approval/{txId}")
+    @PreAuthorize("hasAuthority('NQ52_SIGNATURE')")
     public ResponseEntity<RemoteSignStatusResponse> simulateAppApproval(
             @PathVariable("txId") String txId,
             @AuthenticationPrincipal CurrentUser currentUser,
@@ -119,6 +125,7 @@ public class Nq52SignatureController {
      * Xác nhận ký số từ xa bằng mã OTP hoặc xác nhận qua App
      */
     @PostMapping("/remote/confirm")
+    @PreAuthorize("hasAuthority('NQ52_SIGNATURE')")
     public ResponseEntity<?> confirmRemoteSigning(
             @RequestBody RemoteSignConfirmRequest request,
             @AuthenticationPrincipal CurrentUser currentUser,
@@ -150,6 +157,7 @@ public class Nq52SignatureController {
      * Ký số bằng USB Token phần cứng (Dành cho Ban Giám Hiệu)
      */
     @PostMapping("/usb-token/sign")
+    @PreAuthorize("hasAuthority('NQ52_SIGNATURE')")
     public ResponseEntity<?> signWithUsbToken(
             @RequestBody UsbTokenSignRequest request,
             @AuthenticationPrincipal CurrentUser currentUser,

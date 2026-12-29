@@ -1410,26 +1410,17 @@ public class Nq52ExcelExportService {
                 cell.setCellStyle(thStyle);
             }
 
-            // Sắp xếp ưu tiên: Hiệu trưởng -> Phó hiệu trưởng -> Điểm trường chính -> Phân hiệu 1 -> Phân hiệu 2 (trong mỗi nhóm xếp điểm cao xuống thấp)
-            List<Nq52EvaluationSummaryItemDto> sorted = new ArrayList<>(summary.getItems());
-            sorted.sort((a, b) -> {
-                if (a.isExempt() != b.isExempt()) return a.isExempt() ? 1 : -1;
-                int roleCmp = Integer.compare(resolveRoleRank(a), resolveRoleRank(b));
-                if (roleCmp != 0) return roleCmp;
-                int campusCmp = Integer.compare(resolveCampusRank(a), resolveCampusRank(b));
-                if (campusCmp != 0) return campusCmp;
-                BigDecimal sa = a.getBghTotalScore() != null ? a.getBghTotalScore() : BigDecimal.ZERO;
-                BigDecimal sb = b.getBghTotalScore() != null ? b.getBghTotalScore() : BigDecimal.ZERO;
-                return sb.compareTo(sa);
-            });
+            // Dùng danh sách đã sắp xếp & gom nhóm lý do không đánh giá từ DTO
+            List<Nq52EvaluationSummaryDto.ScoreBasisRow> basisRows = summary.getScoreBasisRows();
 
             int rowIdx = 5;
-            int stt = 1;
-            for (Nq52EvaluationSummaryItemDto item : sorted) {
-                Row row = sheet.createRow(rowIdx++);
+            for (Nq52EvaluationSummaryDto.ScoreBasisRow basisRow : basisRows) {
+                Nq52EvaluationSummaryItemDto item = basisRow.item();
+                int currentRowIdx = rowIdx++;
+                Row row = sheet.createRow(currentRowIdx);
 
                 Cell c0 = row.createCell(0);
-                c0.setCellValue(stt++);
+                c0.setCellValue(basisRow.stt());
                 c0.setCellStyle(cellCenter);
 
                 String fullName = item.getFullName() != null ? item.getFullName() : "";
@@ -1442,33 +1433,51 @@ public class Nq52ExcelExportService {
                 c2.setCellValue(posTitle);
                 c2.setCellStyle(cellLeft);
 
-                Cell c3 = row.createCell(3);
-                c3.setCellValue(item.isExempt() || item.getSelfTotalScore() == null ? "" : formatDecimal(item.getSelfTotalScore()));
-                c3.setCellStyle(cellCenter);
+                if (item.isExempt()) {
+                    for (int col = 3; col <= 6; col++) {
+                        Cell mergedCell = row.createCell(col);
+                        mergedCell.setCellStyle(cellCenter);
+                    }
+                    if (basisRow.exemptGroupFirst()) {
+                        row.getCell(3).setCellValue(basisRow.exemptReason());
+                        int endRowIdx = currentRowIdx + basisRow.exemptRowspan() - 1;
+                        sheet.addMergedRegion(new CellRangeAddress(currentRowIdx, endRowIdx, 3, 6));
+                    }
+                    Cell c7 = row.createCell(7);
+                    c7.setCellValue("");
+                    c7.setCellStyle(cellCenter);
 
-                Cell c4 = row.createCell(4);
-                c4.setCellValue(item.isExempt() ? "" : item.getSelfClassificationShort());
-                c4.setCellStyle(cellCenter);
+                    int maxLines = Math.max(estimateWrappedLines(fullName, 24), estimateWrappedLines(posTitle, 22));
+                    row.setHeightInPoints(Math.max(24, maxLines * 16 + 8));
+                } else {
+                    Cell c3 = row.createCell(3);
+                    c3.setCellValue(item.getSelfTotalScore() == null ? "" : formatDecimal(item.getSelfTotalScore()));
+                    c3.setCellStyle(cellCenter);
 
-                Cell c5 = row.createCell(5);
-                c5.setCellValue(item.isExempt() || item.getBghTotalScore() == null ? "" : formatDecimal(item.getBghTotalScore()));
-                c5.setCellStyle(cellCenter);
+                    Cell c4 = row.createCell(4);
+                    c4.setCellValue(item.getSelfClassificationShort());
+                    c4.setCellStyle(cellCenter);
 
-                String finalClass = item.isExempt() ? "" : item.getFinalClassification();
-                Cell c6 = row.createCell(6);
-                c6.setCellValue(finalClass);
-                c6.setCellStyle(cellLeft);
+                    Cell c5 = row.createCell(5);
+                    c5.setCellValue(item.getBghTotalScore() == null ? "" : formatDecimal(item.getBghTotalScore()));
+                    c5.setCellStyle(cellCenter);
 
-                String noteVal = buildScoreBasisNote(item);
-                Cell c7 = row.createCell(7);
-                c7.setCellValue(noteVal);
-                c7.setCellStyle(cellCenter);
+                    String finalClass = item.getFinalClassification();
+                    Cell c6 = row.createCell(6);
+                    c6.setCellValue(finalClass);
+                    c6.setCellStyle(cellLeft);
 
-                int maxLines = Math.max(
-                        Math.max(estimateWrappedLines(fullName, 24), estimateWrappedLines(posTitle, 22)),
-                        Math.max(estimateWrappedLines(finalClass, 26), estimateWrappedLines(noteVal, 14))
-                );
-                row.setHeightInPoints(Math.max(24, maxLines * 16 + 8));
+                    String noteVal = buildScoreBasisNote(item);
+                    Cell c7 = row.createCell(7);
+                    c7.setCellValue(noteVal);
+                    c7.setCellStyle(cellCenter);
+
+                    int maxLines = Math.max(
+                            Math.max(estimateWrappedLines(fullName, 24), estimateWrappedLines(posTitle, 22)),
+                            Math.max(estimateWrappedLines(finalClass, 26), estimateWrappedLines(noteVal, 14))
+                    );
+                    row.setHeightInPoints(Math.max(24, maxLines * 16 + 8));
+                }
             }
 
             // Ghi chú chân trang

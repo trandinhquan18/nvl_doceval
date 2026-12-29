@@ -271,9 +271,12 @@ public class AdminUserController {
             RedirectAttributes redirectAttributes) {
         if (!bindingResult.hasErrors()) {
             try {
-                userService.deleteUser(id, deleteUserForm.getConfirmEmail(), currentUser);
+                boolean deleteAllData = deleteUserForm.isDeleteAllData();
+                userService.deleteUser(id, deleteUserForm.getConfirmEmail(), deleteAllData, currentUser);
                 redirectAttributes.addFlashAttribute("successMessage",
-                    "Đã xoá tài khoản thành công! Hồ sơ đánh giá của viên chức/người lao động đã được lưu giữ an toàn.");
+                    deleteAllData
+                        ? "Đã xoá vĩnh viễn tài khoản và toàn bộ dữ liệu phiếu đánh giá NQ52, NQ109 của người dùng này!"
+                        : "Đã xoá tài khoản thành công! Hồ sơ đánh giá của viên chức/người lao động đã được lưu giữ an toàn.");
                 return "redirect:/admin/users";
             } catch (FieldValidationException e) {
                 bindingResult.rejectValue(e.getField(), e.getCode(), e.getMessage());

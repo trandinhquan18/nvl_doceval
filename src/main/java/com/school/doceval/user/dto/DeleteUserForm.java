@@ -16,11 +16,21 @@ public class DeleteUserForm {
     @Pattern(regexp = EMAIL_REGEX, groups = FormatGroup.class)
     private String confirmEmail;
 
+    private boolean deleteAllData;
+
     public String getConfirmEmail() {
         return confirmEmail;
     }
 
     public void setConfirmEmail(String confirmEmail) {
         this.confirmEmail = confirmEmail == null ? null : confirmEmail.trim();
+    }
+
+    public boolean isDeleteAllData() {
+        return deleteAllData;
+    }
+
+    public void setDeleteAllData(boolean deleteAllData) {
+        this.deleteAllData = deleteAllData;
     }
 }
