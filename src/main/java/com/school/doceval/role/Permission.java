@@ -13,6 +13,7 @@ public class Permission {
     public static final String USER_DELETE = "USER_DELETE";
     public static final String USER_LOCK = "USER_LOCK";
     public static final String ROLE_MANAGE = "ROLE_MANAGE";
+    public static final String ROLE_VIEW = "ROLE_VIEW";
     public static final String PLAN_VIEW_ALL = "PLAN_VIEW_ALL";
     public static final String EVALUATION_CREATE = "EVALUATION_CREATE";
     public static final String DEPARTMENT_MANAGE = "DEPARTMENT_MANAGE";
@@ -70,6 +71,7 @@ public class Permission {
             case USER_DELETE -> "Xoá tài khoản giáo viên";
             case USER_LOCK -> "Khoá / Mở khoá tài khoản";
             case ROLE_MANAGE -> "Quản lý vai trò & quyền hạn";
+            case ROLE_VIEW -> "Xem danh sách vai trò & quyền hạn (Chỉ xem)";
             case PLAN_VIEW_ALL -> "Xem toàn bộ hồ sơ đánh giá trường";
             case EVALUATION_CREATE -> "Tạo nhận xét / đánh giá";
             case DEPARTMENT_MANAGE -> "Quản lý Tổ chuyên môn";

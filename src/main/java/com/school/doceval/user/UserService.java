@@ -289,6 +289,11 @@ public class UserService {
      */
     @Transactional
     public void deleteUser(Long id, String confirmEmail, CurrentUser actor) {
+        deleteUser(id, confirmEmail, false, actor);
+    }
+
+    @Transactional
+    public void deleteUser(Long id, String confirmEmail, boolean deleteAllData, CurrentUser actor) {
         User user = getById(id);
 
         if (confirmEmail == null || !confirmEmail.trim().equalsIgnoreCase(user.getEmail())) {
@@ -307,60 +312,95 @@ public class UserService {
         String userEmail = user.getEmail();
         String userFullName = user.getFullName();
 
-        // 1. Bảo toàn toàn bộ phiếu đánh giá NQ52 (Mẫu 03): giữ snapshot và ngắt liên kết user_id / reviewer_id
-        entityManager.createNativeQuery(
-                "UPDATE nq52_evaluations SET " +
-                        "teacher_name_snapshot = COALESCE(NULLIF(teacher_name_snapshot, ''), :fullName), " +
-                        "user_id = NULL WHERE user_id = :uid")
-                .setParameter("fullName", userFullName)
-                .setParameter("uid", id)
-                .executeUpdate();
-        entityManager.createNativeQuery(
-                "UPDATE nq52_evaluations SET " +
-                        "reviewer_name_snapshot = COALESCE(NULLIF(reviewer_name_snapshot, ''), :fullName), " +
-                        "reviewer_id = NULL WHERE reviewer_id = :uid")
-                .setParameter("fullName", userFullName)
-                .setParameter("uid", id)
-                .executeUpdate();
-        entityManager.createNativeQuery(
-                "UPDATE nq52_evaluations SET " +
-                        "bgh_reviewer_name_snapshot = COALESCE(NULLIF(bgh_reviewer_name_snapshot, ''), :fullName), " +
-                        "bgh_reviewer_id = NULL WHERE bgh_reviewer_id = :uid")
-                .setParameter("fullName", userFullName)
-                .setParameter("uid", id)
-                .executeUpdate();
+        if (deleteAllData) {
+            // Xoá toàn bộ dữ liệu NQ52 của người dùng: chữ ký số trên phiếu của họ, phiếu Mẫu 03, Mẫu 01TKNV, miễn đánh giá
+            entityManager.createNativeQuery(
+                    "DELETE FROM nq52_digital_signatures WHERE signer_id = :uid " +
+                            "OR (document_type = 'EVALUATION' AND document_id IN (SELECT id FROM nq52_evaluations WHERE user_id = :uid)) " +
+                            "OR (document_type = 'WORK_RESULT' AND document_id IN (SELECT id FROM nq52_work_results WHERE user_id = :uid))")
+                    .setParameter("uid", id)
+                    .executeUpdate();
 
-        // 2. Bảo toàn toàn bộ bảng tự đánh giá kết quả (Mẫu 01TKNV): giữ snapshot và ngắt liên kết user_id / reviewer_id
-        entityManager.createNativeQuery(
-                "UPDATE nq52_work_results SET " +
-                        "teacher_name_snapshot = COALESCE(NULLIF(teacher_name_snapshot, ''), :fullName), " +
-                        "user_id = NULL WHERE user_id = :uid")
-                .setParameter("fullName", userFullName)
-                .setParameter("uid", id)
-                .executeUpdate();
-        entityManager.createNativeQuery(
-                "UPDATE nq52_work_results SET " +
-                        "reviewer_name_snapshot = COALESCE(NULLIF(reviewer_name_snapshot, ''), :fullName), " +
-                        "reviewer_id = NULL WHERE reviewer_id = :uid")
-                .setParameter("fullName", userFullName)
-                .setParameter("uid", id)
-                .executeUpdate();
-        entityManager.createNativeQuery(
-                "UPDATE nq52_work_results SET " +
-                        "bgh_reviewer_name_snapshot = COALESCE(NULLIF(bgh_reviewer_name_snapshot, ''), :fullName), " +
-                        "bgh_reviewer_id = NULL WHERE bgh_reviewer_id = :uid")
-                .setParameter("fullName", userFullName)
-                .setParameter("uid", id)
-                .executeUpdate();
+            // Gỡ tham chiếu duyệt trên phiếu của người khác (nếu tài khoản này từng duyệt cho người khác)
+            entityManager.createNativeQuery("UPDATE nq52_evaluations SET reviewer_id = NULL WHERE reviewer_id = :uid")
+                    .setParameter("uid", id)
+                    .executeUpdate();
+            entityManager.createNativeQuery("UPDATE nq52_evaluations SET bgh_reviewer_id = NULL WHERE bgh_reviewer_id = :uid")
+                    .setParameter("uid", id)
+                    .executeUpdate();
+            entityManager.createNativeQuery("UPDATE nq52_work_results SET reviewer_id = NULL WHERE reviewer_id = :uid")
+                    .setParameter("uid", id)
+                    .executeUpdate();
+            entityManager.createNativeQuery("UPDATE nq52_work_results SET bgh_reviewer_id = NULL WHERE bgh_reviewer_id = :uid")
+                    .setParameter("uid", id)
+                    .executeUpdate();
 
-        // 3. Bảo toàn bản ghi chữ ký số điện tử: giữ signer_name_snapshot và ngắt signer_id
-        entityManager.createNativeQuery(
-                "UPDATE nq52_digital_signatures SET " +
-                        "signer_name_snapshot = COALESCE(NULLIF(signer_name_snapshot, ''), :fullName), " +
-                        "signer_id = NULL WHERE signer_id = :uid")
-                .setParameter("fullName", userFullName)
-                .setParameter("uid", id)
-                .executeUpdate();
+            // Xoá toàn bộ phiếu đánh giá Mẫu 03, bảng tự đánh giá Mẫu 01TKNV và miễn đánh giá của chính người dùng này
+            entityManager.createNativeQuery("DELETE FROM nq52_evaluations WHERE user_id = :uid")
+                    .setParameter("uid", id)
+                    .executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM nq52_work_results WHERE user_id = :uid")
+                    .setParameter("uid", id)
+                    .executeUpdate();
+            entityManager.createNativeQuery("DELETE FROM nq52_exemptions WHERE user_id = :uid")
+                    .setParameter("uid", id)
+                    .executeUpdate();
+        } else {
+            // 1. Bảo toàn toàn bộ phiếu đánh giá NQ52 (Mẫu 03): giữ snapshot và ngắt liên kết user_id / reviewer_id
+            entityManager.createNativeQuery(
+                    "UPDATE nq52_evaluations SET " +
+                            "teacher_name_snapshot = COALESCE(NULLIF(teacher_name_snapshot, ''), :fullName), " +
+                            "user_id = NULL WHERE user_id = :uid")
+                    .setParameter("fullName", userFullName)
+                    .setParameter("uid", id)
+                    .executeUpdate();
+            entityManager.createNativeQuery(
+                    "UPDATE nq52_evaluations SET " +
+                            "reviewer_name_snapshot = COALESCE(NULLIF(reviewer_name_snapshot, ''), :fullName), " +
+                            "reviewer_id = NULL WHERE reviewer_id = :uid")
+                    .setParameter("fullName", userFullName)
+                    .setParameter("uid", id)
+                    .executeUpdate();
+            entityManager.createNativeQuery(
+                    "UPDATE nq52_evaluations SET " +
+                            "bgh_reviewer_name_snapshot = COALESCE(NULLIF(bgh_reviewer_name_snapshot, ''), :fullName), " +
+                            "bgh_reviewer_id = NULL WHERE bgh_reviewer_id = :uid")
+                    .setParameter("fullName", userFullName)
+                    .setParameter("uid", id)
+                    .executeUpdate();
+
+            // 2. Bảo toàn toàn bộ bảng tự đánh giá kết quả (Mẫu 01TKNV): giữ snapshot và ngắt liên kết user_id / reviewer_id
+            entityManager.createNativeQuery(
+                    "UPDATE nq52_work_results SET " +
+                            "teacher_name_snapshot = COALESCE(NULLIF(teacher_name_snapshot, ''), :fullName), " +
+                            "user_id = NULL WHERE user_id = :uid")
+                    .setParameter("fullName", userFullName)
+                    .setParameter("uid", id)
+                    .executeUpdate();
+            entityManager.createNativeQuery(
+                    "UPDATE nq52_work_results SET " +
+                            "reviewer_name_snapshot = COALESCE(NULLIF(reviewer_name_snapshot, ''), :fullName), " +
+                            "reviewer_id = NULL WHERE reviewer_id = :uid")
+                    .setParameter("fullName", userFullName)
+                    .setParameter("uid", id)
+                    .executeUpdate();
+            entityManager.createNativeQuery(
+                    "UPDATE nq52_work_results SET " +
+                            "bgh_reviewer_name_snapshot = COALESCE(NULLIF(bgh_reviewer_name_snapshot, ''), :fullName), " +
+                            "bgh_reviewer_id = NULL WHERE bgh_reviewer_id = :uid")
+                    .setParameter("fullName", userFullName)
+                    .setParameter("uid", id)
+                    .executeUpdate();
+
+            // 3. Bảo toàn bản ghi chữ ký số điện tử: giữ signer_name_snapshot và ngắt signer_id
+            entityManager.createNativeQuery(
+                    "UPDATE nq52_digital_signatures SET " +
+                            "signer_name_snapshot = COALESCE(NULLIF(signer_name_snapshot, ''), :fullName), " +
+                            "signer_id = NULL WHERE signer_id = :uid")
+                    .setParameter("fullName", userFullName)
+                    .setParameter("uid", id)
+                    .executeUpdate();
+        }
 
         // 4. Xoá refresh_tokens, email_verification_codes, password_reset_tokens, notifications, outbox
         refreshTokenRepository.deleteByUserId(id);
@@ -370,7 +410,8 @@ public class UserService {
         emailOutboxRepository.deletePendingByEmail(userEmail);
 
         // 5. Ghi audit log
-        auditService.log("USER_DELETE", "USER", id, "Xoá người dùng: " + userEmail);
+        auditService.log("USER_DELETE", "USER", id,
+                (deleteAllData ? "Xoá người dùng và toàn bộ dữ liệu NQ52: " : "Xoá người dùng: ") + userEmail);
 
         // 6. Xoá user entity
         userRepository.delete(user);

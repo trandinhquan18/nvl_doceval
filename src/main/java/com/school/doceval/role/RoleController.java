@@ -14,7 +14,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/admin/roles")
-@PreAuthorize("hasRole('ADMIN') or hasAuthority('ROLE_MANAGE')")
+@PreAuthorize("hasRole('ADMIN') or hasAnyAuthority('ROLE_MANAGE', 'ROLE_VIEW')")
 public class RoleController {
 
     private final RoleService roleService;
@@ -41,6 +41,7 @@ public class RoleController {
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ROLE_MANAGE')")
     public String createRole(
             @Valid @ModelAttribute("createRoleForm") RoleCreateForm createRoleForm,
             BindingResult bindingResult,
@@ -67,6 +68,7 @@ public class RoleController {
     }
 
     @PostMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ROLE_MANAGE')")
     public String updateRole(
             @PathVariable("id") Long id,
             @Valid @ModelAttribute("updateRoleForm") RoleUpdateForm updateRoleForm,
@@ -94,6 +96,7 @@ public class RoleController {
     }
 
     @PostMapping("/{id}/delete")
+    @PreAuthorize("hasRole('ADMIN') or hasAuthority('ROLE_MANAGE')")
     public String deleteRole(
             @PathVariable("id") Long id,
             RedirectAttributes redirectAttributes) {

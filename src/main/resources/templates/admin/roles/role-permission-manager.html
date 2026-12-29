@@ -12,7 +12,8 @@
                     <h2>Vai trò &amp; Quyền hạn hệ thống</h2>
                     <p>Tạo vai trò và quyết định mỗi vai trò được làm những gì.</p>
                 </div>
-                <button type="button" class="rl-btn primary" data-open="createRoleModal">
+                <button type="button" class="rl-btn primary" data-open="createRoleModal"
+                    sec:authorize="hasRole('ADMIN') or hasAuthority('ROLE_MANAGE')">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
                         stroke-linecap="round">
                         <line x1="12" y1="5" x2="12" y2="19"></line>
@@ -20,6 +21,10 @@
                     </svg>
                     <span>Tạo vai trò</span>
                 </button>
+                <span class="rl-system-badge" sec:authorize="!hasRole('ADMIN') and !hasAuthority('ROLE_MANAGE')"
+                      style="padding: 6px 12px; font-size: 12.5px;">
+                    Chế độ chỉ xem
+                </span>
             </div>
 
             <div class="rl-bar reveal" style="--i:1" th:unless="${roles.empty}">
@@ -45,7 +50,8 @@
                 </div>
                 <h4>Chưa có vai trò nào</h4>
                 <p>Tạo vai trò đầu tiên rồi gán quyền hạn phù hợp.</p>
-                <button type="button" class="rl-btn primary" data-open="createRoleModal">Tạo vai trò</button>
+                <button type="button" class="rl-btn primary" data-open="createRoleModal"
+                    sec:authorize="hasRole('ADMIN') or hasAuthority('ROLE_MANAGE')">Tạo vai trò</button>
             </div>
 
             <!-- Không khớp tìm kiếm -->
@@ -86,7 +92,7 @@
 
                     <div class="rl-card-foot">
                         <span class="rl-count"><b th:text="${role.permissions.size()}">0</b>quyền hạn</span>
-                        <div class="rl-card-actions">
+                        <div class="rl-card-actions" sec:authorize="hasRole('ADMIN') or hasAuthority('ROLE_MANAGE')">
                             <button type="button" class="rl-btn ghost sm"
                                 th:if="${role.code != 'ADMIN' or #authorization.expression('hasRole(''ADMIN'')')}"
                                 th:attr="data-open=${'editRoleModal-' + role.id}">
@@ -130,6 +136,7 @@
 
                     <!-- Hộp thoại sửa vai trò -->
                     <dialog th:id="'editRoleModal-' + ${role.id}" class="rl-dialog"
+                        sec:authorize="hasRole('ADMIN') or hasAuthority('ROLE_MANAGE')"
                         th:attr="aria-label=${'Chỉnh sửa ' + role.name}">
                         <form th:action="@{/admin/roles/{id}(id=${role.id})}" method="post" class="role-form" data-validate novalidate>
                             <div class="rl-dhead">
@@ -207,7 +214,8 @@
             </div>
 
             <!-- Hộp thoại tạo vai trò -->
-            <dialog id="createRoleModal" class="rl-dialog" aria-label="Tạo vai trò mới">
+            <dialog id="createRoleModal" class="rl-dialog" aria-label="Tạo vai trò mới"
+                sec:authorize="hasRole('ADMIN') or hasAuthority('ROLE_MANAGE')">
                 <form th:action="@{/admin/roles}" method="post" class="role-form" th:object="${createRoleForm}" data-validate novalidate>
                     <div class="rl-dhead">
                         <h3>Tạo vai trò mới</h3>

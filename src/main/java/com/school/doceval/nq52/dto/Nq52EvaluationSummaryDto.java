@@ -127,5 +127,91 @@ public class Nq52EvaluationSummaryDto {
         int denom = getEvaluatedDenominator();
         return denom > 0 ? (double) unsatisfactoryCount * 100.0 / denom : 0.0;
     }
+
+    public record ScoreBasisRow(
+            int stt,
+            Nq52EvaluationSummaryItemDto item,
+            boolean exemptGroupFirst,
+            int exemptRowspan,
+            String exemptReason
+    ) {}
+
+    /**
+     * Trả về danh sách dòng cho Mẫu 2 (Tổng hợp điểm chấm tiêu chí):
+     * - Người đánh giá bình thường: Hiệu trưởng -> Phó Hiệu trưởng -> Chính -> PH1 -> PH2 (trong mỗi nhóm điểm cao xuống thấp)
+     * - Người không đánh giá (exempt): xếp cuối, gom nhóm theo cùng lý do (ví dụ "Nghỉ thai sản", "Không làm việc") để gộp cột 4..7.
+     */
+    public List<ScoreBasisRow> getScoreBasisRows() {
+        if (items == null || items.isEmpty()) return List.of();
+        List<Nq52EvaluationSummaryItemDto> sorted = new ArrayList<>(items);
+        sorted.sort((a, b) -> {
+            if (a.isExempt() != b.isExempt()) return a.isExempt() ? 1 : -1;
+            if (!a.isExempt()) {
+                int roleCmp = Integer.compare(roleRank(a), roleRank(b));
+                if (roleCmp != 0) return roleCmp;
+                int campusCmp = Integer.compare(campusRank(a), campusRank(b));
+                if (campusCmp != 0) return campusCmp;
+                java.math.BigDecimal sa = a.getBghTotalScore() != null ? a.getBghTotalScore() : java.math.BigDecimal.ZERO;
+                java.math.BigDecimal sb = b.getBghTotalScore() != null ? b.getBghTotalScore() : java.math.BigDecimal.ZERO;
+                return sb.compareTo(sa);
+            } else {
+                String ra = normalizeReason(a);
+                String rb = normalizeReason(b);
+                int rCmp = ra.compareToIgnoreCase(rb);
+                if (rCmp != 0) return rCmp;
+                int campusCmp = Integer.compare(campusRank(a), campusRank(b));
+                if (campusCmp != 0) return campusCmp;
+                String na = a.getFullName() != null ? a.getFullName() : "";
+                String nb = b.getFullName() != null ? b.getFullName() : "";
+                return na.compareToIgnoreCase(nb);
+            }
+        });
+
+        List<ScoreBasisRow> rows = new ArrayList<>(sorted.size());
+        int n = sorted.size();
+        for (int i = 0; i < n; ) {
+            Nq52EvaluationSummaryItemDto cur = sorted.get(i);
+            if (!cur.isExempt()) {
+                rows.add(new ScoreBasisRow(i + 1, cur, false, 1, ""));
+                i++;
+            } else {
+                String reason = normalizeReason(cur);
+                int j = i + 1;
+                while (j < n && sorted.get(j).isExempt() && normalizeReason(sorted.get(j)).equalsIgnoreCase(reason)) {
+                    j++;
+                }
+                int span = j - i;
+                for (int k = i; k < j; k++) {
+                    rows.add(new ScoreBasisRow(k + 1, sorted.get(k), k == i, k == i ? span : 0, reason));
+                }
+                i = j;
+            }
+        }
+        return rows;
+    }
+
+    private static String normalizeReason(Nq52EvaluationSummaryItemDto item) {
+        if (item == null || item.getSummaryNote() == null || item.getSummaryNote().isBlank()) {
+            return "Không làm việc";
+        }
+        return item.getSummaryNote().trim();
+    }
+
+    private static int roleRank(Nq52EvaluationSummaryItemDto item) {
+        String pos = item != null && item.getPositionTitle() != null
+                ? item.getPositionTitle().trim().toLowerCase(java.util.Locale.ROOT) : "";
+        if (pos.contains("hiệu trưởng") && !pos.contains("phó hiệu trưởng")) return 1;
+        if (pos.contains("phó hiệu trưởng")) return 2;
+        return 3;
+    }
+
+    private static int campusRank(Nq52EvaluationSummaryItemDto item) {
+        String campus = item != null && item.getCampusName() != null
+                ? item.getCampusName().trim().toLowerCase(java.util.Locale.ROOT) : "";
+        if (campus.contains("chính")) return 1;
+        if (campus.contains("1")) return 2;
+        if (campus.contains("2")) return 3;
+        return 4;
+    }
 }
 

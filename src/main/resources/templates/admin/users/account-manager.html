@@ -666,8 +666,18 @@
                     <p style="font-size: 13.5px; margin-top: 0;">
                         Bạn có chắc chắn muốn xoá tài khoản <strong id="deleteTargetInfo"></strong>?
                     </p>
-                    <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px; font-size: 12.5px; color: #7f1d1d; line-height: 1.55; margin-bottom: 14px;">
+                    <div id="deleteNoteBox" style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 12px; font-size: 12.5px; color: #7f1d1d; line-height: 1.55; margin-bottom: 14px;">
                         <strong>Lưu ý:</strong> Toàn bộ phiếu đánh giá NQ52, NQ109 và kết quả xếp loại của người dùng này vẫn được <strong>giữ lại đầy đủ</strong> để lưu trữ; chỉ thông tin đăng nhập bị xoá vĩnh viễn.
+                    </div>
+                    <div class="form-group" style="margin-bottom: 14px;">
+                        <label style="display: flex; align-items: flex-start; gap: 9px; cursor: pointer; font-size: 13px; color: #991b1b; background: #fff5f5; border: 1px solid #fca5a5; border-radius: 8px; padding: 10px 12px;">
+                            <input type="checkbox" name="deleteAllData" id="deleteAllDataCheckbox" value="true"
+                                   onchange="toggleDeleteDataWarning()"
+                                   style="margin-top: 2px; width: 16px; height: 16px; accent-color: #dc2626; cursor: pointer; flex-shrink: 0;">
+                            <span>
+                                <strong>Xoá toàn bộ dữ liệu đã tạo</strong> (phiếu đánh giá Mẫu 03, tự đánh giá 01TKNV, chữ ký số, miễn đánh giá và gỡ tên khỏi danh sách tổng hợp xếp loại). Không thể khôi phục.
+                            </span>
+                        </label>
                     </div>
                     <div class="form-group" style="margin-bottom: 0;">
                         <label class="form-label">Nhập lại email tài khoản để xác nhận <span class="req">*</span></label>
@@ -725,12 +735,25 @@
             document.getElementById('lockReasonInput').value = '';
             document.getElementById('lockModal').classList.add('open');
         }
+        function toggleDeleteDataWarning() {
+            const cb = document.getElementById('deleteAllDataCheckbox');
+            const noteBox = document.getElementById('deleteNoteBox');
+            if (!noteBox) return;
+            if (cb && cb.checked) {
+                noteBox.innerHTML = '<strong>Cảnh báo:</strong> Hệ thống sẽ <strong>xoá vĩnh viễn tài khoản và toàn bộ phiếu đánh giá NQ52, NQ109, chữ ký số, miễn đánh giá</strong> của người dùng này. Người dùng sẽ không còn xuất hiện trong danh sách tổng hợp xếp loại.';
+            } else {
+                noteBox.innerHTML = '<strong>Lưu ý:</strong> Toàn bộ phiếu đánh giá NQ52, NQ109 và kết quả xếp loại của người dùng này vẫn được <strong>giữ lại đầy đủ</strong> để lưu trữ; chỉ thông tin đăng nhập bị xoá vĩnh viễn.';
+            }
+        }
         function openDeleteModal(btn) {
             const id = btn.dataset.id;
             document.getElementById('deleteAccountForm').action = '/admin/accounts/' + id + '/delete';
             document.getElementById('deleteTargetInfo').textContent = (btn.dataset.fullname || '') + ' (' + (btn.dataset.email || '') + ')';
             document.getElementById('deleteConfirmEmailInput').value = '';
             document.getElementById('deleteConfirmEmailInput').placeholder = btn.dataset.email || 'Nhập chính xác email...';
+            const cb = document.getElementById('deleteAllDataCheckbox');
+            if (cb) cb.checked = false;
+            toggleDeleteDataWarning();
             document.getElementById('deleteModal').classList.add('open');
         }
 

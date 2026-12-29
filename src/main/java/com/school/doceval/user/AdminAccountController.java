@@ -224,12 +224,15 @@ public class AdminAccountController {
     public String deleteAccount(
             @PathVariable("id") Long id,
             @RequestParam(name = "confirmEmail", required = false) String confirmEmail,
+            @RequestParam(name = "deleteAllData", defaultValue = "false") boolean deleteAllData,
             @AuthenticationPrincipal CurrentUser currentUser,
             RedirectAttributes redirectAttributes) {
         try {
-            userService.deleteUser(id, confirmEmail, currentUser);
+            userService.deleteUser(id, confirmEmail, deleteAllData, currentUser);
             redirectAttributes.addFlashAttribute("successMessage",
-                    "Đã xoá tài khoản thành công. Toàn bộ hồ sơ đánh giá NQ52, NQ109 của người dùng vẫn được bảo toàn lưu trữ.");
+                    deleteAllData
+                            ? "Đã xoá vĩnh viễn tài khoản và toàn bộ dữ liệu phiếu đánh giá NQ52, NQ109 liên quan."
+                            : "Đã xoá tài khoản thành công. Toàn bộ hồ sơ đánh giá NQ52, NQ109 của người dùng vẫn được bảo toàn lưu trữ.");
         } catch (BusinessException e) {
             redirectAttributes.addFlashAttribute("errorMessage", e.getMessage());
         }
