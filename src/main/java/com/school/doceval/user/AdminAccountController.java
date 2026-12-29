@@ -146,6 +146,7 @@ public class AdminAccountController {
             @PathVariable("id") Long id,
             @RequestParam("fullName") String fullName,
             @RequestParam(name = "dateOfBirth", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dateOfBirth,
+            @RequestParam(name = "gender", required = false) String gender,
             @RequestParam(name = "positionTitle", required = false) String positionTitle,
             @RequestParam(name = "jobPosition", required = false) String jobPosition,
             @RequestParam(name = "positionGroup", required = false) String positionGroup,
@@ -160,7 +161,7 @@ public class AdminAccountController {
             RedirectAttributes redirectAttributes) {
         try {
             adminAccountService.updateAccountInfo(
-                    id, fullName, dateOfBirth, positionTitle,
+                    id, fullName, dateOfBirth, gender, positionTitle,
                     jobPosition, positionGroup, contractType, teachingSubject,
                     moetId, departmentId, campusId, roleIds, accountType, status
             );
@@ -314,12 +315,84 @@ public class AdminAccountController {
     public String retryEmailLog(@PathVariable("id") Long id, RedirectAttributes redirectAttributes) {
         emailOutboxRepository.findById(id).ifPresent(outbox -> {
             outbox.setStatus("PENDING");
+            outbox.setAttempts(0);
             outbox.setNextAttemptAt(java.time.Instant.now());
             outbox.setLastError(null);
             emailOutboxRepository.save(outbox);
             emailOutboxProcessor.triggerImmediateProcessing();
         });
         redirectAttributes.addFlashAttribute("successMessage", "Đã đưa email vào hàng đợi gửi lại ngay.");
+        return "redirect:/admin/accounts/email-logs";
+    }
+
+    @PostMapping("/email-logs/retry-batch")
+    public String retrySelectedEmailLogs(
+            @RequestParam(name = "selectedIds", required = false) List<Long> selectedIds,
+            RedirectAttributes redirectAttributes) {
+        if (selectedIds == null || selectedIds.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Vui lòng tick chọn ít nhất một email để gửi lại.");
+            return "redirect:/admin/accounts/email-logs";
+        }
+
+        List<com.school.doceval.mail.EmailOutbox> allSelected = emailOutboxRepository.findAllById(selectedIds);
+        java.util.Map<Long, com.school.doceval.mail.EmailOutbox> byId = new java.util.HashMap<>();
+        for (com.school.doceval.mail.EmailOutbox item : allSelected) {
+            byId.put(item.getId(), item);
+        }
+
+        List<com.school.doceval.mail.EmailOutbox> toRetry = new ArrayList<>();
+        for (Long id : selectedIds) {
+            com.school.doceval.mail.EmailOutbox item = byId.get(id);
+            if (item != null && !"SENT".equals(item.getStatus())) {
+                toRetry.add(item);
+            }
+        }
+
+        if (toRetry.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Không có email thất bại/đang chờ hợp lệ nào trong danh sách đã chọn.");
+            return "redirect:/admin/accounts/email-logs";
+        }
+
+        java.time.Instant baseTime = java.time.Instant.now().minusMillis(toRetry.size() + 10L);
+        for (int i = 0; i < toRetry.size(); i++) {
+            com.school.doceval.mail.EmailOutbox item = toRetry.get(i);
+            item.setStatus("PENDING");
+            item.setAttempts(0);
+            item.setLastError(null);
+            item.setNextAttemptAt(baseTime.plusMillis(i));
+        }
+        emailOutboxRepository.saveAll(toRetry);
+        emailOutboxProcessor.triggerImmediateProcessing();
+
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Đã đưa " + toRetry.size() + " email vào hàng đợi gửi lại theo đúng thứ tự.");
+        return "redirect:/admin/accounts/email-logs";
+    }
+
+    @PostMapping("/email-logs/retry-all-failed")
+    public String retryAllFailedEmailLogs(RedirectAttributes redirectAttributes) {
+        List<com.school.doceval.mail.EmailOutbox> failedList =
+                emailOutboxRepository.findByTemplateAndStatusOrderByCreatedAtAscIdAsc(
+                        "mail/mail-account-created", "FAILED");
+
+        if (failedList.isEmpty()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "Hiện không có email nào ở trạng thái thất bại.");
+            return "redirect:/admin/accounts/email-logs";
+        }
+
+        java.time.Instant baseTime = java.time.Instant.now().minusMillis(failedList.size() + 10L);
+        for (int i = 0; i < failedList.size(); i++) {
+            com.school.doceval.mail.EmailOutbox item = failedList.get(i);
+            item.setStatus("PENDING");
+            item.setAttempts(0);
+            item.setLastError(null);
+            item.setNextAttemptAt(baseTime.plusMillis(i));
+        }
+        emailOutboxRepository.saveAll(failedList);
+        emailOutboxProcessor.triggerImmediateProcessing();
+
+        redirectAttributes.addFlashAttribute("successMessage",
+                "Đã đưa toàn bộ " + failedList.size() + " email thất bại vào hàng đợi gửi lại theo đúng thứ tự.");
         return "redirect:/admin/accounts/email-logs";
     }
 

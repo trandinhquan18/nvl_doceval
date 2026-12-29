@@ -48,6 +48,7 @@ public class UserController {
             if (user != null) {
                 editForm.setFullName(user.getFullName());
                 editForm.setDateOfBirth(user.getDateOfBirth());
+                editForm.setGender(user.getGender());
                 editForm.setPositionTitle(user.getPositionTitle());
                 editForm.setJobPosition(user.getJobPosition());
                 editForm.setPositionGroup(user.getPositionGroup());
@@ -80,6 +81,7 @@ public class UserController {
                 userService.updateProfile(currentUser.getId(),
                         profileEditForm.getFullName(),
                         profileEditForm.getDateOfBirth(),
+                        profileEditForm.getGender(),
                         profileEditForm.getPositionTitle(),
                         profileEditForm.getJobPosition(),
                         profileEditForm.getPositionGroup(),

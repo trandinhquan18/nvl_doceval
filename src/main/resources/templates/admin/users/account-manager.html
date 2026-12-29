@@ -258,7 +258,7 @@
 
     <!-- Filter -->
     <div class="acc-filter">
-        <form th:action="@{/admin/accounts}" method="get" class="acc-filter-grid">
+        <form id="accFilterForm" th:action="@{/admin/accounts}" method="get" class="acc-filter-grid">
             <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label" style="font-size: 12px;">Tìm kiếm (Họ tên, Email, Mã định danh)</label>
                 <input type="text" name="search" th:value="${search}" class="form-control" placeholder="Nhập họ tên, email hoặc mã Bộ GD&ĐT...">
@@ -337,6 +337,7 @@
                             th:attr="data-id=${u.id},
                                      data-fullname=${u.fullName},
                                      data-dob=${u.dateOfBirth != null ? #temporals.format(u.dateOfBirth, 'yyyy-MM-dd') : ''},
+                                     data-gender=${u.gender != null ? u.gender : ''},
                                      data-position=${u.positionTitle != null ? u.positionTitle : ''},
                                      data-jobpos=${u.jobPosition != null ? u.jobPosition : ''},
                                      data-posgroup=${u.positionGroup != null ? u.positionGroup : ''},
@@ -469,9 +470,9 @@
             <form th:action="@{/admin/accounts/import}" method="post" enctype="multipart/form-data">
                 <div class="acc-modal-body">
                     <p style="font-size: 13.5px; margin-top: 0;">
-                        File Excel (<code>.xlsx</code>) gồm 8 cột theo thứ tự:
-                        <strong>Họ và Tên | Email | Ngày sinh | Điểm trường/Phân hiệu | Vị trí việc làm | Nhóm chức vụ | Hình thức hợp đồng | Môn dạy</strong>
-                        <span style="color: var(--text-muted); font-size: 12.5px;">(4 cột cuối có thể để trống)</span>.
+                        File Excel (<code>.xlsx</code>) gồm 9 cột theo thứ tự:
+                        <strong>Họ và Tên | Email | Ngày sinh | Giới tính | Điểm trường/Phân hiệu | Vị trí việc làm | Nhóm chức vụ | Hình thức hợp đồng | Môn dạy</strong>
+                        <span style="color: var(--text-muted); font-size: 12.5px;">(Giới tính và 4 cột cuối có thể để trống)</span>.
                     </p>
                     <p style="font-size: 13px; color: var(--text-muted);">
                         Hệ thống sẽ tạo tài khoản với tên đăng nhập là <strong>Email</strong>, sinh mật khẩu mặc định an toàn và gửi tự động qua email để người dùng đăng nhập đổi lại.
@@ -516,6 +517,15 @@
                         <div class="form-group">
                             <label class="form-label">Ngày sinh</label>
                             <input type="date" name="dateOfBirth" id="editDob" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Giới tính</label>
+                            <select name="gender" id="editGender" class="form-select">
+                                <option value="">-- Chọn giới tính --</option>
+                                <option value="Nam">Nam</option>
+                                <option value="Nữ">Nữ</option>
+                                <option value="Khác">Khác</option>
+                            </select>
                         </div>
                     </div>
                     <div class="form-grid">
@@ -705,6 +715,7 @@
             document.getElementById('editAccountForm').action = '/admin/accounts/' + id + '/update';
             document.getElementById('editFullName').value = btn.dataset.fullname || '';
             document.getElementById('editDob').value = btn.dataset.dob || '';
+            document.getElementById('editGender').value = btn.dataset.gender || '';
             document.getElementById('editPosition').value = btn.dataset.position || '';
             document.getElementById('editJobPos').value = btn.dataset.jobpos || '';
             document.getElementById('editPosGroup').value = btn.dataset.posgroup || '';
@@ -804,7 +815,30 @@
                 updateSelectedAccCount();
             }
         });
-        document.addEventListener('DOMContentLoaded', updateSelectedAccCount);
+        document.addEventListener('DOMContentLoaded', function () {
+            updateSelectedAccCount();
+            const accFilterForm = document.getElementById('accFilterForm');
+            if (accFilterForm) {
+                const submitFilter = function () {
+                    if (typeof accFilterForm.requestSubmit === 'function') {
+                        accFilterForm.requestSubmit();
+                    } else {
+                        accFilterForm.submit();
+                    }
+                };
+                accFilterForm.querySelectorAll('select').forEach(function (sel) {
+                    sel.addEventListener('change', submitFilter);
+                });
+                const searchInput = accFilterForm.querySelector('input[name="search"]');
+                if (searchInput) {
+                    let searchTimer = null;
+                    searchInput.addEventListener('input', function () {
+                        clearTimeout(searchTimer);
+                        searchTimer = setTimeout(submitFilter, 450);
+                    });
+                }
+            }
+        });
     </script>
 
 </div>

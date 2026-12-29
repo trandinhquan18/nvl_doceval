@@ -23,6 +23,9 @@ public class ProfileEditForm {
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dateOfBirth;
 
+    @Size(max = 20, message = "Giới tính không quá 20 ký tự.", groups = FormatGroup.class)
+    private String gender;
+
     @Size(max = 200, message = "Chức vụ / Chức danh không quá 200 ký tự.", groups = FormatGroup.class)
     private String positionTitle;
 
@@ -57,6 +60,14 @@ public class ProfileEditForm {
 
     public void setDateOfBirth(LocalDate dateOfBirth) {
         this.dateOfBirth = dateOfBirth;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender == null ? null : gender.trim();
     }
 
     public String getPositionTitle() {

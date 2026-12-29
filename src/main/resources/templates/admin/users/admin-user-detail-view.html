@@ -173,8 +173,10 @@
                                     <span>Phiếu đánh giá NQ52, NQ109</span>
                                 </span>
                                 <span class="user-fact-val">
-                                    <a th:href="@{/nq52/summary}" class="plan-count-link"
-                                        title="Xem tổng hợp phiếu đánh giá NQ52, NQ109">
+                                    <a th:if="${#authorization.expression('hasRole(''ADMIN'') or hasAuthority(''NQ52_USER_FORMS_VIEW'')')}"
+                                       th:href="@{/admin/nq52-user-forms(userId=${user.id})}"
+                                       class="plan-count-link"
+                                       title="Xem tất cả phiếu đánh giá &amp; nội dung của người dùng này">
                                         <strong th:text="${planCount != null ? planCount : 0}">0</strong>
                                         <span>phiếu</span>
                                         <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
@@ -182,6 +184,22 @@
                                             <polyline points="9 18 15 12 9 6"></polyline>
                                         </svg>
                                     </a>
+                                    <th:block th:unless="${#authorization.expression('hasRole(''ADMIN'') or hasAuthority(''NQ52_USER_FORMS_VIEW'')')}">
+                                        <a th:if="${latestEvalId != null}"
+                                           th:href="@{/nq52/evaluations/{evalId}(evalId=${latestEvalId})}"
+                                           class="plan-count-link"
+                                           title="Xem phiếu đánh giá NQ52, NQ109 mới nhất của người dùng này">
+                                            <strong th:text="${planCount != null ? planCount : 0}">0</strong>
+                                            <span>phiếu</span>
+                                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="2.5">
+                                                <polyline points="9 18 15 12 9 6"></polyline>
+                                            </svg>
+                                        </a>
+                                        <span th:if="${latestEvalId == null}" style="color: #64748b; font-weight: 600;">
+                                            <strong>0</strong> phiếu
+                                        </span>
+                                    </th:block>
                                 </span>
                             </div>
 

@@ -420,6 +420,7 @@ public class UserService {
 
     @Transactional
     public void updateProfile(Long userId, String fullName, java.time.LocalDate dateOfBirth,
+                              String gender,
                               String positionTitle, String jobPosition, String positionGroup,
                               String contractType, String teachingSubject,
                               Long departmentId, Long campusId) {
@@ -437,6 +438,7 @@ public class UserService {
             user.setGivenName(normalized);
         }
         user.setDateOfBirth(dateOfBirth);
+        user.setGender(gender == null || gender.isBlank() ? null : gender.trim());
         user.setPositionTitle(positionTitle == null || positionTitle.isBlank() ? null : positionTitle.trim());
         if (currentUserHasAdminRole()) {
             user.setJobPosition(jobPosition == null || jobPosition.isBlank() ? null : jobPosition.trim());

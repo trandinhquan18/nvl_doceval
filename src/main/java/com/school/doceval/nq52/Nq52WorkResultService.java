@@ -625,6 +625,7 @@ public class Nq52WorkResultService {
     public boolean canView(User user, Nq52WorkResult wr) {
         if (user == null || wr == null) return false;
         if (wr.getUser() != null && wr.getUser().getId().equals(user.getId())) return true;
+        if (hasPermission(user, com.school.doceval.role.Permission.NQ52_USER_FORMS_VIEW)) return true;
         if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
         if (isSystemAdmin(user)) return true;
         if (isPrincipal(user)) return isManagementTarget(wr);

@@ -123,7 +123,7 @@ public class Nq52TrackingService {
 
         List<UserTrackingItem> scopedItems = new ArrayList<>();
         for (User user : activeUsers) {
-            if (hasAdminRole(user) || user.isPrincipalByPositionGroup() || exemptUserIds.contains(user.getId())) {
+            if (hasAdminRole(user) || exemptUserIds.contains(user.getId())) {
                 continue;
             }
             if (campusId != null && (user.getCampus() == null || !campusId.equals(user.getCampus().getId()))) {

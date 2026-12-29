@@ -922,8 +922,8 @@ public class Nq52EvaluationService {
         if (user == null || eval == null) return false;
         // Chủ sở hữu
         if (eval.getUser() != null && eval.getUser().getId().equals(user.getId())) return true;
-        // Quản trị viên toàn quyền
-        if (isSystemAdmin(user)) return true;
+        // Quản trị viên toàn quyền hoặc người có quyền xem tất cả phiếu người dùng
+        if (isSystemAdmin(user) || hasPermission(user, com.school.doceval.role.Permission.NQ52_USER_FORMS_VIEW)) return true;
         // Hiệu trưởng xem toàn bộ phiếu cán bộ quản lý ở tất cả điểm trường
         if (isPrincipal(user)) return isManagementTarget(eval);
         // Phó hiệu trưởng xem phiếu GV/NV và phiếu Tổ trưởng/Tổ phó ở đúng điểm trường của mình

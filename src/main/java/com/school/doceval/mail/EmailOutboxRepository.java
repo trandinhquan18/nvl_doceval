@@ -15,7 +15,7 @@ public interface EmailOutboxRepository extends JpaRepository<EmailOutbox, Long> 
         SELECT e FROM EmailOutbox e
         WHERE e.status = 'PENDING'
           AND e.nextAttemptAt <= :now
-        ORDER BY e.nextAttemptAt ASC
+        ORDER BY e.nextAttemptAt ASC, e.id ASC
     """)
     List<EmailOutbox> findPendingEmails(@Param("now") Instant now, Pageable pageable);
 
@@ -23,7 +23,7 @@ public interface EmailOutboxRepository extends JpaRepository<EmailOutbox, Long> 
         SELECT e FROM EmailOutbox e
         WHERE e.status = 'PENDING'
           AND e.nextAttemptAt <= :now
-        ORDER BY e.nextAttemptAt ASC
+        ORDER BY e.nextAttemptAt ASC, e.id ASC
     """)
     List<EmailOutbox> findPendingEmails(@Param("now") Instant now);
 
@@ -44,4 +44,6 @@ public interface EmailOutboxRepository extends JpaRepository<EmailOutbox, Long> 
             Pageable pageable);
 
     long countByTemplateAndStatus(String template, String status);
+
+    List<EmailOutbox> findByTemplateAndStatusOrderByCreatedAtAscIdAsc(String template, String status);
 }
