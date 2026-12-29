@@ -152,6 +152,11 @@ public class AdminAccountService {
 
     @Transactional
     public String resetPassword(Long userId, String newPassword, boolean sendEmail) {
+        return resetPassword(userId, newPassword, sendEmail, false);
+    }
+
+    @Transactional
+    public String resetPassword(Long userId, String newPassword, boolean sendEmail, boolean skipForceChange) {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy tài khoản."));
 
@@ -165,7 +170,7 @@ public class AdminAccountService {
 
         Instant now = Instant.now();
         user.setPasswordHash(passwordEncoder.encode(rawPassword));
-        user.setPasswordChanged(false);
+        user.setPasswordChanged(skipForceChange);
         user.setPasswordChangedAt(now);
         user.setPasswordExpiresAt(now.plus(PASSWORD_EXPIRY_DAYS, ChronoUnit.DAYS));
         user.incrementTokenVersion();
