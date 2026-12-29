@@ -623,9 +623,14 @@
                         <label class="form-label">Mật khẩu mới (để trống để tự sinh ngẫu nhiên)</label>
                         <input type="text" name="newPassword" class="form-control" placeholder="Tối thiểu 8 ký tự, gồm chữ và số">
                     </div>
-                    <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                    <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; margin-bottom: 8px;">
                         <input type="checkbox" name="sendEmail" value="true" checked>
                         <span>Gửi mật khẩu mới qua email cho người dùng</span>
+                    </label>
+                    <br>
+                    <label style="display: inline-flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+                        <input type="checkbox" name="skipForceChange" value="true">
+                        <span>Không hiện popup nhắc đổi mật khẩu khi đăng nhập (tài khoản Demo / dùng chung)</span>
                     </label>
                 </div>
                 <div class="acc-modal-foot">

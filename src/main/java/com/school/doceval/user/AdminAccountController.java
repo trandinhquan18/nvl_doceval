@@ -177,9 +177,10 @@ public class AdminAccountController {
             @PathVariable("id") Long id,
             @RequestParam(name = "newPassword", required = false) String newPassword,
             @RequestParam(name = "sendEmail", defaultValue = "false") boolean sendEmail,
+            @RequestParam(name = "skipForceChange", defaultValue = "false") boolean skipForceChange,
             RedirectAttributes redirectAttributes) {
         try {
-            String rawPassword = adminAccountService.resetPassword(id, newPassword, sendEmail);
+            String rawPassword = adminAccountService.resetPassword(id, newPassword, sendEmail, skipForceChange);
             String msg = "Đã đặt lại mật khẩu thành công (Mật khẩu mới: " + rawPassword + ")";
             if (sendEmail) {
                 msg += " và đã gửi thông báo qua email.";
