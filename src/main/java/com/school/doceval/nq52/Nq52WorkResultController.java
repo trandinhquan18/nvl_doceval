@@ -222,15 +222,16 @@ public class Nq52WorkResultController {
 
         boolean isDeptHeadTarget = workResultService.isDeptHeadTarget(wr);
         boolean isPrincipal = workResultService.isPrincipal(user);
+        boolean isPrincipalTarget = workResultService.isPrincipalTarget(wr);
         boolean canEdit = isOwner && wr.getStatus() == Nq52Status.DRAFT;
-        boolean canDeptReview = isDeptHeadTarget
+        boolean canDeptReview = !isPrincipalTarget && (isDeptHeadTarget
                 ? workResultService.canDeptReview(user, wr)
-                : (!isAdmin && workResultService.canDeptReview(user, wr));
-        boolean canBghReview = isAdmin && workResultService.canBghReview(user, wr);
+                : (!isAdmin && workResultService.canDeptReview(user, wr)));
+        boolean canBghReview = !isPrincipalTarget && isAdmin && workResultService.canBghReview(user, wr);
         boolean canReview = canDeptReview || canBghReview;
-        boolean isWaitingDeptReview = isDeptHeadTarget
+        boolean isWaitingDeptReview = !isPrincipalTarget && (isDeptHeadTarget
                 ? (isPrincipal && wr.getStatus() == Nq52Status.SUBMITTED)
-                : (isAdmin && !isManagementTarget && wr.getStatus() == Nq52Status.SUBMITTED);
+                : (isAdmin && !isManagementTarget && wr.getStatus() == Nq52Status.SUBMITTED));
 
         Nq52WorkResultForm form = workResultService.populateForm(wr);
 
@@ -244,7 +245,7 @@ public class Nq52WorkResultController {
         model.addAttribute("canBghReview", canBghReview);
         model.addAttribute("isWaitingDeptReview", isWaitingDeptReview);
         model.addAttribute("isManagementTarget", isManagementTarget);
-        model.addAttribute("isPrincipalTarget", wr.getUser() != null && wr.getUser().isPrincipalByPositionGroup());
+        model.addAttribute("isPrincipalTarget", isPrincipalTarget);
         model.addAttribute("isDeptHeadTarget", isDeptHeadTarget);
         model.addAttribute("isDeptLeader", isDeptLeader);
         model.addAttribute("isReviewer", workResultService.isReviewer(user));
@@ -281,12 +282,12 @@ public class Nq52WorkResultController {
                 return "redirect:/nq52/work-results/" + id + "/export";
             }
             if (isSubmit) {
-                if (workResultService.isPrincipal(user)) {
+                if (workResultService.isPrincipalTarget(saved) || workResultService.isPrincipal(user)) {
                     auditService.log("NQ52_WR_SUBMIT", "NQ52_WORK_RESULT", saved.getId(),
-                            "Hiệu trưởng tự đánh giá và lưu hoàn tất bảng kết quả (Mẫu 01TKNV) Tháng "
+                            "Hiệu trưởng tự đánh giá và kết luận bảng kết quả (Mẫu 01TKNV) Tháng "
                                     + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear(), request);
                     redirectAttributes.addFlashAttribute("successMessage",
-                            "Đã lưu và hoàn tất Bảng tự đánh giá kết quả Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " thành công!");
+                            "Đã nộp và kết luận Bảng tự đánh giá kết quả Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " vào bảng tổng hợp thành công!");
                 } else {
                     auditService.log("NQ52_WR_SUBMIT", "NQ52_WORK_RESULT", saved.getId(),
                             "Nộp bảng tự đánh giá kết quả (Mẫu 01TKNV) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear(), request);

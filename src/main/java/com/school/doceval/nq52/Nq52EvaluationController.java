@@ -133,21 +133,23 @@ public class Nq52EvaluationController {
 
         boolean isSysAdmin = evaluationService.isSystemAdmin(user);
         boolean isPrincipal = evaluationService.isPrincipal(user);
+        boolean isPrincipalTarget = evaluationService.isPrincipalTarget(eval);
         boolean isManagementTarget = evaluationService.isManagementTarget(eval);
         boolean isDeptHeadTarget = evaluationService.isDeptHeadTarget(eval);
 
         // Cấp duyệt 1 (Mục III):
+        // - Hiệu trưởng: tự đánh giá & kết luận trực tiếp, không qua duyệt các cấp
         // - GV/NV: Tổ trưởng/Tổ phó chấm điểm
         // - Tổ trưởng/Tổ phó: Phó hiệu trưởng phụ trách điểm trường chấm điểm cấp 1
         // - Phó hiệu trưởng: Hiệu trưởng duyệt trực tiếp
-        boolean canReview = isDeptHeadTarget
+        boolean canReview = !isPrincipalTarget && (isDeptHeadTarget
                 ? ((isSysAdmin || evaluationService.isVicePrincipalOrBgh(user)) && evaluationService.canReview(user, eval) && eval.getStatus() != Nq52Status.DRAFT)
                 : (isManagementTarget
                         ? ((isPrincipal || isSysAdmin) && eval.getStatus() != Nq52Status.DRAFT)
-                        : ((isSysAdmin || !isAdmin) && evaluationService.canReview(user, eval) && eval.getStatus() != Nq52Status.DRAFT));
+                        : ((isSysAdmin || !isAdmin) && evaluationService.canReview(user, eval) && eval.getStatus() != Nq52Status.DRAFT)));
 
         // Cấp duyệt 2 (Mục IV): Ban Giám Hiệu / Hiệu trưởng kết luận chính thức
-        boolean canBghReview = evaluationService.canBghReview(user, eval);
+        boolean canBghReview = !isPrincipalTarget && evaluationService.canBghReview(user, eval);
 
         Nq52EvaluationForm form = evaluationService.populateForm(eval);
 
@@ -160,7 +162,7 @@ public class Nq52EvaluationController {
         model.addAttribute("canBghReview", canBghReview);
         model.addAttribute("isAdmin", isAdmin);
         model.addAttribute("isPrincipal", isPrincipal);
-        model.addAttribute("isPrincipalTarget", eval.getUser() != null && eval.getUser().isPrincipalByPositionGroup());
+        model.addAttribute("isPrincipalTarget", isPrincipalTarget);
         model.addAttribute("isLeaderTemplate", evaluationService.isLeaderTemplate(eval));
         model.addAttribute("isManagementTarget", isManagementTarget);
         model.addAttribute("isDeptHeadTarget", isDeptHeadTarget);
@@ -197,13 +199,13 @@ public class Nq52EvaluationController {
                 return "redirect:/nq52/evaluations/" + id + "/export";
             }
             if (isSubmit) {
-                if (evaluationService.isPrincipal(user)) {
+                if (evaluationService.isPrincipalTarget(saved) || evaluationService.isPrincipal(user)) {
                     auditService.log("NQ52_EVAL_SUBMIT", "NQ52_EVALUATION", saved.getId(),
-                            "Hiệu trưởng tự đánh giá và lưu hoàn tất phiếu (Mẫu 03) Tháng "
+                            "Hiệu trưởng tự đánh giá và kết luận xếp loại (Mẫu 02) Tháng "
                                     + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear()
                                     + " (Điểm tự chấm: " + saved.getSelfTotalScore() + ")", request);
                     redirectAttributes.addFlashAttribute("successMessage",
-                            "Đã lưu và hoàn tất phiếu tự đánh giá Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " thành công!");
+                            "Đã nộp và kết luận xếp loại phiếu đánh giá Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear() + " vào bảng tổng hợp toàn trường thành công!");
                 } else {
                     auditService.log("NQ52_EVAL_SUBMIT", "NQ52_EVALUATION", saved.getId(),
                             "Nộp phiếu đánh giá (Mẫu 03) Tháng " + saved.getEvaluationMonth() + "/" + saved.getEvaluationYear()
