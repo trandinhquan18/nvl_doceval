@@ -403,8 +403,16 @@ public class Nq52SignatureService {
                 wr.setEvaluationDateStr(dateLine);
             }
             if (role == Nq52SigningRole.TEACHER) {
-                wr.setStatus(Nq52Status.SUBMITTED);
-                wr.setSubmittedAt(signature.getSignedAt());
+                if (workResultService.isPrincipalTarget(wr)) {
+                    wr.setStatus(Nq52Status.COUNCIL_REVIEWED);
+                    wr.setSubmittedAt(signature.getSignedAt());
+                    wr.setBghReviewedAt(signature.getSignedAt());
+                    wr.setBghReviewer(wr.getUser() != null ? wr.getUser() : user);
+                    wr.setBghReviewerNameSnapshot(wr.getUser() != null ? wr.getUser().getFullName() : user.getFullName());
+                } else {
+                    wr.setStatus(Nq52Status.SUBMITTED);
+                    wr.setSubmittedAt(signature.getSignedAt());
+                }
             } else if (role == Nq52SigningRole.DEPT_LEADER) {
                 wr.setStatus(Nq52Status.REVIEWED);
                 wr.setReviewedAt(signature.getSignedAt());
@@ -432,8 +440,6 @@ public class Nq52SignatureService {
 
         } else if (eval != null) {
             if (role == Nq52SigningRole.TEACHER) {
-                eval.setStatus(Nq52Status.SUBMITTED);
-                eval.setSubmittedAt(signature.getSignedAt());
                 if (request.getSelfClassification() != null && !request.getSelfClassification().isBlank()) {
                     eval.setSelfClassification(request.getSelfClassification().trim());
                 } else if (eval.getSelfClassification() == null || eval.getSelfClassification().isBlank()) {
@@ -442,6 +448,12 @@ public class Nq52SignatureService {
                     } else {
                         eval.setSelfClassification("Hoàn thành nhiệm vụ");
                     }
+                }
+                if (evaluationService.isPrincipalTarget(eval)) {
+                    evaluationService.applyPrincipalSelfConclusion(eval, user, signature.getSignedAt());
+                } else {
+                    eval.setStatus(Nq52Status.SUBMITTED);
+                    eval.setSubmittedAt(signature.getSignedAt());
                 }
             } else if (role == Nq52SigningRole.DEPT_LEADER) {
                 eval.setStatus(Nq52Status.REVIEWED);
@@ -909,8 +921,16 @@ public class Nq52SignatureService {
                     + " năm " + signDate.getYear();
             wr.setEvaluationDateStr(dateLine);
             if (role == Nq52SigningRole.TEACHER) {
-                wr.setStatus(Nq52Status.SUBMITTED);
-                wr.setSubmittedAt(signature.getSignedAt());
+                if (workResultService.isPrincipalTarget(wr)) {
+                    wr.setStatus(Nq52Status.COUNCIL_REVIEWED);
+                    wr.setSubmittedAt(signature.getSignedAt());
+                    wr.setBghReviewedAt(signature.getSignedAt());
+                    wr.setBghReviewer(wr.getUser() != null ? wr.getUser() : user);
+                    wr.setBghReviewerNameSnapshot(wr.getUser() != null ? wr.getUser().getFullName() : user.getFullName());
+                } else {
+                    wr.setStatus(Nq52Status.SUBMITTED);
+                    wr.setSubmittedAt(signature.getSignedAt());
+                }
             } else if (role == Nq52SigningRole.DEPT_LEADER) {
                 wr.setStatus(Nq52Status.REVIEWED);
                 wr.setReviewedAt(signature.getSignedAt());
@@ -963,8 +983,6 @@ public class Nq52SignatureService {
             signature.setTimestampToken("TSA-TOKEN-" + System.currentTimeMillis());
 
             if (role == Nq52SigningRole.TEACHER) {
-                eval.setStatus(Nq52Status.SUBMITTED);
-                eval.setSubmittedAt(signature.getSignedAt());
                 if (tx.selfClassification != null && !tx.selfClassification.isBlank()) {
                     eval.setSelfClassification(tx.selfClassification.trim());
                 } else if (eval.getSelfClassification() == null || eval.getSelfClassification().isBlank()) {
@@ -973,6 +991,12 @@ public class Nq52SignatureService {
                     } else {
                         eval.setSelfClassification("Hoàn thành nhiệm vụ");
                     }
+                }
+                if (evaluationService.isPrincipalTarget(eval)) {
+                    evaluationService.applyPrincipalSelfConclusion(eval, user, signature.getSignedAt());
+                } else {
+                    eval.setStatus(Nq52Status.SUBMITTED);
+                    eval.setSubmittedAt(signature.getSignedAt());
                 }
             } else if (role == Nq52SigningRole.DEPT_LEADER) {
                 eval.setStatus(Nq52Status.REVIEWED);

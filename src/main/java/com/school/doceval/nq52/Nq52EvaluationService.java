@@ -342,9 +342,11 @@ public class Nq52EvaluationService {
             }
         }
 
-        boolean principalSelfComplete = isSubmit && isPrincipal(currentUser);
+        boolean principalSelfComplete = isSubmit && (isPrincipalTarget(eval)
+                || (isPrincipal(currentUser) && eval.getUser() != null && eval.getUser().getId().equals(currentUser.getId())));
         if (principalSelfComplete) {
             Instant now = Instant.now();
+            User principalSigner = eval.getUser() != null ? eval.getUser() : currentUser;
             eval.setSubmittedAt(now);
             eval.setStatus(Nq52Status.COUNCIL_REVIEWED);
             eval.setBghScoreA(eval.getSelfScoreA());
@@ -353,8 +355,8 @@ public class Nq52EvaluationService {
             eval.setBghScoreCMinus(eval.getSelfScoreCMinus());
             eval.setBghTotalScore(eval.getSelfTotalScore());
             eval.setBghClassification(eval.getSelfClassification());
-            eval.setBghReviewer(currentUser);
-            eval.setBghReviewerNameSnapshot(currentUser.getFullName());
+            eval.setBghReviewer(principalSigner);
+            eval.setBghReviewerNameSnapshot(principalSigner.getFullName());
             eval.setBghReviewedAt(now);
 
             data.put("bghSelectedB1", selB1);
@@ -401,6 +403,10 @@ public class Nq52EvaluationService {
     public Nq52Evaluation reviewEvaluation(Long id, Nq52EvaluationForm form, User reviewer) {
         Nq52Evaluation eval = evaluationRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu đánh giá ID: " + id));
+
+        if (isPrincipalTarget(eval)) {
+            throw new IllegalStateException("Phiếu đánh giá của Hiệu trưởng được tự đánh giá và kết luận trực tiếp, không qua duyệt các cấp.");
+        }
 
         if (!canReview(reviewer, eval)) {
             throw new AccessDeniedException("Bạn không có quyền đánh giá phiếu của giáo viên này.");
@@ -556,6 +562,10 @@ public class Nq52EvaluationService {
     public Nq52Evaluation councilReviewEvaluation(Long id, Nq52EvaluationForm form, User bghAdmin) {
         Nq52Evaluation eval = evaluationRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu đánh giá ID: " + id));
+
+        if (isPrincipalTarget(eval)) {
+            throw new IllegalStateException("Phiếu đánh giá của Hiệu trưởng được tự đánh giá và kết luận trực tiếp, không qua duyệt các cấp.");
+        }
 
         boolean isManagementTarget = isManagementTarget(eval);
         boolean isPrincipal = isPrincipal(bghAdmin);
@@ -778,7 +788,10 @@ public class Nq52EvaluationService {
             deptId = reviewer.getDepartment().getId();
         }
 
-        List<Nq52Evaluation> results = evaluationRepository.findDepartmentEvaluationsFiltered(campusId, deptId, filterStatus, filterMonth, filterYear);
+        List<Nq52Evaluation> results = evaluationRepository.findDepartmentEvaluationsFiltered(campusId, deptId, filterStatus, filterMonth, filterYear)
+                .stream()
+                .filter(e -> !isPrincipalTarget(e))
+                .toList();
         if (isSysAdmin) {
             return results;
         }
@@ -934,6 +947,7 @@ public class Nq52EvaluationService {
 
     public boolean canReview(User user, Nq52Evaluation eval) {
         if (user == null || eval == null) return false;
+        if (isPrincipalTarget(eval)) return false;
         if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
         // Quản trị (Admin) sử dụng được tất cả các tính năng khi được bật quyền
         if (isSystemAdmin(user)) return true;
@@ -951,6 +965,7 @@ public class Nq52EvaluationService {
 
     public boolean canBghReview(User user, Nq52Evaluation eval) {
         if (user == null || eval == null) return false;
+        if (isPrincipalTarget(eval)) return false;
         if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
         if (isSystemAdmin(user)) {
             return eval.getStatus() != Nq52Status.DRAFT;
@@ -985,6 +1000,52 @@ public class Nq52EvaluationService {
 
     public boolean isPrincipal(User user) {
         return user != null && user.isPrincipalByPositionGroup();
+    }
+
+    public boolean isPrincipalTarget(Nq52Evaluation eval) {
+        return eval != null && isPrincipal(eval.getUser());
+    }
+
+    /**
+     * Đồng bộ kết luận chính thức từ cột điểm tự đánh giá cho phiếu của Hiệu trưởng
+     * (không qua duyệt các cấp, xếp thẳng vào bảng tổng hợp toàn trường).
+     */
+    public void applyPrincipalSelfConclusion(Nq52Evaluation eval, User signer, Instant concludedAt) {
+        if (eval == null) return;
+        Instant now = concludedAt != null ? concludedAt : Instant.now();
+        User principalSigner = eval.getUser() != null ? eval.getUser() : signer;
+        eval.setSubmittedAt(now);
+        eval.setStatus(Nq52Status.COUNCIL_REVIEWED);
+        eval.setBghScoreA(eval.getSelfScoreA());
+        eval.setBghScoreB(eval.getSelfScoreB());
+        eval.setBghScoreCPlus(eval.getSelfScoreCPlus());
+        eval.setBghScoreCMinus(eval.getSelfScoreCMinus());
+        eval.setBghTotalScore(eval.getSelfTotalScore());
+        eval.setBghClassification(eval.getSelfClassification());
+        if (principalSigner != null) {
+            eval.setBghReviewer(principalSigner);
+            eval.setBghReviewerNameSnapshot(principalSigner.getFullName());
+        }
+        eval.setBghReviewedAt(now);
+
+        Map<String, Object> data = parseJson(eval.getCriteriaDataJson());
+        boolean isM02 = isLeaderTemplate(eval);
+        if (data.containsKey("selectedB1")) data.put("bghSelectedB1", data.get("selectedB1"));
+        if (data.containsKey("selectedB2")) data.put("bghSelectedB2", data.get("selectedB2"));
+        if (data.containsKey("selectedB3")) data.put("bghSelectedB3", data.get("selectedB3"));
+        if (isM02) {
+            if (data.containsKey("selectedBII")) data.put("bghSelectedBII", data.get("selectedBII"));
+            if (data.containsKey("selectedBIII")) data.put("bghSelectedBIII", data.get("selectedBIII"));
+            if (data.containsKey("selectedBIV")) data.put("bghSelectedBIV", data.get("selectedBIV"));
+        }
+        if (data.containsKey("selfScores") && data.get("selfScores") instanceof Map<?, ?> rawSelf) {
+            data.put("bghScores", new HashMap<>(rawSelf));
+        }
+        try {
+            eval.setCriteriaDataJson(objectMapper.writeValueAsString(data));
+        } catch (Exception e) {
+            log.error("Lỗi khi đồng bộ JSON kết luận tự đánh giá của Hiệu trưởng", e);
+        }
     }
 
     public boolean isVicePrincipalOrBgh(User user) {

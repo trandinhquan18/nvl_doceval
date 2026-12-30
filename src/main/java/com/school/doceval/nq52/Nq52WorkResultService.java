@@ -101,7 +101,10 @@ public class Nq52WorkResultService {
             campusId = reviewer.getCampus().getId();
         }
 
-        List<Nq52WorkResult> list = workResultRepository.findDepartmentWorkResultsFiltered(campusId, deptId, filterStatus, filterMonth, filterYear);
+        List<Nq52WorkResult> list = workResultRepository.findDepartmentWorkResultsFiltered(campusId, deptId, filterStatus, filterMonth, filterYear)
+                .stream()
+                .filter(wr -> !isPrincipalTarget(wr))
+                .toList();
 
         if (!isSysAdmin) {
             if (isPrincipal) {
@@ -286,10 +289,11 @@ public class Nq52WorkResultService {
             if (wr.getBghNotes() != null && wr.getBghNotes().startsWith("Cần chỉnh sửa lại")) {
                 wr.setBghNotes(null);
             }
-            if (isPrincipal(currentUser)) {
+            if (isPrincipalTarget(wr) || isPrincipal(currentUser)) {
+                User principalSigner = wr.getUser() != null ? wr.getUser() : currentUser;
                 wr.setStatus(Nq52Status.COUNCIL_REVIEWED);
-                wr.setBghReviewer(currentUser);
-                wr.setBghReviewerNameSnapshot(currentUser.getFullName());
+                wr.setBghReviewer(principalSigner);
+                wr.setBghReviewerNameSnapshot(principalSigner.getFullName());
                 wr.setBghReviewedAt(now);
                 log.info("Hiệu trưởng {} đã tự đánh giá và lưu hoàn tất bảng kết quả Tháng {}/{}",
                         currentUser.getEmail(), wr.getEvaluationMonth(), wr.getEvaluationYear());
@@ -312,6 +316,10 @@ public class Nq52WorkResultService {
     public Nq52WorkResult reviewWorkResult(Long id, String notes, User reviewer) {
         Nq52WorkResult wr = workResultRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bảng kết quả ID: " + id));
+
+        if (isPrincipalTarget(wr)) {
+            throw new IllegalStateException("Bảng tự đánh giá kết quả của Hiệu trưởng được tự hoàn tất trực tiếp, không qua duyệt các cấp.");
+        }
 
         if (!canReview(reviewer, wr) && !canBghReview(reviewer, wr)) {
             throw new AccessDeniedException("Bạn không có quyền thẩm định bảng kết quả của giáo viên này.");
@@ -408,6 +416,10 @@ public class Nq52WorkResultService {
     public Nq52WorkResult rejectWorkResult(Long id, String reason, User reviewer) {
         Nq52WorkResult wr = workResultRepository.findByIdWithDetails(id)
                 .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bảng kết quả ID: " + id));
+
+        if (isPrincipalTarget(wr)) {
+            throw new IllegalStateException("Bảng tự đánh giá kết quả của Hiệu trưởng không thuộc luồng duyệt các cấp.");
+        }
 
         if (!canReview(reviewer, wr) && !canBghReview(reviewer, wr)) {
             throw new AccessDeniedException("Bạn không có quyền thao tác trên bảng kết quả này.");
@@ -635,6 +647,7 @@ public class Nq52WorkResultService {
 
     public boolean canReview(User user, Nq52WorkResult wr) {
         if (user == null || wr == null) return false;
+        if (isPrincipalTarget(wr)) return false;
         if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
         if (isSystemAdmin(user)) return wr.getStatus() != Nq52Status.DRAFT;
         if (isDeptHeadTarget(wr)) {
@@ -648,6 +661,7 @@ public class Nq52WorkResultService {
 
     public boolean canDeptReview(User user, Nq52WorkResult wr) {
         if (user == null || wr == null) return false;
+        if (isPrincipalTarget(wr)) return false;
         if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
         if (isDeptHeadTarget(wr)) {
             return isVicePrincipalOrBgh(user) && sameCampus(user, wr)
@@ -658,6 +672,7 @@ public class Nq52WorkResultService {
 
     public boolean canBghReview(User user, Nq52WorkResult wr) {
         if (user == null || wr == null) return false;
+        if (isPrincipalTarget(wr)) return false;
         if (!hasPermission(user, PERM_NQ52_REVIEW)) return false;
         if (isSystemAdmin(user)) {
             return wr.getStatus() != Nq52Status.DRAFT;
@@ -681,6 +696,10 @@ public class Nq52WorkResultService {
 
     public boolean isPrincipal(User user) {
         return user != null && user.isPrincipalByPositionGroup();
+    }
+
+    public boolean isPrincipalTarget(Nq52WorkResult wr) {
+        return wr != null && isPrincipal(wr.getUser());
     }
 
     public boolean isVicePrincipalOrBgh(User user) {
