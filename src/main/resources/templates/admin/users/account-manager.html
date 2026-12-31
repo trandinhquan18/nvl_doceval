@@ -261,7 +261,8 @@
         <form id="accFilterForm" th:action="@{/admin/accounts}" method="get" class="acc-filter-grid">
             <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label" style="font-size: 12px;">Tìm kiếm (Họ tên, Email, Mã định danh)</label>
-                <input type="text" name="search" th:value="${search}" class="form-control" placeholder="Nhập họ tên, email hoặc mã Bộ GD&ĐT...">
+                <input type="text" name="search" th:value="${search}" class="form-control" autocomplete="off"
+                       placeholder="Nhập họ tên (có/không dấu), email hoặc mã Bộ GD&ĐT rồi nhấn Enter...">
             </div>
             <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label" style="font-size: 12px;">Tổ chuyên môn</label>
@@ -836,10 +837,11 @@
                 });
                 const searchInput = accFilterForm.querySelector('input[name="search"]');
                 if (searchInput) {
-                    let searchTimer = null;
-                    searchInput.addEventListener('input', function () {
-                        clearTimeout(searchTimer);
-                        searchTimer = setTimeout(submitFilter, 450);
+                    searchInput.addEventListener('keydown', function (e) {
+                        if (e.key === 'Enter') {
+                            e.preventDefault();
+                            submitFilter();
+                        }
                     });
                 }
             }

@@ -37,6 +37,9 @@ public class Nq52WorkResultService {
     private final com.school.doceval.nq52.signature.Nq52DigitalSignatureRepository signatureRepository;
     private final com.school.doceval.notification.NotificationRepository notificationRepository;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.school.doceval.nq52.signature.Nq52OoxmlSigningService ooxmlSigningService;
+
     public Nq52WorkResultService(Nq52WorkResultRepository workResultRepository,
                                  ObjectMapper objectMapper,
                                  Nq52ExcelExportService excelExportService,
@@ -455,13 +458,31 @@ public class Nq52WorkResultService {
 
     public Nq52WorkResult exportAndSaveExcel(Long id, User currentUser) {
         Nq52WorkResult wr = getWorkResultForView(id, currentUser);
+        // Nếu bảng kết quả đã có file Excel nhúng chữ ký số mật mã thật (XMLDSig) -> giữ nguyên, không ghi đè mất chữ ký!
+        if (wr.getExportedFileData() != null
+                && ooxmlSigningService != null
+                && ooxmlSigningService.hasXmlSignatures(wr.getExportedFileData())) {
+            return wr;
+        }
         ensureDefaultTasksIfEmpty(wr);
         Nq52WorkResultForm form = populateForm(wr);
 
         List<com.school.doceval.nq52.signature.Nq52DigitalSignature> signatures =
                 signatureRepository.findByDocumentTypeAndDocumentIdOrderBySignedAtAsc("WORK_RESULT", id);
         byte[] excelBytes = excelExportService.generateWorkResultExcel(wr, form, signatures);
+        return persistExcelBytes(wr, excelBytes);
+    }
 
+    /**
+     * Lưu trực tiếp file Excel (.xlsx) đã được nhúng chữ ký số mật mã thật (XMLDSig từ Viettel/VNPT)
+     */
+    public Nq52WorkResult saveSignedExcelBytes(Long id, byte[] signedExcelBytes, User currentUser) {
+        Nq52WorkResult wr = workResultRepository.findByIdWithDetails(id)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy bảng kết quả ID: " + id));
+        return persistExcelBytes(wr, signedExcelBytes);
+    }
+
+    private Nq52WorkResult persistExcelBytes(Nq52WorkResult wr, byte[] excelBytes) {
         String cleanName = removeAccents(wr.getTeacherNameSnapshot()).replaceAll("[^a-zA-Z0-9_]", "_");
         String filename = "Bang_Tu_Danh_Gia_Ket_Qua_Thang_" + wr.getEvaluationMonth() + "_" + wr.getEvaluationYear() + "_" + cleanName + ".xlsx";
 
@@ -471,7 +492,6 @@ public class Nq52WorkResultService {
         wr.setExportedAt(Instant.now());
         wr.setExportedFileData(excelBytes);
 
-        // Lưu file vật lý vào uploads/nq52/nq52_tudanhgiaketqua/
         try {
             if (appProperties != null && appProperties.getStorage() != null && appProperties.getStorage().getRoot() != null) {
                 Path rootPath = Paths.get(appProperties.getStorage().getRoot()).toAbsolutePath().normalize();
@@ -494,7 +514,11 @@ public class Nq52WorkResultService {
 
     public byte[] getExportedFileData(Long id, User currentUser) {
         Nq52WorkResult wr = getWorkResultForView(id, currentUser);
-        // Luôn làm mới file kèm chữ ký số mới nhất
+        if (wr.getExportedFileData() != null
+                && ooxmlSigningService != null
+                && ooxmlSigningService.hasXmlSignatures(wr.getExportedFileData())) {
+            return wr.getExportedFileData();
+        }
         wr = exportAndSaveExcel(id, currentUser);
         return wr.getExportedFileData();
     }

@@ -6,11 +6,12 @@ import com.school.doceval.department.DepartmentRepository;
 import com.school.doceval.role.RoleRepository;
 import com.school.doceval.security.CurrentUser;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import jakarta.persistence.criteria.Expression;
 import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -25,10 +26,13 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.io.IOException;
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 @Controller
 @RequestMapping("/admin/accounts")
@@ -73,43 +77,11 @@ public class AdminAccountController {
             Model model) {
 
         String cleanSearch = (search != null && !search.isBlank())
-                ? search.trim().replaceAll("\\s+", " ").toLowerCase(Locale.ROOT)
+                ? search.trim().replaceAll("\\s+", " ")
                 : null;
 
-        Specification<User> spec = (root, query, cb) -> {
+        Specification<User> baseSpec = (root, query, cb) -> {
             List<Predicate> predicates = new ArrayList<>();
-            if (cleanSearch != null) {
-                String pattern = "%" + escapeLike(cleanSearch) + "%";
-                Expression<String> emailExpr = cb.lower(cb.coalesce(root.get("email"), ""));
-                Expression<String> lastNameExpr = cb.lower(cb.coalesce(root.get("lastName"), ""));
-                Expression<String> givenNameExpr = cb.lower(cb.coalesce(root.get("givenName"), ""));
-                Expression<String> fullNameExpr = cb.trim(cb.concat(cb.concat(lastNameExpr, " "), givenNameExpr));
-                Expression<String> reversedNameExpr = cb.trim(cb.concat(cb.concat(givenNameExpr, " "), lastNameExpr));
-                Expression<String> moetIdExpr = cb.lower(cb.coalesce(root.get("moetId"), ""));
-
-                List<Predicate> searchOr = new ArrayList<>();
-                searchOr.add(cb.like(emailExpr, pattern, '\\'));
-                searchOr.add(cb.like(lastNameExpr, pattern, '\\'));
-                searchOr.add(cb.like(givenNameExpr, pattern, '\\'));
-                searchOr.add(cb.like(fullNameExpr, pattern, '\\'));
-                searchOr.add(cb.like(reversedNameExpr, pattern, '\\'));
-                searchOr.add(cb.like(moetIdExpr, pattern, '\\'));
-
-                String[] tokens = cleanSearch.split(" ");
-                if (tokens.length > 1) {
-                    List<Predicate> tokenAnd = new ArrayList<>();
-                    for (String token : tokens) {
-                        if (!token.isEmpty()) {
-                            tokenAnd.add(cb.like(fullNameExpr, "%" + escapeLike(token) + "%", '\\'));
-                        }
-                    }
-                    if (!tokenAnd.isEmpty()) {
-                        searchOr.add(cb.and(tokenAnd.toArray(new Predicate[0])));
-                    }
-                }
-
-                predicates.add(cb.or(searchOr.toArray(new Predicate[0])));
-            }
             if (departmentId != null) {
                 predicates.add(cb.equal(root.join("department", JoinType.LEFT).get("id"), departmentId));
             }
@@ -122,10 +94,36 @@ public class AdminAccountController {
             return cb.and(predicates.toArray(new Predicate[0]));
         };
 
-        Page<User> accountsPage = userRepository.findAll(
-                spec,
-                PageRequest.of(Math.max(0, page), Math.min(Math.max(1, size), 100), Sort.by(Sort.Direction.ASC, "id"))
-        );
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(Math.max(1, size), 100);
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(Sort.Direction.ASC, "id"));
+
+        Page<User> accountsPage;
+        if (cleanSearch == null) {
+            accountsPage = userRepository.findAll(baseSpec, pageable);
+        } else {
+            String normalizedQuery = normalizeSearchText(cleanSearch);
+            String[] queryTokens = normalizedQuery.split(" ");
+            List<User> candidates = userRepository.findAll(baseSpec, Sort.by(Sort.Direction.ASC, "id"));
+
+            record ScoredUser(User user, int score) {}
+            List<ScoredUser> matched = new ArrayList<>();
+            for (User u : candidates) {
+                int score = computeSearchMatchScore(u, normalizedQuery, queryTokens);
+                if (score >= 0) {
+                    matched.add(new ScoredUser(u, score));
+                }
+            }
+            matched.sort(Comparator.comparingInt(ScoredUser::score)
+                    .thenComparing(su -> su.user().getId() != null ? su.user().getId() : 0L));
+
+            int start = (int) pageable.getOffset();
+            int end = Math.min(start + pageable.getPageSize(), matched.size());
+            List<User> pageContent = (start >= matched.size())
+                    ? List.of()
+                    : matched.subList(start, end).stream().map(ScoredUser::user).toList();
+            accountsPage = new PageImpl<>(pageContent, pageable, matched.size());
+        }
 
         model.addAttribute("pageTitle", "Quản lý tài khoản người dùng");
         model.addAttribute("accountsPage", accountsPage);
@@ -397,10 +395,53 @@ public class AdminAccountController {
         return "redirect:/admin/accounts/email-logs";
     }
 
-    private static String escapeLike(String value) {
-        return value
-                .replace("\\", "\\\\")
-                .replace("%", "\\%")
-                .replace("_", "\\_");
+    private static final Pattern DIACRITICS_PATTERN = Pattern.compile("\\p{InCombiningDiacriticalMarks}+");
+
+    private static String normalizeSearchText(String input) {
+        if (input == null || input.isBlank()) {
+            return "";
+        }
+        String decomposed = Normalizer.normalize(input.trim(), Normalizer.Form.NFD);
+        return DIACRITICS_PATTERN.matcher(decomposed)
+                .replaceAll("")
+                .replace('đ', 'd')
+                .replace('Đ', 'D')
+                .toLowerCase(Locale.ROOT)
+                .replaceAll("\\s+", " ");
+    }
+
+    /**
+     * Tính điểm khớp tìm kiếm không phân biệt dấu tiếng Việt (trả về -1 nếu không khớp; số càng nhỏ càng ưu tiên):
+     * 0 = khớp chính xác; 1 = khớp tiền tố tên/email/mã; 2 = khớp chuỗi con; 3 = khớp đủ các từ khóa theo bất kỳ thứ tự nào.
+     */
+    private static int computeSearchMatchScore(User user, String normalizedQuery, String[] queryTokens) {
+        if (user == null || normalizedQuery.isEmpty()) {
+            return -1;
+        }
+        String fullName = normalizeSearchText(user.getFullName());
+        String givenName = normalizeSearchText(user.getGivenName());
+        String email = normalizeSearchText(user.getEmail());
+        String moetId = normalizeSearchText(user.getMoetId());
+
+        if (fullName.equals(normalizedQuery) || email.equals(normalizedQuery) || moetId.equals(normalizedQuery)) {
+            return 0;
+        }
+        if (givenName.startsWith(normalizedQuery) || fullName.startsWith(normalizedQuery)
+                || email.startsWith(normalizedQuery) || moetId.startsWith(normalizedQuery)) {
+            return 1;
+        }
+        if (fullName.contains(normalizedQuery) || email.contains(normalizedQuery) || moetId.contains(normalizedQuery)) {
+            return 2;
+        }
+        if (queryTokens.length > 1) {
+            String combined = fullName + " " + email + " " + moetId;
+            for (String token : queryTokens) {
+                if (!token.isEmpty() && !combined.contains(token)) {
+                    return -1;
+                }
+            }
+            return 3;
+        }
+        return -1;
     }
 }

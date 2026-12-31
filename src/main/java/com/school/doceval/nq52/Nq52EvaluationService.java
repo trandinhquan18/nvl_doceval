@@ -64,6 +64,9 @@ public class Nq52EvaluationService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private Nq52WorkResultRepository workResultRepository;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private com.school.doceval.nq52.signature.Nq52OoxmlSigningService ooxmlSigningService;
+
     public Nq52EvaluationService(Nq52EvaluationRepository evaluationRepository,
                                  DepartmentRepository departmentRepository,
                                  CampusRepository campusRepository,
@@ -1203,12 +1206,30 @@ public class Nq52EvaluationService {
      */
     public Nq52Evaluation exportAndSaveDocx(Long id, User currentUser) {
         Nq52Evaluation eval = getEvaluationForView(id, currentUser);
+        // Nếu phiếu đã có file Word được nhúng chữ ký số mật mã thật (XMLDSig) -> giữ nguyên, không ghi đè mất chữ ký!
+        if (eval.getExportedFileData() != null
+                && ooxmlSigningService != null
+                && ooxmlSigningService.hasXmlSignatures(eval.getExportedFileData())) {
+            return eval;
+        }
         Nq52EvaluationForm form = populateForm(eval);
 
         List<com.school.doceval.nq52.signature.Nq52DigitalSignature> signatures =
                 signatureRepository.findByDocumentTypeAndDocumentIdOrderBySignedAtAsc("EVALUATION", id);
         byte[] docxBytes = docxExportService.generateM03Docx(eval, form, signatures);
+        return persistDocxBytes(eval, docxBytes, currentUser);
+    }
 
+    /**
+     * Lưu trực tiếp file Word (.docx) đã được nhúng chữ ký số mật mã thật (XMLDSig từ Viettel/VNPT)
+     */
+    public Nq52Evaluation saveSignedDocxBytes(Long id, byte[] signedDocxBytes, User currentUser) {
+        Nq52Evaluation eval = evaluationRepository.findByIdWithDetails(id)
+                .orElseThrow(() -> new IllegalArgumentException("Không tìm thấy phiếu đánh giá ID: " + id));
+        return persistDocxBytes(eval, signedDocxBytes, currentUser);
+    }
+
+    private Nq52Evaluation persistDocxBytes(Nq52Evaluation eval, byte[] docxBytes, User currentUser) {
         String cleanName = removeAccents(eval.getTeacherNameSnapshot()).replaceAll("[^a-zA-Z0-9_]", "_");
         String filename = "Phieu_Danh_Gia_NQ52_Thang_" + eval.getEvaluationMonth() + "_" + eval.getEvaluationYear() + "_" + cleanName + ".docx";
 
@@ -1218,7 +1239,6 @@ public class Nq52EvaluationService {
         eval.setExportedAt(Instant.now());
         eval.setExportedFileData(docxBytes);
 
-        // Lưu bản sao trên hệ thống lưu trữ tệp theo cấu trúc thư mục con NQ52
         try {
             if (appProperties != null && appProperties.getStorage() != null && appProperties.getStorage().getRoot() != null) {
                 Path rootPath = Paths.get(appProperties.getStorage().getRoot()).toAbsolutePath().normalize();
@@ -1230,7 +1250,6 @@ public class Nq52EvaluationService {
                 Path targetPath = targetDir.resolve(storedFilename);
                 Files.write(targetPath, docxBytes);
 
-                // Lưu đường dẫn tương đối từ thư mục root (e.g. nq52/nq52_canhandanhgia/uuid.docx)
                 eval.setExportedFilePath(subfolder + "/" + storedFilename);
                 log.info("Đã lưu file Word NQ52 vào đĩa: {}/{}", subfolder, storedFilename);
             }
@@ -1242,11 +1261,15 @@ public class Nq52EvaluationService {
     }
 
     /**
-     * Lấy dữ liệu file đã xuất lưu trong CSDL hoặc đọc từ file vật lý
+     * Lấy dữ liệu file đã xuất lưu trong CSDL (ưu tiên trả về đúng bản đã nhúng chữ ký số thật)
      */
     public byte[] getExportedFileData(Long id, User currentUser) {
         Nq52Evaluation eval = getEvaluationForView(id, currentUser);
-        // Luôn làm mới file Word kèm đầy đủ con dấu chữ ký số mới nhất
+        if (eval.getExportedFileData() != null
+                && ooxmlSigningService != null
+                && ooxmlSigningService.hasXmlSignatures(eval.getExportedFileData())) {
+            return eval.getExportedFileData();
+        }
         eval = exportAndSaveDocx(id, currentUser);
         return eval.getExportedFileData();
     }

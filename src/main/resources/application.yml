@@ -150,6 +150,7 @@ app:
     viettel-cloud-ca:
       enabled: true
       base-url: ${VIETTEL_CA_URL:https://remotesigning.viettel.vn}
+      profile-id: ${VIETTEL_PROFILE_ID:ADSS RAS Profile 001}
       client-id: ${VIETTEL_CLIENT_ID:}
       client-secret: ${VIETTEL_CLIENT_SECRET:}
       timeout-seconds: 15

@@ -43,6 +43,15 @@ public class Nq52SignatureService {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private Nq52UserSignatureProfileRepository profileRepository;
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private Nq52OoxmlSigningService ooxmlSigningService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private Nq52DocxExportService docxExportService;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private Nq52ExcelExportService excelExportService;
+
     // Cache giao dịch Remote Signing tạm thời: transactionId -> TransactionInfo
     private final Map<String, RemoteTransactionInfo> remoteTransactions = new ConcurrentHashMap<>();
 
@@ -212,14 +221,15 @@ public class Nq52SignatureService {
 
         String docType = request.getDocumentType();
         Long docId = request.getDocumentId();
-        String provider = request.getProvider();
-        if (provider == null || provider.isBlank() || "VNPT_SMARTCA".equalsIgnoreCase(provider)) {
-            if (savedProfile != null && savedProfile.getCaProvider() != null
-                    && !savedProfile.getCaProvider().isBlank()) {
-                provider = savedProfile.getCaProvider();
-            } else {
-                provider = "VNPT_SMARTCA";
-            }
+        String provider = null;
+        if (savedProfile != null && savedProfile.getCaProvider() != null && !savedProfile.getCaProvider().isBlank()) {
+            provider = resolveCanonicalProvider(savedProfile.getCaProvider());
+        }
+        if (provider == null || provider.isBlank()) {
+            provider = resolveCanonicalProvider(request.getProvider());
+        }
+        if (provider == null || provider.isBlank()) {
+            throw new IllegalStateException("Bạn chưa cấu hình nhà phát hành chữ ký số. Vui lòng vào trang Quản lý Chữ ký số để liên kết tài khoản CA.");
         }
         boolean isAdmin = isAdmin(user);
 
@@ -275,12 +285,22 @@ public class Nq52SignatureService {
         // và ký số hoặc dùng cấu hình đã lưu
         CaSignResult caResult = null;
         String workUnit = "Trường THCS Nguyễn Văn Linh";
+        String docName = (wr != null)
+                ? ("Mau_01TKNV_T" + wr.getEvaluationMonth() + "_" + wr.getEvaluationYear() + "_" + removeAccents(wr.getTeacherNameSnapshot()))
+                : ("Phieu_Danh_Gia_NQ52_T" + eval.getEvaluationMonth() + "_" + eval.getEvaluationYear() + "_" + removeAccents(eval.getTeacherNameSnapshot()));
 
-        if (passwordProvided) {
-            if ("VIETTEL_CLOUD_CA".equalsIgnoreCase(provider)) {
-                caResult = viettelClient.authenticateAndSign(signUsername.trim(), request.getPassword().trim(),
-                        hashSha256, user.getFullName(), workUnit);
-            } else if ("VN_EID".equalsIgnoreCase(provider)) {
+        if (isViettelProvider(provider)) {
+            // Viettel MySign: BẮT BUỘC gọi API thật (Login -> CertificateInfo -> SignHash đồng bộ), không dùng dữ liệu mock
+            String preferredSerial = savedProfile != null ? savedProfile.getCertSerial() : null;
+            caResult = viettelClient.signDocumentSync(
+                    signUsername.trim(), hashSha256, docType + "_" + docId, docName, preferredSerial);
+            if (!caResult.isSuccess()) {
+                throw new IllegalArgumentException(caResult.getErrorMessage() != null
+                        ? caResult.getErrorMessage()
+                        : "Ký số qua Cổng API Viettel MySign thất bại.");
+            }
+        } else if (passwordProvided) {
+            if ("VN_EID".equalsIgnoreCase(provider)) {
                 caResult = vneidClient.authenticateAndSign(signUsername.trim(), request.getPassword().trim(),
                         hashSha256, user.getFullName(), workUnit);
             } else {
@@ -296,55 +316,8 @@ public class Nq52SignatureService {
                         : "Xác thực tài khoản chứng thư số qua Cổng API nhà phát hành thất bại.");
             }
         } else {
-            // Khi người dùng KHÔNG nhập mật khẩu: Ký bằng cấu hình chứng thư số đã lưu và
-            // duyệt trong DB
-            if (hasSavedCert) {
-                org.slf4j.LoggerFactory.getLogger(Nq52SignatureService.class)
-                        .info("Ký số bằng cấu hình chứng thư số đã lưu DB cho user ID: {}", user.getId());
-                String certSubject = savedProfile.getCertSubject() != null && !savedProfile.getCertSubject().isBlank()
-                        ? savedProfile.getCertSubject()
-                        : ("CN=" + user.getFullName() + ", UID=" + signUsername + ", O=" + workUnit + ", C=VN");
-                String certSerial = savedProfile.getCertSerial();
-                String certIssuer = savedProfile.getCaProvider() != null && !savedProfile.getCaProvider().isBlank()
-                        ? (savedProfile.getCaProvider() + " Root CA")
-                        : "VNPT SmartCA RS Root CA, C=VN";
-                Instant validFrom = Instant.now().minus(30, ChronoUnit.DAYS);
-                Instant validTo = Instant.now().plus(700, ChronoUnit.DAYS);
-                if (savedProfile.getValidFrom() != null && !savedProfile.getValidFrom().isBlank()) {
-                    try {
-                        validFrom = java.time.LocalDate
-                                .parse(savedProfile.getValidFrom(),
-                                        java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-                                .atStartOfDay(java.time.ZoneId.systemDefault()).toInstant();
-                    } catch (Exception ignored) {
-                    }
-                }
-                if (savedProfile.getValidTo() != null && !savedProfile.getValidTo().isBlank()) {
-                    try {
-                        validTo = java.time.LocalDate
-                                .parse(savedProfile.getValidTo(),
-                                        java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-                                .atTime(23, 59, 59).atZone(java.time.ZoneId.systemDefault()).toInstant();
-                    } catch (Exception ignored) {
-                    }
-                }
-                String sigVal = generateCryptographicSignatureValue(hashSha256, user.getId());
-                String timestampToken = "TSA-CA-" + System.currentTimeMillis();
-
-                caResult = CaSignResult.success(certSubject, certSerial, certIssuer, validFrom, validTo, sigVal,
-                        timestampToken);
-            } else {
-                String certSubject = "CN=" + user.getFullName();
-                String certSerial = "NVL-CERT-" + user.getId() + "-" + System.currentTimeMillis();
-                String certIssuer = "Hệ thống Ký số Nội bộ - Trường THCS Nguyễn Văn Linh";
-                Instant validFrom = Instant.now();
-                Instant validTo = validFrom.plus(365, ChronoUnit.DAYS);
-                String sigVal = generateCryptographicSignatureValue(hashSha256, user.getId());
-                String timestampToken = "TSA-NVL-" + System.currentTimeMillis();
-
-                caResult = CaSignResult.success(certSubject, certSerial, certIssuer, validFrom, validTo, sigVal,
-                        timestampToken);
-            }
+            throw new IllegalArgumentException(
+                    "Vui lòng nhập mật khẩu / mã PIN tài khoản " + formatProviderName(provider) + " để xác thực ký số qua Cổng nhà phát hành.");
         }
 
         // 3. Khởi tạo đối tượng Chữ ký số điện tử
@@ -529,10 +502,10 @@ public class Nq52SignatureService {
      */
     public RemoteSignInitiateResponse initiateRemoteSigning(RemoteSignInitiateRequest request, User user) {
         String txId = "SMARTCA-" + System.currentTimeMillis() + "-" + (1000 + new Random().nextInt(9000));
-        String provider = request.getProvider() != null ? request.getProvider() : "VNPT_SMARTCA";
 
         // Tính toán hash trước để gửi cho Provider
         String hashSha256 = "";
+        String docName = "Tai_lieu_danh_gia_NQ52";
         boolean isUserAdmin = isAdmin(user);
         if ("WORK_RESULT".equalsIgnoreCase(request.getDocumentType())) {
             Nq52WorkResult wr = workResultRepository.findById(request.getDocumentId())
@@ -544,6 +517,7 @@ public class Nq52SignatureService {
                 }
             }
             hashSha256 = computeWorkResultHash(wr);
+            docName = "Mau_01TKNV_T" + wr.getEvaluationMonth() + "_" + wr.getEvaluationYear() + "_" + removeAccents(wr.getTeacherNameSnapshot());
         } else if ("EVALUATION".equalsIgnoreCase(request.getDocumentType())) {
             Nq52Evaluation eval = evaluationRepository.findById(request.getDocumentId())
                     .orElseThrow(() -> new IllegalArgumentException(
@@ -554,57 +528,130 @@ public class Nq52SignatureService {
                 }
             }
             hashSha256 = computeEvaluationHash(eval);
+            docName = "Phieu_Danh_Gia_NQ52_T" + eval.getEvaluationMonth() + "_" + eval.getEvaluationYear() + "_" + removeAccents(eval.getTeacherNameSnapshot());
         }
 
-        // Gọi API của Provider tương ứng (VNPT SmartCA, Viettel Cloud-CA, VNeID)
+        // Luôn lấy dữ liệu thật từ hồ sơ cấu hình chữ ký số của người dùng (/nq52/digital-signature)
+        String provider = null;
         String userIdentifier = null;
         String certSerial = null;
         String caPassword = null;
         if (profileRepository != null) {
-            try {
-                var pOpt = profileRepository.findByUserId(user.getId());
-                if (pOpt.isPresent()) {
-                    var p = pOpt.get();
-                    if (provider == null || provider.isBlank() || "VNPT_SMARTCA".equalsIgnoreCase(provider)) {
-                        if (p.getCaProvider() != null && !p.getCaProvider().isBlank()) {
-                            provider = p.getCaProvider();
-                        }
-                    }
-                    if (p.getCaUsername() != null && !p.getCaUsername().isBlank()) {
-                        userIdentifier = p.getCaUsername();
-                    }
-                    if (p.getCertSerial() != null && !p.getCertSerial().isBlank()) {
-                        certSerial = p.getCertSerial();
-                    }
-                    if (p.getCaPassword() != null && !p.getCaPassword().isBlank()) {
-                        caPassword = p.getCaPassword();
-                    }
+            var pOpt = profileRepository.findByUserId(user.getId());
+            if (pOpt.isPresent()) {
+                var p = pOpt.get();
+                if (!p.isLinkValid()) {
+                    throw new IllegalStateException("Tài khoản chữ ký số chưa được liên kết hoặc đã hết hạn liên kết. Vui lòng vào trang Quản lý Chữ ký số để liên kết lại.");
                 }
-            } catch (Exception ignored) {
+                if (p.getCaProvider() != null && !p.getCaProvider().isBlank()) {
+                    provider = resolveCanonicalProvider(p.getCaProvider());
+                }
+                if (p.getCaUsername() != null && !p.getCaUsername().isBlank()) {
+                    userIdentifier = p.getCaUsername().trim();
+                }
+                if (p.getCertSerial() != null && !p.getCertSerial().isBlank()) {
+                    certSerial = p.getCertSerial().trim();
+                }
+                if (p.getCaPassword() != null && !p.getCaPassword().isBlank()) {
+                    caPassword = p.getCaPassword();
+                }
             }
         }
-        if (userIdentifier == null || userIdentifier.isBlank()) {
-            userIdentifier = user.getEmail() != null ? user.getEmail() : ("user-" + user.getId());
+        if (provider == null || provider.isBlank()) {
+            provider = resolveCanonicalProvider(request.getProvider());
         }
+        if (provider == null || provider.isBlank()) {
+            throw new IllegalStateException("Không xác định được nhà phát hành chữ ký số trong hồ sơ của bạn. Vui lòng cấu hình tại trang Quản lý Chữ ký số.");
+        }
+        if (userIdentifier == null || userIdentifier.isBlank()) {
+            throw new IllegalStateException("Không tìm thấy tài khoản / User ID chữ ký số trong hồ sơ của bạn. Vui lòng liên kết lại tại trang Quản lý Chữ ký số.");
+        }
+
         com.school.doceval.nq52.signature.provider.VnptSmartCaClient.ProviderSignResult signResult;
         if ("VIETTEL_CLOUD_CA".equalsIgnoreCase(provider)) {
-            signResult = viettelClient.initiateSign(txId, hashSha256, userIdentifier, user.getFullName(), certSerial, caPassword);
+            byte[] fileBytesToSign = null;
+            String fileExt = null;
+            try {
+                // Tạo bản xem trước chữ ký của người đang ký (kèm ảnh chữ ký tay từ hồ sơ /nq52/digital-signature)
+                // để vẽ ảnh chữ ký đúng vị trí trên file Word/Excel TRƯỚC khi tính mã băm ký số thật
+                Nq52DigitalSignature previewSig = new Nq52DigitalSignature();
+                previewSig.setStatus(Nq52SignatureStatus.VALID);
+                previewSig.setSigner(user);
+                previewSig.setSignerNameSnapshot(user.getFullName());
+                previewSig.setCaProvider(formatProviderName(provider));
+                previewSig.setCertSerial(certSerial);
+                previewSig.setSignatureImageBase64(resolveSignerSignatureImage(user));
+                previewSig.setSignedAt(Instant.now());
+
+                if ("WORK_RESULT".equalsIgnoreCase(request.getDocumentType())) {
+                    fileExt = ".xlsx";
+                    Nq52WorkResult wrForFile = workResultRepository.findByIdWithDetails(request.getDocumentId()).orElse(null);
+                    if (wrForFile != null && excelExportService != null) {
+                        Nq52SigningRole roleForRender = null;
+                        if (request.getSignerRole() != null && !request.getSignerRole().isBlank()) {
+                            try {
+                                roleForRender = Nq52SigningRole.valueOf(request.getSignerRole().trim().toUpperCase());
+                            } catch (Exception ignored) {}
+                        }
+                        if (roleForRender == null) {
+                            roleForRender = determineSigningRole(user, wrForFile.getUser(), wrForFile.getStatus(), isUserAdmin,
+                                    wrForFile.getDepartment() != null ? wrForFile.getDepartment().getId() : null);
+                        }
+                        previewSig.setSigningRole(roleForRender);
+
+                        var wrForm = workResultService.populateForm(wrForFile);
+                        List<Nq52DigitalSignature> sigsForRender = new ArrayList<>(
+                                signatureRepository.findByDocumentTypeAndDocumentIdOrderBySignedAtAsc("WORK_RESULT", wrForFile.getId()));
+                        sigsForRender.add(previewSig);
+                        fileBytesToSign = excelExportService.generateWorkResultExcel(wrForFile, wrForm, sigsForRender);
+                    }
+                } else if ("EVALUATION".equalsIgnoreCase(request.getDocumentType())) {
+                    fileExt = ".docx";
+                    Nq52Evaluation evalForFile = evaluationRepository.findByIdWithDetails(request.getDocumentId()).orElse(null);
+                    if (evalForFile != null && docxExportService != null) {
+                        Nq52SigningRole roleForRender = null;
+                        if (request.getSignerRole() != null && !request.getSignerRole().isBlank()) {
+                            try {
+                                roleForRender = Nq52SigningRole.valueOf(request.getSignerRole().trim().toUpperCase());
+                            } catch (Exception ignored) {}
+                        }
+                        if (roleForRender == null) {
+                            roleForRender = determineSigningRole(user, evalForFile.getUser(), evalForFile.getStatus(), isUserAdmin,
+                                    evalForFile.getDepartment() != null ? evalForFile.getDepartment().getId() : null);
+                        }
+                        previewSig.setSigningRole(roleForRender);
+
+                        var evalForm = evaluationService.populateForm(evalForFile);
+                        List<Nq52DigitalSignature> sigsForRender = new ArrayList<>(
+                                signatureRepository.findByDocumentTypeAndDocumentIdOrderBySignedAtAsc("EVALUATION", evalForFile.getId()));
+                        sigsForRender.add(previewSig);
+                        fileBytesToSign = docxExportService.generateM03Docx(evalForFile, evalForm, sigsForRender);
+                    }
+                }
+            } catch (Exception ex) {
+                log.warn("[Viettel MySign] Không thể dựng file OOXML trước khi ký: {}", ex.getMessage());
+            }
+            signResult = viettelClient.initiateSignWithOoxmlFile(
+                    txId, hashSha256, fileBytesToSign, fileExt, userIdentifier, user.getFullName(), certSerial,
+                    request.getDocumentType() + "_" + request.getDocumentId(), docName);
         } else if ("VN_EID".equalsIgnoreCase(provider)) {
             signResult = vneidClient.initiateSign(txId, hashSha256, userIdentifier, user.getFullName(), certSerial, caPassword);
         } else {
             signResult = vnptClient.initiateSign(txId, hashSha256, userIdentifier, user.getFullName(), certSerial, caPassword);
         }
 
-        RemoteTransactionInfo info = new RemoteTransactionInfo(
-                txId, request.getDocumentType(), request.getDocumentId(), user.getId(), provider,
-                Instant.now().plus(120, ChronoUnit.SECONDS));
-        info.providerTxId = signResult.providerTxId;
-        info.status = signResult.status;
-        info.reviewerNotes = request.getReviewerNotes();
-        info.signerRole = request.getSignerRole();
-        info.selfClassification = request.getSelfClassification();
-        info.reviewerClassification = request.getReviewerClassification();
-        remoteTransactions.put(txId, info);
+        if (signResult.success) {
+            RemoteTransactionInfo info = new RemoteTransactionInfo(
+                    txId, request.getDocumentType(), request.getDocumentId(), user.getId(), provider,
+                    Instant.now().plus(120, ChronoUnit.SECONDS));
+            info.providerTxId = signResult.providerTxId;
+            info.status = signResult.status;
+            info.reviewerNotes = request.getReviewerNotes();
+            info.signerRole = request.getSignerRole();
+            info.selfClassification = request.getSelfClassification();
+            info.reviewerClassification = request.getReviewerClassification();
+            remoteTransactions.put(txId, info);
+        }
 
         RemoteSignInitiateResponse res = new RemoteSignInitiateResponse();
         res.setSuccess(signResult.success);
@@ -666,10 +713,43 @@ public class Nq52SignatureService {
 
         // Kiểm tra trạng thái qua API Provider thật nếu có providerTxId
         if (tx.providerTxId != null) {
+            if (isViettelProvider(tx.provider)) {
+                com.school.doceval.nq52.signature.provider.ViettelCloudCaClient.ViettelSignStatusResult vStatus =
+                        viettelClient.checkSigningStatus(tx.providerTxId);
+                log.info("[RemoteSign Poll Viettel] txId={}, viettelTxId={}, status={}, code={}",
+                        transactionId, tx.providerTxId, vStatus.status, vStatus.viettelStatusCode);
+
+                if ("APPROVED".equalsIgnoreCase(vStatus.status)
+                        && vStatus.signatureValue != null && !vStatus.signatureValue.isBlank()) {
+                    User user = userRepository.findById(tx.userId).orElse(null);
+                    if (user != null) {
+                        tx.status = "APPROVED";
+                        tx.signatureValue = vStatus.signatureValue;
+                        tx.signedFileBytes = vStatus.signedFileBytes;
+                        applyViettelCredentialToTx(tx, vStatus.credential);
+                        Nq52DigitalSignature sig = finalizeRemoteSignature(tx, user, tx.reviewerNotes, httpRequest);
+                        RemoteSignStatusResponse res = new RemoteSignStatusResponse(transactionId, "COMPLETED",
+                                "Ký số thành công qua Viettel MySign!", true);
+                        res.setSignerName(sig.getSignerNameSnapshot());
+                        res.setCaProvider(formatProviderName(sig.getCaProvider()));
+                        res.setSignedAtFormatted(DATE_TIME_FORMATTER.format(sig.getSignedAt()));
+                        return res;
+                    }
+                } else if ("REJECTED".equalsIgnoreCase(vStatus.status) || "FAILED".equalsIgnoreCase(vStatus.status)) {
+                    tx.status = "REJECTED";
+                    return new RemoteSignStatusResponse(transactionId, "REJECTED",
+                            vStatus.message != null ? vStatus.message : "Yêu cầu ký số bị từ chối hoặc thất bại trên Viettel MySign.", false);
+                } else if ("EXPIRED".equalsIgnoreCase(vStatus.status)) {
+                    tx.status = "EXPIRED";
+                    return new RemoteSignStatusResponse(transactionId, "EXPIRED",
+                            vStatus.message != null ? vStatus.message : "Yêu cầu ký số Viettel MySign đã hết hạn.", false);
+                }
+                return new RemoteSignStatusResponse(transactionId, "WAITING",
+                        vStatus.message != null ? vStatus.message : "Đang chờ xác nhận trên ứng dụng Viettel MySign...", false);
+            }
+
             com.school.doceval.nq52.signature.provider.VnptSmartCaClient.ProviderStatusResult providerStatus = null;
-            if ("VIETTEL_CLOUD_CA".equalsIgnoreCase(tx.provider)) {
-                providerStatus = viettelClient.checkStatus(tx.providerTxId);
-            } else if ("VN_EID".equalsIgnoreCase(tx.provider)) {
+            if ("VN_EID".equalsIgnoreCase(tx.provider)) {
                 providerStatus = vneidClient.checkStatus(tx.providerTxId);
             } else {
                 providerStatus = vnptClient.checkStatus(tx.providerTxId);
@@ -743,10 +823,34 @@ public class Nq52SignatureService {
 
         // Kiểm tra xem máy chủ CA thật có phản hồi phê duyệt chưa (nếu có)
         if (tx.providerTxId != null) {
+            if (isViettelProvider(tx.provider)) {
+                com.school.doceval.nq52.signature.provider.ViettelCloudCaClient.ViettelSignStatusResult vStatus =
+                        viettelClient.checkSigningStatus(tx.providerTxId);
+                if ("REJECTED".equalsIgnoreCase(vStatus.status) || "FAILED".equalsIgnoreCase(vStatus.status)
+                        || "EXPIRED".equalsIgnoreCase(vStatus.status)) {
+                    tx.status = vStatus.status;
+                    throw new IllegalStateException(vStatus.message != null ? vStatus.message
+                            : "Yêu cầu ký số bị từ chối hoặc hết hạn trên ứng dụng Viettel MySign.");
+                }
+                if ("APPROVED".equalsIgnoreCase(vStatus.status)
+                        && vStatus.signatureValue != null && !vStatus.signatureValue.isBlank()) {
+                    tx.status = "APPROVED";
+                    tx.signatureValue = vStatus.signatureValue;
+                    applyViettelCredentialToTx(tx, vStatus.credential);
+                    Nq52DigitalSignature sig = finalizeRemoteSignature(tx, user, tx.reviewerNotes, httpRequest);
+                    RemoteSignStatusResponse res = new RemoteSignStatusResponse(transactionId, "COMPLETED",
+                            "Ký số thành công qua Viettel MySign!", true);
+                    res.setSignerName(sig.getSignerNameSnapshot());
+                    res.setCaProvider(formatProviderName(sig.getCaProvider()));
+                    res.setSignedAtFormatted(DATE_TIME_FORMATTER.format(sig.getSignedAt()));
+                    return res;
+                }
+                throw new IllegalStateException(vStatus.message != null ? vStatus.message
+                        : "Chưa nhận được xác nhận từ ứng dụng Viettel MySign. Vui lòng mở app Viettel MySign để xác thực ký số.");
+            }
+
             com.school.doceval.nq52.signature.provider.VnptSmartCaClient.ProviderStatusResult providerStatus = null;
-            if ("VIETTEL_CLOUD_CA".equalsIgnoreCase(tx.provider)) {
-                providerStatus = viettelClient.checkStatus(tx.providerTxId);
-            } else if ("VN_EID".equalsIgnoreCase(tx.provider)) {
+            if ("VN_EID".equalsIgnoreCase(tx.provider)) {
                 providerStatus = vneidClient.checkStatus(tx.providerTxId);
             } else {
                 providerStatus = vnptClient.checkStatus(tx.providerTxId);
@@ -806,24 +910,41 @@ public class Nq52SignatureService {
             return tx.createdSignature;
         }
 
-        // Kiểm tra trạng thái phê duyệt qua máy chủ CA (nếu có)
-        if (tx.providerTxId != null) {
-            try {
-                com.school.doceval.nq52.signature.provider.VnptSmartCaClient.ProviderStatusResult providerStatus = null;
-                if ("VIETTEL_CLOUD_CA".equalsIgnoreCase(tx.provider)) {
-                    providerStatus = viettelClient.checkStatus(tx.providerTxId);
-                } else if ("VN_EID".equalsIgnoreCase(tx.provider)) {
-                    providerStatus = vneidClient.checkStatus(tx.providerTxId);
-                } else {
-                    providerStatus = vnptClient.checkStatus(tx.providerTxId);
-                }
+        // Bắt buộc kiểm tra xác nhận thật từ máy chủ CA (không chấp nhận dữ liệu mock)
+        if (tx.providerTxId == null || tx.providerTxId.isBlank()) {
+            throw new IllegalStateException("Không có mã giao dịch hợp lệ từ Cổng nhà phát hành CA.");
+        }
+        if (isViettelProvider(tx.provider)) {
+            com.school.doceval.nq52.signature.provider.ViettelCloudCaClient.ViettelSignStatusResult vStatus =
+                    viettelClient.checkSigningStatus(tx.providerTxId);
+            if (!"APPROVED".equalsIgnoreCase(vStatus.status)
+                    || vStatus.signatureValue == null || vStatus.signatureValue.isBlank()) {
+                throw new IllegalStateException(vStatus.message != null ? vStatus.message
+                        : "Yêu cầu ký số chưa được xác thực trên ứng dụng Viettel MySign. Vui lòng xác nhận trên app Viettel MySign.");
+            }
+            tx.status = "APPROVED";
+            tx.signatureValue = vStatus.signatureValue;
+            applyViettelCredentialToTx(tx, vStatus.credential);
+        } else {
+            com.school.doceval.nq52.signature.provider.VnptSmartCaClient.ProviderStatusResult providerStatus =
+                    "VN_EID".equalsIgnoreCase(tx.provider)
+                            ? vneidClient.checkStatus(tx.providerTxId)
+                            : vnptClient.checkStatus(tx.providerTxId);
+            if (providerStatus == null || !"APPROVED".equalsIgnoreCase(providerStatus.status)) {
                 if (providerStatus != null && "REJECTED".equalsIgnoreCase(providerStatus.status)) {
                     throw new IllegalStateException("Cổng chữ ký số " + formatProviderName(tx.provider)
                             + " thông báo yêu cầu ký đã bị từ chối.");
                 }
-            } catch (IllegalStateException e) {
-                throw e;
-            } catch (Exception ignored) {}
+                throw new IllegalStateException("Chưa nhận được xác nhận phê duyệt từ Cổng "
+                        + formatProviderName(tx.provider) + ". Vui lòng xác thực trên ứng dụng di động.");
+            }
+            tx.status = "APPROVED";
+            if (providerStatus.signatureValue != null && !providerStatus.signatureValue.isBlank()) {
+                tx.signatureValue = providerStatus.signatureValue;
+            }
+            if (providerStatus.certSerial != null && !providerStatus.certSerial.isBlank()) {
+                tx.certSerial = providerStatus.certSerial;
+            }
         }
 
         return finalizeRemoteSignature(tx, user, request.getReviewerNotes(), httpRequest);
@@ -874,8 +995,15 @@ public class Nq52SignatureService {
             }
         }
 
+        if (tx.signatureValue == null || tx.signatureValue.isBlank()) {
+            throw new IllegalStateException("Chưa nhận được chữ ký số thật từ Cổng " + formatProviderName(tx.provider) + ". Không thể hoàn tất ký số.");
+        }
+
         if (tx.certSerial != null && !tx.certSerial.isBlank()) {
             certSerial = tx.certSerial;
+        }
+        if (tx.certSubject != null && !tx.certSubject.isBlank()) {
+            certSubject = tx.certSubject;
         }
         if (certSubject == null || certSubject.isBlank()) {
             certSubject = "CN=" + user.getFullName() + ", UID="
@@ -885,10 +1013,11 @@ public class Nq52SignatureService {
         signature.setCertSubject(certSubject);
         signature.setCertSerial(certSerial != null && !certSerial.isBlank() ? certSerial
                 : (tx.providerTxId != null ? tx.providerTxId : "CA:" + System.currentTimeMillis()));
-        signature.setCertIssuer(
-                "CN=" + formatProviderName(signature.getCaProvider()) + " Root CA, O=Chính phủ / CA Công cộng, C=VN");
-        signature.setCertValidFrom(Instant.now().minus(30, ChronoUnit.DAYS));
-        signature.setCertValidTo(Instant.now().plus(700, ChronoUnit.DAYS));
+        signature.setCertIssuer(tx.certIssuer != null && !tx.certIssuer.isBlank()
+                ? tx.certIssuer
+                : "CN=" + formatProviderName(signature.getCaProvider()) + " Root CA, O=Chính phủ / CA Công cộng, C=VN");
+        signature.setCertValidFrom(tx.certValidFrom != null ? tx.certValidFrom : Instant.now().minus(30, ChronoUnit.DAYS));
+        signature.setCertValidTo(tx.certValidTo != null ? tx.certValidTo : Instant.now().plus(700, ChronoUnit.DAYS));
 
         if ("WORK_RESULT".equalsIgnoreCase(docType)) {
             Nq52WorkResult wr = workResultRepository.findById(docId)
@@ -908,10 +1037,7 @@ public class Nq52SignatureService {
             signature.setSignerPosition(
                     role == Nq52SigningRole.TEACHER ? wr.getPositionTitle() : "Tổ trưởng chuyên môn");
             signature.setDataHashSha256(computeWorkResultHash(wr));
-            String sigVal = (tx.signatureValue != null && !tx.signatureValue.isBlank())
-                    ? tx.signatureValue
-                    : generateCryptographicSignatureValue(signature.getDataHashSha256(), user.getId());
-            signature.setSignatureValue(sigVal);
+            signature.setSignatureValue(tx.signatureValue);
             signature.setTimestampToken("TSA-TOKEN-" + System.currentTimeMillis());
 
             // Chuyển trạng thái nghiệp vụ
@@ -952,10 +1078,15 @@ public class Nq52SignatureService {
 
             signature = signatureRepository.save(signature);
 
-            // Tự động xuất file Excel kèm chữ ký số
+            // Lưu file Excel đã ký số thật (nếu có) hoặc xuất file Excel mới
             try {
-                workResultService.exportAndSaveExcel(wr.getId(), user);
-            } catch (Exception ignored) {
+                if (tx.signedFileBytes != null && tx.signedFileBytes.length > 0) {
+                    workResultService.saveSignedExcelBytes(wr.getId(), tx.signedFileBytes, user);
+                } else {
+                    workResultService.exportAndSaveExcel(wr.getId(), user);
+                }
+            } catch (Exception ex) {
+                log.warn("Lỗi lưu file Excel sau khi ký số: {}", ex.getMessage());
             }
 
         } else if ("EVALUATION".equalsIgnoreCase(docType)) {
@@ -976,10 +1107,7 @@ public class Nq52SignatureService {
             signature.setSignerPosition(
                     role == Nq52SigningRole.TEACHER ? eval.getPositionTitle() : "Tổ trưởng chuyên môn");
             signature.setDataHashSha256(computeEvaluationHash(eval));
-            String sigVal = (tx.signatureValue != null && !tx.signatureValue.isBlank())
-                    ? tx.signatureValue
-                    : generateCryptographicSignatureValue(signature.getDataHashSha256(), user.getId());
-            signature.setSignatureValue(sigVal);
+            signature.setSignatureValue(tx.signatureValue);
             signature.setTimestampToken("TSA-TOKEN-" + System.currentTimeMillis());
 
             if (role == Nq52SigningRole.TEACHER) {
@@ -1036,10 +1164,15 @@ public class Nq52SignatureService {
 
             signature = signatureRepository.save(signature);
 
-            // Tự động xuất file Word kèm chữ ký số
+            // Lưu file Word đã ký số thật (nếu có) hoặc xuất file Word mới
             try {
-                evaluationService.exportAndSaveDocx(eval.getId(), user);
-            } catch (Exception ignored) {
+                if (tx.signedFileBytes != null && tx.signedFileBytes.length > 0) {
+                    evaluationService.saveSignedDocxBytes(eval.getId(), tx.signedFileBytes, user);
+                } else {
+                    evaluationService.exportAndSaveDocx(eval.getId(), user);
+                }
+            } catch (Exception ex) {
+                log.warn("Lỗi lưu file Word sau khi ký số: {}", ex.getMessage());
             }
         }
 
@@ -1473,11 +1606,55 @@ public class Nq52SignatureService {
                         || "ROLE_BGH".equalsIgnoreCase(r.getCode()));
     }
 
+    private String resolveCanonicalProvider(String rawProvider) {
+        if (rawProvider == null || rawProvider.isBlank()) return null;
+        String upper = rawProvider.trim().toUpperCase(Locale.ROOT);
+        if (upper.contains("VIETTEL") || upper.contains("MYSIGN")) {
+            return "VIETTEL_CLOUD_CA";
+        }
+        if (upper.contains("VNEID") || upper.contains("VN_EID")) {
+            return "VN_EID";
+        }
+        if (upper.contains("BAN_CO_YEU") || upper.contains("BAN CƠ YẾU")) {
+            return "BAN_CO_YEU_CHINH_PHU";
+        }
+        if (upper.contains("VNPT") || upper.contains("SMARTCA")) {
+            return "VNPT_SMARTCA";
+        }
+        return rawProvider.trim();
+    }
+
+    private boolean isViettelProvider(String provider) {
+        if (provider == null || provider.isBlank()) return false;
+        String upper = provider.toUpperCase(Locale.ROOT);
+        return upper.contains("VIETTEL") || upper.contains("MYSIGN");
+    }
+
+    private void applyViettelCredentialToTx(RemoteTransactionInfo tx,
+                                            com.school.doceval.nq52.signature.provider.ViettelCloudCaClient.ViettelCredentialDetail cred) {
+        if (tx == null || cred == null) return;
+        if (cred.getSerialNumber() != null && !cred.getSerialNumber().isBlank()) {
+            tx.certSerial = cred.getSerialNumber();
+        }
+        if (cred.getSubjectDN() != null && !cred.getSubjectDN().isBlank()) {
+            tx.certSubject = cred.getSubjectDN();
+        }
+        if (cred.getIssuerDN() != null && !cred.getIssuerDN().isBlank()) {
+            tx.certIssuer = cred.getIssuerDN();
+        }
+        if (cred.getValidFrom() != null) {
+            tx.certValidFrom = cred.getValidFrom();
+        }
+        if (cred.getValidTo() != null) {
+            tx.certValidTo = cred.getValidTo();
+        }
+    }
+
     private String formatProviderName(String provider) {
         if ("VNPT_SMARTCA".equalsIgnoreCase(provider))
             return "VNPT SmartCA";
-        if ("VIETTEL_CLOUD_CA".equalsIgnoreCase(provider))
-            return "Viettel Cloud-CA";
+        if (isViettelProvider(provider))
+            return "Viettel MySign (Viettel-CA)";
         if ("BAN_CO_YEU_CHINH_PHU".equalsIgnoreCase(provider) || "BAN_CO_YEU".equalsIgnoreCase(provider))
             return "Ban Cơ yếu Chính phủ";
         if ("VN_EID".equalsIgnoreCase(provider))
@@ -1534,6 +1711,11 @@ public class Nq52SignatureService {
         String reviewerClassification;
         String signatureValue;
         String certSerial;
+        String certSubject;
+        String certIssuer;
+        Instant certValidFrom;
+        Instant certValidTo;
+        byte[] signedFileBytes;
         Nq52DigitalSignature createdSignature;
 
         RemoteTransactionInfo(String transactionId, String documentType, Long documentId, Long userId, String provider,

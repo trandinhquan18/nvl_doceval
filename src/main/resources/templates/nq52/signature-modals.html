@@ -135,7 +135,7 @@
                             <span id="rsGatewayToggle" style="color: #2563eb; font-size: 11px;">Xem phản hồi Cổng &blacktriangledown;</span>
                         </div>
                         <div id="rsGatewayDetails" style="display: none; margin-top: 8px; border-top: 1px dashed #cbd5e1; padding-top: 6px;">
-                            <div style="font-size: 10.5px; color: #64748b; margin-bottom: 4px;">Dữ liệu phản hồi nguyên bản từ Cổng máy chủ ký số (gwsca.vnpt.vn):</div>
+                            <div style="font-size: 10.5px; color: #64748b; margin-bottom: 4px;">Dữ liệu phản hồi nguyên bản từ Cổng máy chủ ký số CA:</div>
                             <pre id="rsGatewayRaw" style="background: #1e293b; color: #f8fafc; padding: 8px; border-radius: 6px; font-size: 11px; max-height: 120px; overflow-y: auto; white-space: pre-wrap; word-break: break-all; margin: 0;"></pre>
                         </div>
                     </div>
@@ -156,7 +156,7 @@
                     </div>
 
                     <div id="rsFooterButtons" style="display: flex; gap: 10px; justify-content: space-between; align-items: center; border-top: 1px solid #f1f5f9; padding-top: 12px;">
-                        <a href="javascript:void(0)" onclick="switchSignMethod('DIRECT')" style="font-size: 12px; color: #2563eb; text-decoration: none;">
+                        <a id="rsDirectSignSwitchLink" href="javascript:void(0)" onclick="switchSignMethod('DIRECT')" style="font-size: 12px; color: #2563eb; text-decoration: none;">
                             Nhập mật khẩu CA trực tiếp &rarr;
                         </a>
                         <button type="button" class="btn btn-outline" onclick="closeRemoteSignModal()" style="font-size: 13px; padding: 7px 16px; border-radius: 8px; border: 1px solid #cbd5e1; background: #fff; cursor: pointer;">
@@ -601,13 +601,25 @@
         let currentReviewerNotes = null;
         let currentSelfClassification = null;
         let currentReviewerClassification = null;
+        let currentProfileProvider = '';
+
+        function normalizeProviderCode(raw) {
+            if (!raw) return '';
+            const up = String(raw).toUpperCase();
+            if (up.includes('VIETTEL') || up.includes('MYSIGN')) return 'VIETTEL_CLOUD_CA';
+            if (up.includes('VNEID') || up.includes('VN_EID')) return 'VN_EID';
+            if (up.includes('BAN_CO_YEU') || up.includes('BAN CƠ YẾU')) return 'BAN_CO_YEU_CHINH_PHU';
+            if (up.includes('VNPT') || up.includes('SMARTCA')) return 'VNPT_SMARTCA';
+            return raw;
+        }
 
         function formatProviderDisplayName(p) {
-            if (!p) return 'VNPT SmartCA';
-            if (p.includes('VIETTEL')) return 'Viettel MySign';
-            if (p.includes('VNEID') || p.includes('VN_EID')) return 'Cục CS QLHC - VNeID (Mức độ 2)';
-            if (p.includes('BAN_CO_YEU')) return 'Ban Cơ yếu Chính phủ';
-            return 'VNPT SmartCA';
+            const code = normalizeProviderCode(p);
+            if (code === 'VIETTEL_CLOUD_CA') return 'Viettel MySign (Viettel-CA)';
+            if (code === 'VN_EID') return 'Cục CS QLHC - VNeID (Mức độ 2)';
+            if (code === 'BAN_CO_YEU_CHINH_PHU') return 'Ban Cơ yếu Chính phủ';
+            if (code === 'VNPT_SMARTCA') return 'VNPT SmartCA (VNPT-CA)';
+            return p || 'Chưa cấu hình CA';
         }
 
         // Chuyển đổi giữa 2 chế độ: Ủy quyền qua App vs Nhập mật khẩu trực tiếp
@@ -733,14 +745,25 @@
                         if (otpSection) otpSection.style.display = 'none';
                         if (footerButtons) footerButtons.style.display = 'none';
                     } else {
-                        // Người dùng ĐÃ liên kết tài khoản chứng thư số -> Chuyển sang flow xác thực di động
+                        // Người dùng ĐÃ liên kết tài khoản chứng thư số -> Lấy đúng nhà phát hành thật từ Hồ sơ cấu hình chữ ký số
+                        currentProfileProvider = normalizeProviderCode(data.profileProvider);
+                        const selProv = document.getElementById('rsProviderSelect');
+                        if (selProv && currentProfileProvider) {
+                            selProv.value = currentProfileProvider;
+                        }
                         if (appSec) appSec.style.display = 'block';
                         const provNameEl = document.getElementById('rsAppProviderName');
-                        if (provNameEl) provNameEl.textContent = formatProviderDisplayName(data.profileProvider);
+                        if (provNameEl) provNameEl.textContent = formatProviderDisplayName(currentProfileProvider || data.profileProvider);
                         const userEl = document.getElementById('rsAppUsername');
                         if (userEl) userEl.textContent = data.signerIdentifier || '-';
 
-                        initiateRemoteSigningCall(data.profileProvider);
+                        // Với Viettel MySign: xác thực trực tiếp trên App Viettel MySign (sinh trắc học), ẩn ô OTP dự phòng và link mật khẩu
+                        const isViettel = (currentProfileProvider === 'VIETTEL_CLOUD_CA');
+                        if (otpSection) otpSection.style.display = isViettel ? 'none' : 'block';
+                        const directLink = document.getElementById('rsDirectSignSwitchLink');
+                        if (directLink) directLink.style.display = isViettel ? 'none' : 'inline';
+
+                        initiateRemoteSigningCall(currentProfileProvider);
                     }
                 })
                 .catch(err => {
@@ -750,10 +773,11 @@
         }
 
         function getSelectedRsProvider() {
+            if (currentProfileProvider) return currentProfileProvider;
             const sel = document.getElementById('rsProviderSelect');
-            if (sel && sel.value) return sel.value;
+            if (sel && sel.value) return normalizeProviderCode(sel.value);
             const radio = document.querySelector('input[name="rsProvider"]:checked');
-            return radio ? radio.value : 'VNPT_SMARTCA';
+            return radio ? normalizeProviderCode(radio.value) : '';
         }
 
         function onRsProviderSelectChange() {
@@ -804,14 +828,7 @@
             if (el) el.style.borderColor = '#2563eb';
         }
 
-        // Ký số trực tiếp bằng Cấu hình chứng thư số đã lưu DB (1 chạm)
-        function submitSignWithSavedProfile() {
-            const provider = getSelectedRsProvider();
-            const username = document.getElementById('rsDirectUsername').value.trim();
-            doExecuteDirectSign(provider, username, '');
-        }
-
-        // Ký trực tiếp bằng Username & Password của tài khoản chứng thư số
+        // Ký trực tiếp bằng Username & Password của tài khoản chứng thư số (gọi API thật)
         function submitDirectSign() {
             const isUserValid = validateRsUsername();
             const isPassValid = validateRsPassword();
@@ -915,7 +932,7 @@
         }
 
         function initiateRemoteSigningCall(overrideProvider) {
-            const provider = overrideProvider || getSelectedRsProvider();
+            const provider = normalizeProviderCode(overrideProvider || currentProfileProvider || getSelectedRsProvider());
             updateProviderUiText(provider);
 
             let reviewerNotes = currentReviewerNotes;
@@ -1097,10 +1114,10 @@
             const waitingBox = document.getElementById('rsWaitingBox');
             if (waitingBox) waitingBox.style.display = 'block';
             const otpSection = document.getElementById('rsOtpSection');
-            if (otpSection) otpSection.style.display = 'block';
+            if (otpSection) otpSection.style.display = (currentProfileProvider === 'VIETTEL_CLOUD_CA') ? 'none' : 'block';
             const footerButtons = document.getElementById('rsFooterButtons');
             if (footerButtons) footerButtons.style.display = 'flex';
-            initiateRemoteSigningCall();
+            initiateRemoteSigningCall(currentProfileProvider);
         }
 
         function handleSignSuccess(msg) {
