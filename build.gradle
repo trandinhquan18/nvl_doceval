@@ -48,6 +48,10 @@ dependencies {
     implementation 'org.apache.poi:poi:5.3.0'
     implementation 'org.apache.poi:poi-ooxml:5.3.0'
 
+    // Real OOXML Digital Signatures (XMLDSig) & X.509 / PKI Cryptography
+    implementation 'org.apache.santuario:xmlsec:3.0.4'
+    implementation 'org.bouncycastle:bcpkix-jdk18on:1.78.1'
+
     // Lombok (optional but reduces boilerplate)
     compileOnly 'org.projectlombok:lombok'
     annotationProcessor 'org.projectlombok:lombok'

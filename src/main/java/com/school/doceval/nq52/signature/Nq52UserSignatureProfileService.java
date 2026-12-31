@@ -170,20 +170,23 @@ public class Nq52UserSignatureProfileService {
         if (username == null || username.isBlank()) {
             throw new IllegalArgumentException("Yêu cầu nhập tên đăng nhập hoặc số CCCD");
         }
-        if (password == null || password.isBlank()) {
+        String prov = (provider != null && !provider.isBlank()) ? provider : "VNPT_SMARTCA";
+        boolean isViettel = prov.toUpperCase().contains("VIETTEL") || "VIETTEL_CLOUD_CA".equalsIgnoreCase(prov);
+        if (!isViettel && (password == null || password.isBlank())) {
             throw new IllegalArgumentException("Yêu cầu nhập mật khẩu / Mã PIN tài khoản chữ ký số.");
         }
 
+        if (isViettel) {
+            throw new IllegalArgumentException(
+                    "Tài khoản Viettel MySign bắt buộc xác thực qua mã OTP gửi về SĐT/Email theo chuẩn Viettel. Vui lòng sử dụng bước gửi và xác thực OTP.");
+        }
+
         Nq52UserSignatureProfile p = getOrCreateProfile(user);
-        String prov = (provider != null && !provider.isBlank()) ? provider : "VNPT_SMARTCA";
         String workUnit = "Trường THCS Nguyễn Văn Linh";
 
         CaSignResult caResult;
         String providerDisplayName;
-        if (prov.toUpperCase().contains("VIETTEL") || "VIETTEL_CLOUD_CA".equalsIgnoreCase(prov)) {
-            providerDisplayName = "Tập đoàn Công nghiệp - Viễn thông Quân đội (Viettel-CA)";
-            caResult = viettelClient.getCertificateOnly(username.trim(), password.trim(), user.getFullName(), workUnit);
-        } else if (prov.toUpperCase().contains("VNEID") || "VN_EID".equalsIgnoreCase(prov)) {
+        if (prov.toUpperCase().contains("VNEID") || "VN_EID".equalsIgnoreCase(prov)) {
             providerDisplayName = "Cục Cảnh sát QLHC về TTXH - Bộ Công An (VNeID)";
             caResult = vneidClient.getCertificateOnly(username.trim(), password.trim(), user.getFullName(), workUnit);
         } else if (prov.toUpperCase().contains("BAN_CO_YEU")) {
@@ -193,6 +196,48 @@ public class Nq52UserSignatureProfileService {
             providerDisplayName = "Tập đoàn Bưu chính Viễn thông Việt Nam (VNPT-CA)";
             caResult = vnptClient.getCertificateOnly(username.trim(), password.trim(), user.getFullName(), workUnit);
         }
+
+        return applyLinkedCaResult(user, p, prov, providerDisplayName, username.trim(), password, caResult);
+    }
+
+    /**
+     * Viettel MySign (Phụ lục 2 - API 1 & 2): Xác thực Client -> User Enrol -> Viettel gửi OTP về SĐT/Email đã đăng ký
+     */
+    public ViettelCloudCaClient.ViettelOtpRequestResult requestViettelLinkOtp(User user, String username) {
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("Yêu cầu nhập tên tài khoản / User ID Viettel MySign.");
+        }
+        try {
+            return viettelClient.requestUserEnrolOtp(username.trim());
+        } catch (IllegalArgumentException | IllegalStateException e) {
+            throw new CaAuthenticationException(e.getMessage(), null);
+        } catch (Exception e) {
+            log.error("Lỗi khi yêu cầu OTP Viettel MySign cho user {}: {}", user.getId(), e.getMessage(), e);
+            throw new CaAuthenticationException("Không thể kết nối Cổng Viettel MySign để gửi mã OTP: " + e.getMessage(), null);
+        }
+    }
+
+    /**
+     * Viettel MySign (Phụ lục 2 - API 3): Xác thực OTP -> lấy Chứng thư số thật & lưu liên kết hồ sơ
+     */
+    public Nq52UserSignatureProfile verifyViettelOtpAndLinkCa(User user, String sessionId, String smsOtp, String emailOtp) {
+        String username = viettelClient.getPendingOtpUserId(sessionId);
+        CaSignResult caResult = viettelClient.verifyUserOtpAndFetchCertificate(sessionId, smsOtp, emailOtp);
+        Nq52UserSignatureProfile p = getOrCreateProfile(user);
+        return applyLinkedCaResult(
+                user,
+                p,
+                "VIETTEL_CLOUD_CA",
+                "Tập đoàn Công nghiệp - Viễn thông Quân đội (Viettel-CA)",
+                username != null ? username : "",
+                null,
+                caResult
+        );
+    }
+
+    private Nq52UserSignatureProfile applyLinkedCaResult(User user, Nq52UserSignatureProfile p,
+                                                         String prov, String providerDisplayName,
+                                                         String username, String password, CaSignResult caResult) {
 
         if (!caResult.isSuccess()) {
             if (caResult.getRawResponse() != null) {

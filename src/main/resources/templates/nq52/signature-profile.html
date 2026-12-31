@@ -802,7 +802,7 @@
                             style="display: block; font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">
                             Nhà phát hành <span style="color: #dc2626;">*</span>
                         </label>
-                        <select id="modalCaProvider"
+                        <select id="modalCaProvider" onchange="onModalCaProviderChange()"
                             style="width: 100%; height: 42px; padding: 8px 12px; font-size: 13.5px; border-radius: 8px; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0f172a; font-weight: 600; cursor: pointer; box-sizing: border-box; outline: none; transition: border-color 0.2s;">
                             <option value="VNPT_SMARTCA" selected>Tập đoàn Bưu chính Viễn thông Việt Nam (VNPT-CA)
                             </option>
@@ -823,7 +823,7 @@
                             placeholder="Nhập số CCCD (12 chữ số) hoặc tên đăng nhập CA" autocomplete="off"
                             oninput="clearModalFieldError('modalCaUsername', 'modalUsernameError')"
                             onblur="validateModalUsername()"
-                            onkeydown="if(event.key==='Enter') document.getElementById('modalCaPassword').focus();"
+                            onkeydown="if(event.key==='Enter') { if (isViettelModalSelected()) submitCaLogin(); else document.getElementById('modalCaPassword').focus(); }"
                             style="width: 100%; height: 42px; padding: 8px 12px; font-size: 13.5px; border-radius: 8px; border: 1.5px solid #cbd5e1; box-sizing: border-box; outline: none; transition: border-color 0.2s;">
                         <div id="modalUsernameError"
                             style="color: #dc2626; font-size: 12px; font-weight: 500; margin-top: 4px; display: none;">
@@ -831,8 +831,8 @@
                         </div>
                     </div>
 
-                    <!-- 3. Mật khẩu / Mã PIN tài khoản CA -->
-                    <div style="margin-bottom: 16px;">
+                    <!-- 3. Mật khẩu / Mã PIN tài khoản CA (Ẩn với Viettel-CA vì Viettel xác thực bằng OTP SMS/Email) -->
+                    <div id="modalPasswordGroup" style="margin-bottom: 16px;">
                         <label for="modalCaPassword"
                             style="display: block; font-size: 13px; font-weight: 700; color: #1e293b; margin-bottom: 6px;">
                             Mật khẩu / Mã PIN tài khoản CA <span style="color: #dc2626;">*</span>
@@ -856,6 +856,40 @@
                         <div id="modalPasswordError"
                             style="color: #dc2626; font-size: 12px; font-weight: 500; margin-top: 4px; display: none;">
                             Yêu cầu nhập mật khẩu tài khoản chữ ký số
+                        </div>
+                    </div>
+
+                    <!-- 3B. Ghi chú & Nhập mã OTP cho Viettel MySign (Phụ lục 2: authenticate -> user/enrol -> otp/verify) -->
+                    <div id="modalViettelOtpInfo"
+                        style="display: none; margin-bottom: 14px; font-size: 12.5px; padding: 10px 14px; border-radius: 8px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; line-height: 1.5;">
+                        <strong>Xác thực 2 bước Viettel MySign:</strong> Nhập đúng User ID / Số CCCD, hệ thống sẽ gọi Cổng Viettel gửi <strong>mã OTP</strong> về SĐT / Email đã đăng ký để xác thực chính chủ trước khi liên kết.
+                    </div>
+
+                    <div id="modalViettelOtpStep" style="display: none; margin-bottom: 16px; padding: 14px; border-radius: 10px; background: #f8fafc; border: 1.5px solid #cbd5e1;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <span style="font-size: 13px; font-weight: 700; color: #0f172a;">Nhập mã OTP từ Viettel MySign</span>
+                            <button type="button" onclick="resetViettelOtpStep()"
+                                style="background: none; border: none; color: #2563eb; font-size: 12px; font-weight: 600; cursor: pointer; text-decoration: underline;">
+                                Đổi tài khoản / Gửi lại OTP
+                            </button>
+                        </div>
+                        <div id="modalViettelSmsOtpGroup" style="display: none; margin-bottom: 10px;">
+                            <label for="modalViettelSmsOtp"
+                                style="display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 4px;">
+                                Mã OTP SMS <span id="modalViettelSmsSentTo" style="color: #64748b; font-weight: 500;"></span> <span style="color: #dc2626;">*</span>
+                            </label>
+                            <input type="text" id="modalViettelSmsOtp" placeholder="Nhập mã OTP nhận qua SMS" autocomplete="one-time-code"
+                                onkeydown="if(event.key==='Enter') submitCaLogin();"
+                                style="width: 100%; height: 40px; padding: 8px 12px; font-size: 14px; letter-spacing: 2px; font-weight: 700; border-radius: 8px; border: 1.5px solid #cbd5e1; box-sizing: border-box; outline: none;">
+                        </div>
+                        <div id="modalViettelEmailOtpGroup" style="display: none;">
+                            <label for="modalViettelEmailOtp"
+                                style="display: block; font-size: 12.5px; font-weight: 600; color: #334155; margin-bottom: 4px;">
+                                Mã OTP Email <span id="modalViettelEmailSentTo" style="color: #64748b; font-weight: 500;"></span> <span style="color: #dc2626;">*</span>
+                            </label>
+                            <input type="text" id="modalViettelEmailOtp" placeholder="Nhập mã OTP nhận qua Email" autocomplete="one-time-code"
+                                onkeydown="if(event.key==='Enter') submitCaLogin();"
+                                style="width: 100%; height: 40px; padding: 8px 12px; font-size: 14px; letter-spacing: 2px; font-weight: 700; border-radius: 8px; border: 1.5px solid #cbd5e1; box-sizing: border-box; outline: none;">
                         </div>
                     </div>
 
@@ -1129,15 +1163,57 @@
             });
 
             // ==================== MODAL TRA CỨU & LIÊN KẾT CHỨNG THƯ SỐ ====================
+            let viettelOtpSessionId = null;
+            let viettelOtpChannels = [];
+
+            function isViettelModalSelected() {
+                const sel = document.getElementById('modalCaProvider');
+                return sel && sel.value === 'VIETTEL_CLOUD_CA';
+            }
+
+            function resetViettelOtpStep() {
+                viettelOtpSessionId = null;
+                viettelOtpChannels = [];
+                const otpStep = document.getElementById('modalViettelOtpStep');
+                if (otpStep) otpStep.style.display = 'none';
+                const smsIn = document.getElementById('modalViettelSmsOtp');
+                if (smsIn) smsIn.value = '';
+                const emailIn = document.getElementById('modalViettelEmailOtp');
+                if (emailIn) emailIn.value = '';
+                const userIn = document.getElementById('modalCaUsername');
+                if (userIn) userIn.readOnly = false;
+                const provSel = document.getElementById('modalCaProvider');
+                if (provSel) provSel.disabled = false;
+                const btnText = document.getElementById('modalCaBtnText');
+                if (btnText) {
+                    btnText.textContent = isViettelModalSelected() ? 'Gửi mã OTP xác thực' : 'Tra cứu & Liên kết';
+                }
+            }
+
+            function onModalCaProviderChange() {
+                resetViettelOtpStep();
+                const isViettel = isViettelModalSelected();
+                const passGroup = document.getElementById('modalPasswordGroup');
+                const viettelInfo = document.getElementById('modalViettelOtpInfo');
+                const btnText = document.getElementById('modalCaBtnText');
+                if (passGroup) passGroup.style.display = isViettel ? 'none' : 'block';
+                if (viettelInfo) viettelInfo.style.display = isViettel ? 'block' : 'none';
+                if (btnText) btnText.textContent = isViettel ? 'Gửi mã OTP xác thực' : 'Tra cứu & Liên kết';
+                document.getElementById('modalCaErrorAlert').style.display = 'none';
+                document.getElementById('modalCaSuccessAlert').style.display = 'none';
+            }
+
             function openCaLoginModal() {
                 const inputUser = document.getElementById('modalCaUsername');
                 if (inputUser) {
                     inputUser.value = '';
+                    inputUser.readOnly = false;
                 }
                 const inputPass = document.getElementById('modalCaPassword');
                 if (inputPass) {
                     inputPass.value = '';
                 }
+                onModalCaProviderChange();
                 document.getElementById('modalCaErrorAlert').style.display = 'none';
                 document.getElementById('modalCaSuccessAlert').style.display = 'none';
                 document.getElementById('modalUsernameError').style.display = 'none';
@@ -1192,28 +1268,199 @@
                 if (inputEl) inputEl.style.borderColor = '#2563eb';
             }
 
+            function applyLinkedCaResponseToPage(res, fallbackUsername) {
+                const succAlert = document.getElementById('modalCaSuccessAlert');
+                succAlert.textContent = res.message;
+                succAlert.style.display = 'block';
+
+                const statusText = res.daysRemaining ? (`Đã liên kết tài khoản CA (Còn ${res.daysRemaining} ngày)`) : (res.registrationStatus || 'Đã liên kết tài khoản CA');
+                document.getElementById('displayRegText').textContent = statusText;
+                const bReg = document.getElementById('displayRegBadge');
+                if (bReg) {
+                    bReg.style.background = '#dcfce7';
+                    bReg.style.color = '#15803d';
+                    bReg.style.borderColor = '#86efac';
+                }
+                const rowLink = document.getElementById('rowLinkSession');
+                const dispLink = document.getElementById('displayLinkSession');
+                if (rowLink) rowLink.style.display = 'flex';
+                if (dispLink && res.linkedAt && res.linkExpireAt) {
+                    dispLink.textContent = `Đã xác thực lúc ${res.linkedAt} — Hết hạn lúc ${res.linkExpireAt} (Còn ${res.daysRemaining} ngày)`;
+                }
+                document.getElementById('caUsername').value = res.caUsername || fallbackUsername;
+                if (res.moetId) document.getElementById('moetId').value = res.moetId;
+                if (res.fullName) document.getElementById('fullName').value = res.fullName;
+                if (res.dob) document.getElementById('dob').value = res.dob;
+                if (res.nationalId) document.getElementById('nationalId').value = res.nationalId;
+                if (res.gender) {
+                    const genderSelect = document.getElementById('gender');
+                    if (genderSelect) {
+                        genderSelect.value = res.gender.trim();
+                        for (let opt of genderSelect.options) {
+                            if (opt.value.trim().toLowerCase() === res.gender.trim().toLowerCase() ||
+                                opt.text.trim().toLowerCase() === res.gender.trim().toLowerCase()) {
+                                opt.selected = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (res.personalId) document.getElementById('personalId').value = res.personalId;
+                if (res.caProvider) {
+                    const caSelect = document.getElementById('caProvider');
+                    for (let opt of caSelect.options) {
+                        if (opt.text.includes(res.caProvider) || res.caProvider.includes(opt.value)) {
+                            opt.selected = true;
+                            break;
+                        }
+                    }
+                }
+                if (res.certSerial) document.getElementById('displaySerial').textContent = res.certSerial + ';';
+                if (res.certSubject) document.getElementById('displaySubject').textContent = res.certSubject + ';';
+                if (res.validFrom && res.validTo) document.getElementById('displayValidity').textContent = res.validFrom + '-' + res.validTo;
+                if (res.ownerInfo) document.getElementById('displayOwner').textContent = res.ownerInfo;
+                if (res.signatureImageBase64) updateSignaturePreview(res.signatureImageBase64);
+
+                const unBtn = document.getElementById('btnUnlinkCa');
+                if (unBtn) unBtn.style.display = 'inline-flex';
+                const bValid = document.getElementById('certBadgeValid');
+                if (bValid) bValid.style.display = 'inline-block';
+                const bExpired = document.getElementById('certBadgeExpired');
+                if (bExpired) bExpired.style.display = 'none';
+                const bUnlink = document.getElementById('certBadgeUnlinked');
+                if (bUnlink) bUnlink.style.display = 'none';
+
+                setTimeout(() => {
+                    closeCaLoginModal();
+                    showPageSuccess(res.message || 'Đăng nhập và liên kết chứng thư số thành công!');
+                }, 1200);
+            }
+
             function submitCaLogin() {
                 const isUserValid = validateModalUsername();
-                const isPassValid = validateModalPassword();
                 if (!isUserValid) {
                     document.getElementById('modalCaUsername').focus();
-                    return;
-                }
-                if (!isPassValid) {
-                    document.getElementById('modalCaPassword').focus();
                     return;
                 }
 
                 const provider = document.getElementById('modalCaProvider').value;
                 const username = document.getElementById('modalCaUsername').value.trim();
-                const passInput = document.getElementById('modalCaPassword');
-                const password = passInput ? passInput.value.trim() : '';
-
                 const btn = document.getElementById('btnSubmitCaLogin');
                 const spinner = document.getElementById('modalCaSpinner');
                 const btnText = document.getElementById('modalCaBtnText');
                 const errAlert = document.getElementById('modalCaErrorAlert');
                 const succAlert = document.getElementById('modalCaSuccessAlert');
+
+                // Luồng Viettel MySign (Phụ lục 2): Bước 1 gửi OTP -> Bước 2 xác thực OTP
+                if (provider === 'VIETTEL_CLOUD_CA') {
+                    errAlert.style.display = 'none';
+                    succAlert.style.display = 'none';
+
+                    if (!viettelOtpSessionId) {
+                        btn.disabled = true;
+                        spinner.style.display = 'inline';
+                        btnText.textContent = 'Đang gửi yêu cầu OTP tới Viettel...';
+
+                        fetch('/api/nq52/signature-profile/viettel/request-otp', {
+                            method: 'POST',
+                            headers: getHeaders(),
+                            body: JSON.stringify({ username: username })
+                        })
+                            .then(r => r.json())
+                            .then(res => {
+                                btn.disabled = false;
+                                spinner.style.display = 'none';
+                                if (res.success) {
+                                    viettelOtpSessionId = res.sessionId;
+                                    viettelOtpChannels = res.otpChannels || [];
+                                    document.getElementById('modalCaUsername').readOnly = true;
+                                    document.getElementById('modalCaProvider').disabled = true;
+
+                                    const smsGroup = document.getElementById('modalViettelSmsOtpGroup');
+                                    const emailGroup = document.getElementById('modalViettelEmailOtpGroup');
+                                    smsGroup.style.display = 'none';
+                                    emailGroup.style.display = 'none';
+
+                                    let firstInput = null;
+                                    viettelOtpChannels.forEach(ch => {
+                                        if (ch.otpType === 'SMS_OTP') {
+                                            smsGroup.style.display = 'block';
+                                            document.getElementById('modalViettelSmsSentTo').textContent = ch.sentTo ? `(${ch.sentTo})` : '';
+                                            if (!firstInput) firstInput = document.getElementById('modalViettelSmsOtp');
+                                        } else if (ch.otpType === 'EMAIL_OTP') {
+                                            emailGroup.style.display = 'block';
+                                            document.getElementById('modalViettelEmailSentTo').textContent = ch.sentTo ? `(${ch.sentTo})` : '';
+                                            if (!firstInput) firstInput = document.getElementById('modalViettelEmailOtp');
+                                        }
+                                    });
+                                    document.getElementById('modalViettelOtpStep').style.display = 'block';
+                                    succAlert.textContent = res.message || 'Viettel MySign đã gửi mã OTP. Vui lòng nhập mã OTP bên dưới.';
+                                    succAlert.style.display = 'block';
+                                    btnText.textContent = 'Xác thực OTP & Liên kết';
+                                    if (firstInput) firstInput.focus();
+                                } else {
+                                    btnText.textContent = 'Gửi mã OTP xác thực';
+                                    errAlert.textContent = res.message || 'Không thể gửi mã OTP từ Viettel MySign.';
+                                    errAlert.style.display = 'block';
+                                }
+                            })
+                            .catch(err => {
+                                btn.disabled = false;
+                                spinner.style.display = 'none';
+                                btnText.textContent = 'Gửi mã OTP xác thực';
+                                errAlert.textContent = 'Lỗi kết nối Cổng Viettel MySign: ' + err;
+                                errAlert.style.display = 'block';
+                            });
+                        return;
+                    }
+
+                    // Bước 2: Xác thực OTP với Viettel
+                    const smsOtp = document.getElementById('modalViettelSmsOtp').value.trim();
+                    const emailOtp = document.getElementById('modalViettelEmailOtp').value.trim();
+                    btn.disabled = true;
+                    spinner.style.display = 'inline';
+                    btnText.textContent = 'Đang xác thực OTP với Viettel...';
+
+                    fetch('/api/nq52/signature-profile/viettel/verify-otp', {
+                        method: 'POST',
+                        headers: getHeaders(),
+                        body: JSON.stringify({
+                            sessionId: viettelOtpSessionId,
+                            smsOtp: smsOtp,
+                            emailOtp: emailOtp
+                        })
+                    })
+                        .then(r => r.json())
+                        .then(res => {
+                            btn.disabled = false;
+                            spinner.style.display = 'none';
+                            btnText.textContent = 'Xác thực OTP & Liên kết';
+                            if (res.success) {
+                                resetViettelOtpStep();
+                                applyLinkedCaResponseToPage(res, username);
+                            } else {
+                                errAlert.textContent = res.message || 'Mã OTP không chính xác hoặc đã hết hạn.';
+                                errAlert.style.display = 'block';
+                            }
+                        })
+                        .catch(err => {
+                            btn.disabled = false;
+                            spinner.style.display = 'none';
+                            btnText.textContent = 'Xác thực OTP & Liên kết';
+                            errAlert.textContent = 'Lỗi xác thực OTP Viettel MySign: ' + err;
+                            errAlert.style.display = 'block';
+                        });
+                    return;
+                }
+
+                // Luồng các nhà phát hành khác (VNPT-CA, VNeID, Ban Cơ yếu)
+                const isPassValid = validateModalPassword();
+                if (!isPassValid) {
+                    document.getElementById('modalCaPassword').focus();
+                    return;
+                }
+                const passInput = document.getElementById('modalCaPassword');
+                const password = passInput ? passInput.value.trim() : '';
 
                 btn.disabled = true;
                 spinner.style.display = 'inline';
@@ -1247,71 +1494,7 @@
                         btnText.textContent = 'Tra cứu & Liên kết';
 
                         if (res.success) {
-                            succAlert.textContent = res.message;
-                            succAlert.style.display = 'block';
-
-                            // Cập nhật tức thì (realtime) các trường trên giao diện
-                            const statusText = res.daysRemaining ? (`Đã liên kết tài khoản CA (Còn ${res.daysRemaining} ngày)`) : (res.registrationStatus || 'Đã liên kết tài khoản CA');
-                            document.getElementById('displayRegText').textContent = statusText;
-                            const bReg = document.getElementById('displayRegBadge');
-                            if (bReg) {
-                                bReg.style.background = '#dcfce7';
-                                bReg.style.color = '#15803d';
-                                bReg.style.borderColor = '#86efac';
-                            }
-                            const rowLink = document.getElementById('rowLinkSession');
-                            const dispLink = document.getElementById('displayLinkSession');
-                            if (rowLink) rowLink.style.display = 'flex';
-                            if (dispLink && res.linkedAt && res.linkExpireAt) {
-                                dispLink.textContent = `Đã xác thực lúc ${res.linkedAt} — Hết hạn lúc ${res.linkExpireAt} (Còn ${res.daysRemaining} ngày)`;
-                            }
-                            document.getElementById('caUsername').value = res.caUsername || username;
-                            if (res.moetId) document.getElementById('moetId').value = res.moetId;
-                            if (res.fullName) document.getElementById('fullName').value = res.fullName;
-                            if (res.dob) document.getElementById('dob').value = res.dob;
-                            if (res.nationalId) document.getElementById('nationalId').value = res.nationalId;
-                            if (res.gender) {
-                                const genderSelect = document.getElementById('gender');
-                                if (genderSelect) {
-                                    genderSelect.value = res.gender.trim();
-                                    for (let opt of genderSelect.options) {
-                                        if (opt.value.trim().toLowerCase() === res.gender.trim().toLowerCase() ||
-                                            opt.text.trim().toLowerCase() === res.gender.trim().toLowerCase()) {
-                                            opt.selected = true;
-                                            break;
-                                        }
-                                    }
-                                }
-                            }
-                            if (res.personalId) document.getElementById('personalId').value = res.personalId;
-                            if (res.caProvider) {
-                                const caSelect = document.getElementById('caProvider');
-                                for (let opt of caSelect.options) {
-                                    if (opt.text.includes(res.caProvider) || res.caProvider.includes(opt.value)) {
-                                        opt.selected = true;
-                                        break;
-                                    }
-                                }
-                            }
-                            if (res.certSerial) document.getElementById('displaySerial').textContent = res.certSerial + ';';
-                            if (res.certSubject) document.getElementById('displaySubject').textContent = res.certSubject + ';';
-                            if (res.validFrom && res.validTo) document.getElementById('displayValidity').textContent = res.validFrom + '-' + res.validTo;
-                            if (res.ownerInfo) document.getElementById('displayOwner').textContent = res.ownerInfo;
-                            if (res.signatureImageBase64) updateSignaturePreview(res.signatureImageBase64);
-
-                            const unBtn = document.getElementById('btnUnlinkCa');
-                            if (unBtn) unBtn.style.display = 'inline-flex';
-                            const bValid = document.getElementById('certBadgeValid');
-                            if (bValid) bValid.style.display = 'inline-block';
-                            const bExpired = document.getElementById('certBadgeExpired');
-                            if (bExpired) bExpired.style.display = 'none';
-                            const bUnlink = document.getElementById('certBadgeUnlinked');
-                            if (bUnlink) bUnlink.style.display = 'none';
-
-                            setTimeout(() => {
-                                closeCaLoginModal();
-                                showPageSuccess(res.message || 'Đăng nhập và liên kết chứng thư số thành công!');
-                            }, 1200);
+                            applyLinkedCaResponseToPage(res, username);
                         } else {
                             errAlert.textContent = res.message || 'Xác thực tài khoản chữ ký số thất bại.';
                             errAlert.style.display = 'block';
@@ -1320,7 +1503,7 @@
                     .catch(err => {
                         btn.disabled = false;
                         spinner.style.display = 'none';
-                        btnText.textContent = 'Đăng nhập';
+                        btnText.textContent = 'Tra cứu & Liên kết';
                         errAlert.textContent = 'Lỗi kết nối tới Cổng xác thực: ' + err;
                         errAlert.style.display = 'block';
                     });

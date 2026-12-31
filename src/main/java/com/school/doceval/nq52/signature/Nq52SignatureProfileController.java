@@ -95,34 +95,7 @@ public class Nq52SignatureProfileController {
             String password = request.get("password");
 
             Nq52UserSignatureProfile updated = profileService.authenticateAndLinkCa(user, provider, username, password);
-            Map<String, Object> result = new java.util.LinkedHashMap<>();
-            result.put("success", true);
-            if (updated.getWarningMessage() != null && !updated.getWarningMessage().isBlank()) {
-                result.put("message", "Tra cứu và liên kết chứng thư số thành công! (" + updated.getWarningMessage() + ")");
-            } else {
-                result.put("message", "Tra cứu và liên kết chứng thư số thành công!");
-            }
-            result.put("registrationStatus", updated.getRegistrationStatus());
-            result.put("caProvider", updated.getCaProvider());
-            result.put("caUsername", updated.getCaUsername());
-            result.put("moetId", updated.getMoetId() != null ? updated.getMoetId() : "");
-            result.put("fullName", updated.getFullName() != null ? updated.getFullName() : "");
-            result.put("dob", updated.getDob() != null ? updated.getDob() : "");
-            result.put("nationalId", updated.getNationalId() != null ? updated.getNationalId() : "");
-            result.put("gender", updated.getGender() != null ? updated.getGender() : "Nam");
-            result.put("personalId", updated.getPersonalId() != null ? updated.getPersonalId() : "");
-            result.put("certSerial", updated.getCertSerial());
-            result.put("certSubject", updated.getCertSubject());
-            result.put("validFrom", updated.getValidFrom());
-            result.put("validTo", updated.getValidTo());
-            result.put("ownerInfo", updated.getOwnerInfo());
-            result.put("signatureImageBase64", updated.getSignatureImageBase64() != null ? updated.getSignatureImageBase64() : "");
-            result.put("lastCaResponse", updated.getLastCaResponse() != null ? updated.getLastCaResponse() : "");
-            result.put("linkedAt", updated.getLinkedAtFormatted());
-            result.put("linkExpireAt", updated.getLinkExpireAtFormatted());
-            result.put("daysRemaining", updated.getDaysRemaining());
-            result.put("isLinkValid", updated.isLinkValid());
-            return ResponseEntity.ok(result);
+            return ResponseEntity.ok(buildLinkedProfileResponse(updated));
         } catch (CaAuthenticationException e) {
             log.warn("Lỗi xác thực chứng thư số: {}", e.getMessage());
             Map<String, Object> errMap = new java.util.LinkedHashMap<>();
@@ -137,6 +110,118 @@ public class Nq52SignatureProfileController {
                     "message", e.getMessage() != null ? e.getMessage() : "Xác thực tài khoản chữ ký số thất bại."
             ));
         }
+    }
+
+    /**
+     * API Viettel MySign (Phụ lục 2 - API 1 & 2): Xác thực Client + User Enrol để Viettel gửi mã OTP về SĐT/Email
+     */
+    @PostMapping("/api/nq52/signature-profile/viettel/request-otp")
+    @ResponseBody
+    public ResponseEntity<?> requestViettelOtp(@AuthenticationPrincipal CurrentUser currentUser,
+                                               @RequestBody Map<String, String> request) {
+        try {
+            User user = resolveUser(currentUser);
+            String username = request.get("username");
+            var otpRes = profileService.requestViettelLinkOtp(user, username);
+
+            java.util.List<Map<String, String>> channels = new java.util.ArrayList<>();
+            java.util.List<String> channelLabels = new java.util.ArrayList<>();
+            for (var ch : otpRes.otpChannels) {
+                Map<String, String> item = new java.util.LinkedHashMap<>();
+                item.put("otpType", ch.otpType);
+                item.put("sentTo", ch.sentTo);
+                channels.add(item);
+                if ("SMS_OTP".equalsIgnoreCase(ch.otpType)) {
+                    channelLabels.add("SĐT" + (!ch.sentTo.isBlank() ? " (" + ch.sentTo + ")" : ""));
+                } else if ("EMAIL_OTP".equalsIgnoreCase(ch.otpType)) {
+                    channelLabels.add("Email" + (!ch.sentTo.isBlank() ? " (" + ch.sentTo + ")" : ""));
+                }
+            }
+
+            Map<String, Object> result = new java.util.LinkedHashMap<>();
+            result.put("success", true);
+            result.put("sessionId", otpRes.sessionId);
+            result.put("userId", otpRes.userId);
+            result.put("authType", otpRes.authType);
+            result.put("otpChannels", channels);
+            result.put("message", "Viettel MySign đã gửi mã OTP xác thực tới " + String.join(" và ", channelLabels)
+                    + ". Vui lòng nhập mã OTP để hoàn tất liên kết.");
+            return ResponseEntity.ok(result);
+        } catch (CaAuthenticationException e) {
+            log.warn("Lỗi yêu cầu OTP Viettel MySign: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", e.getMessage()
+            ));
+        } catch (Exception e) {
+            log.warn("Lỗi yêu cầu OTP Viettel MySign: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", e.getMessage() != null ? e.getMessage() : "Không thể gửi mã OTP từ Cổng Viettel MySign."
+            ));
+        }
+    }
+
+    /**
+     * API Viettel MySign (Phụ lục 2 - API 3): Xác thực mã OTP và hoàn tất liên kết chứng thư số
+     */
+    @PostMapping("/api/nq52/signature-profile/viettel/verify-otp")
+    @ResponseBody
+    public ResponseEntity<?> verifyViettelOtp(@AuthenticationPrincipal CurrentUser currentUser,
+                                              @RequestBody Map<String, String> request) {
+        try {
+            User user = resolveUser(currentUser);
+            String sessionId = request.get("sessionId");
+            String smsOtp = request.get("smsOtp");
+            String emailOtp = request.get("emailOtp");
+
+            Nq52UserSignatureProfile updated = profileService.verifyViettelOtpAndLinkCa(user, sessionId, smsOtp, emailOtp);
+            return ResponseEntity.ok(buildLinkedProfileResponse(updated));
+        } catch (CaAuthenticationException e) {
+            log.warn("Lỗi xác thực OTP Viettel MySign: {}", e.getMessage());
+            Map<String, Object> errMap = new java.util.LinkedHashMap<>();
+            errMap.put("success", false);
+            errMap.put("message", e.getMessage());
+            errMap.put("lastCaResponse", e.getRawResponse() != null ? e.getRawResponse() : "");
+            return ResponseEntity.badRequest().body(errMap);
+        } catch (Exception e) {
+            log.warn("Lỗi xác thực OTP Viettel MySign: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of(
+                    "success", false,
+                    "message", e.getMessage() != null ? e.getMessage() : "Xác thực OTP Viettel MySign thất bại."
+            ));
+        }
+    }
+
+    private Map<String, Object> buildLinkedProfileResponse(Nq52UserSignatureProfile updated) {
+        Map<String, Object> result = new java.util.LinkedHashMap<>();
+        result.put("success", true);
+        if (updated.getWarningMessage() != null && !updated.getWarningMessage().isBlank()) {
+            result.put("message", "Xác thực và liên kết chứng thư số thành công! (" + updated.getWarningMessage() + ")");
+        } else {
+            result.put("message", "Xác thực và liên kết chứng thư số thành công!");
+        }
+        result.put("registrationStatus", updated.getRegistrationStatus());
+        result.put("caProvider", updated.getCaProvider());
+        result.put("caUsername", updated.getCaUsername());
+        result.put("moetId", updated.getMoetId() != null ? updated.getMoetId() : "");
+        result.put("fullName", updated.getFullName() != null ? updated.getFullName() : "");
+        result.put("dob", updated.getDob() != null ? updated.getDob() : "");
+        result.put("nationalId", updated.getNationalId() != null ? updated.getNationalId() : "");
+        result.put("gender", updated.getGender() != null ? updated.getGender() : "Nam");
+        result.put("personalId", updated.getPersonalId() != null ? updated.getPersonalId() : "");
+        result.put("certSerial", updated.getCertSerial());
+        result.put("certSubject", updated.getCertSubject());
+        result.put("validFrom", updated.getValidFrom());
+        result.put("validTo", updated.getValidTo());
+        result.put("ownerInfo", updated.getOwnerInfo());
+        result.put("signatureImageBase64", updated.getSignatureImageBase64() != null ? updated.getSignatureImageBase64() : "");
+        result.put("lastCaResponse", updated.getLastCaResponse() != null ? updated.getLastCaResponse() : "");
+        result.put("linkedAt", updated.getLinkedAtFormatted());
+        result.put("linkExpireAt", updated.getLinkExpireAtFormatted());
+        result.put("daysRemaining", updated.getDaysRemaining());
+        result.put("isLinkValid", updated.isLinkValid());
+        return result;
     }
 
     /**

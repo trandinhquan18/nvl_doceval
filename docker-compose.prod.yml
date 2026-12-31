@@ -58,6 +58,7 @@ services:
       VNPT_CLIENT_ID: ${VNPT_CLIENT_ID:-}
       VNPT_CLIENT_SECRET: ${VNPT_CLIENT_SECRET:-}
       VIETTEL_CA_URL: ${VIETTEL_CA_URL:-https://remotesigning.viettel.vn}
+      VIETTEL_PROFILE_ID: ${VIETTEL_PROFILE_ID:-ADSS RAS Profile 001}
       VIETTEL_CLIENT_ID: ${VIETTEL_CLIENT_ID:-}
       VIETTEL_CLIENT_SECRET: ${VIETTEL_CLIENT_SECRET:-}
       VNEID_CA_URL: ${VNEID_CA_URL:-https://dvc.dancuquocgia.gov.vn}

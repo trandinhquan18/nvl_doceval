@@ -13,9 +13,9 @@ public class SignatureProperties {
      */
     private String mode = "REAL";
 
-    private ProviderConfig vnptSmartca = new ProviderConfig("https://rmgateway.vnptit.vn/sca/sp769", "school_nvl_vnpt", "smartca_sec_2026");
-    private ProviderConfig viettelCloudCa = new ProviderConfig("https://remotesigning.viettel.vn", "school_nvl_viettel", "viettel_sec_2026");
-    private ProviderConfig vneid = new ProviderConfig("https://dvc.dancuquocgia.gov.vn", "school_nvl_vneid", "vneid_sec_2026");
+    private ProviderConfig vnptSmartca = new ProviderConfig("https://gwsca.vnpt.vn/sca/sp769");
+    private ProviderConfig viettelCloudCa = new ProviderConfig("https://remotesigning.viettel.vn");
+    private ProviderConfig vneid = new ProviderConfig("https://dvc.dancuquocgia.gov.vn");
 
     public SignatureProperties() {}
 
@@ -36,6 +36,7 @@ public class SignatureProperties {
         private String baseUrl;
         private String clientId = "";
         private String clientSecret = "";
+        private String profileId = "";
         private int timeoutSeconds = 15;
 
         public ProviderConfig() {}
@@ -65,6 +66,9 @@ public class SignatureProperties {
 
         public String getClientSecret() { return clientSecret; }
         public void setClientSecret(String clientSecret) { this.clientSecret = clientSecret; }
+
+        public String getProfileId() { return profileId; }
+        public void setProfileId(String profileId) { this.profileId = profileId; }
 
         public int getTimeoutSeconds() { return timeoutSeconds; }
         public void setTimeoutSeconds(int timeoutSeconds) { this.timeoutSeconds = timeoutSeconds; }
